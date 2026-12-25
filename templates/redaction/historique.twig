@@ -1,0 +1,36 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Historique · {{ title }}{% endblock %}
+
+{% block content %}
+<p><a href="/redaction/articles/{{ article.id }}">← Retour à l’éditeur</a></p>
+<h1>Historique</h1>
+<p class="hint">{{ title }} · chaque version est datée (heure du Cameroun) et attribuée. Une version restaurée devient la plus récente : rien n’est perdu.</p>
+
+<table class="table">
+  <thead>
+    <tr><th scope="col">Date</th><th scope="col">Langue</th><th scope="col">Par</th><th scope="col">Motif</th><th scope="col">Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for v in versions %}
+      <tr>
+        <td>{{ v.local }}</td>
+        <td>{{ v.lang == 'fr' ? 'Français' : 'Anglais' }}</td>
+        <td>{{ v.user_name }}</td>
+        <td>{{ v.reason }}</td>
+        <td class="actions">
+          <a href="/redaction/articles/{{ article.id }}/versions/{{ v.id }}" target="_blank">Voir</a>
+          {% if can_restore %}
+            <form method="post" action="/redaction/articles/{{ article.id }}/versions/{{ v.id }}/restaurer" class="inline">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn--ghost">Restaurer</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="hint">Aucune version enregistrée.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -25,6 +25,8 @@ final class Installation
         private Users $users,
         private Passwords $passwords,
         private RoleAssignment $roles,
+        /** @var (\Closure(): mixed)|null crée les rubriques du lancement (US4) */
+        private ?\Closure $seedSections = null,
     ) {
     }
 
@@ -92,6 +94,9 @@ final class Installation
         }
 
         $dp = $this->roles->installDirector($f('dp_name'), $email, $phone, $this->passwords->hash((string) $form['dp_password']), $ip);
+        if ($this->seedSections) {
+            ($this->seedSections)();
+        }
         $invited = null;
         if ($inviteChief) {
             $this->roles->invite($dp['user_id'], $f('rc_email'), $f('rc_name'), $f('rc_phone') ?: null, Roles::RC, [], $ip);

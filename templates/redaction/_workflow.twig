@@ -1,0 +1,86 @@
+{# Circuit de validation dans l'éditeur (US3). « workflow » vient de Workflow::actionsFor. #}
+{% set wf = workflow|default({}) %}
+{% set acts = wf.actions|default([]) %}
+{% if acts or wf.reviewable|default([]) or wf.problems|default([]) %}
+<section class="card workflow" aria-label="Circuit de validation">
+  {% if wf.problems|default([]) %}
+    <div class="notice notice--warning">
+      <strong>Avant de valider ou publier :</strong>
+      <ul>{% for p in wf.problems %}<li>{{ p }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+
+  <div class="workflow__buttons">
+    {% for lang in wf.reviewable|default([]) %}
+      <form method="post" action="/redaction/articles/{{ article.id }}/circuit/relue" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="lang" value="{{ lang }}">
+        <button class="btn btn--ghost" type="submit">Marquer la version {{ lang == 'fr' ? 'française' : 'anglaise' }} relue</button>
+      </form>
+    {% endfor %}
+
+    {% for act in ['proposer', 'relire', 'valider', 'valider-publier', 'publier', 'deprogrammer', 'restaurer'] %}
+      {% if act in acts %}
+        <form method="post" action="/redaction/articles/{{ article.id }}/circuit/{{ act }}" class="inline">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="btn {{ act in ['publier', 'valider-publier'] ? '' : 'btn--ghost' }}" type="submit">
+            {{ {'proposer': 'Proposer à la relecture', 'relire': 'Prendre en relecture', 'valider': 'Valider', 'valider-publier': 'Valider et publier', 'publier': 'Publier maintenant', 'deprogrammer': 'Annuler la programmation', 'restaurer': 'Restaurer le brouillon'}[act] }}
+          </button>
+        </form>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  {% if 'programmer' in acts %}
+    <form method="post" action="/redaction/articles/{{ article.id }}/circuit/programmer" class="workflow__form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label class="field field--inline"><span>Programmer le (heure du Cameroun)</span>
+        <input type="datetime-local" name="le" required value="{{ article.scheduled_at ? article.scheduled_at|local('Y-m-d\\TH:i') : '' }}">
+      </label>
+      <button class="btn btn--ghost" type="submit">{{ article.status == 'programme' ? 'Changer l’heure' : 'Programmer' }}</button>
+    </form>
+  {% endif %}
+
+  {% if 'renvoyer' in acts %}
+    <details class="workflow__form">
+      <summary>Renvoyer à l’auteur</summary>
+      <form method="post" action="/redaction/articles/{{ article.id }}/circuit/renvoyer">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label class="field"><span>Motif (visible de l’auteur)</span><textarea name="motif" rows="2" required minlength="5"></textarea></label>
+        <button class="btn btn--ghost" type="submit">Renvoyer</button>
+      </form>
+    </details>
+  {% endif %}
+
+  {% if 'depublier' in acts %}
+    <details class="workflow__form">
+      <summary>Dépublier cet article</summary>
+      <form method="post" action="/redaction/articles/{{ article.id }}/circuit/depublier">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label class="field"><span>Motif interne (obligatoire)</span><textarea name="motif" rows="2" required minlength="5"></textarea></label>
+        <label class="field"><span>Avis public en français (facultatif)</span><textarea name="avis_fr" rows="2" maxlength="600"></textarea></label>
+        <label class="field"><span>Avis public en anglais (facultatif)</span><textarea name="avis_en" rows="2" maxlength="600"></textarea></label>
+        <p class="hint">Les deux langues sont retirées. L’adresse affiche un avis de retrait daté, jamais une erreur.</p>
+        <button class="btn" type="submit">Dépublier</button>
+      </form>
+    </details>
+  {% endif %}
+
+  {% if 'corbeille' in acts %}
+    <form method="post" action="/redaction/articles/{{ article.id }}/circuit/corbeille" class="inline">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn btn--ghost" type="submit">Mettre à la corbeille</button>
+    </form>
+  {% endif %}
+
+  {% if wf.events|default([]) %}
+    <details class="workflow__events">
+      <summary>Journal du circuit ({{ wf.events|length }})</summary>
+      <ol>
+        {% for e in wf.events %}
+          <li>{{ e.created_at|local }} · {{ e.user_name ?: 'Système' }} : {{ wf.labels[e.from_status]|default(e.from_status) }} → {{ wf.labels[e.to_status]|default(e.to_status) }}{% if e.reason %} · « {{ e.reason }} »{% endif %}</li>
+        {% endfor %}
+      </ol>
+    </details>
+  {% endif %}
+</section>
+{% endif %}

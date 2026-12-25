@@ -18,6 +18,13 @@ final class BackOfficeView
     /** Entrées du menu : [droit requis, lien, libellé]. Complété au fil des modules. */
     private const MENU = [
         ['editorial.read', '/redaction/tableau-de-bord', 'Tableau de bord'],
+        ['editorial.read', '/redaction/articles', 'Articles'],
+        ['editorial.write', '/redaction/medias', 'Médiathèque'],
+        ['editorial.review', '/redaction/mobile', 'À valider (téléphone)'],
+        ['editorial.frontpage', '/redaction/une', 'La une'],
+        ['editorial.review', '/redaction/dossiers', 'Dossiers'],
+        ['editorial.review', '/redaction/auteurs', 'Auteurs'],
+        ['sections.manage', '/redaction/rubriques', 'Rubriques'],
         ['monetisation.read', '/redaction/monetisation', 'Abonnements & publicité'],
         ['users.manage', '/redaction/utilisateurs', 'Utilisateurs & rôles'],
         ['audit.read', '/redaction/audit', 'Journal d’audit'],

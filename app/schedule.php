@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Common\Container;
+use App\Newsroom\Workflow;
+
+/**
+ * Tâches périodiques du cron (bin/cron.php, chaque minute), lancées avant la file de jobs.
+ * « every » en secondes ; « at » une fois par jour, heure du Cameroun.
+ *
+ * @return list<array{name: string, every?: int, at?: string, run: callable(): mixed}>
+ */
+return static function (Container $c): array {
+    return [
+        // US3 : publication programmée à 1 minute près (FR-004, SC-003)
+        ['name' => 'publication_programmee', 'every' => 50, 'run' => fn () => $c->get(Workflow::class)->publishDue()],
+        // US3 : brouillons supprimés après 30 jours de corbeille
+        ['name' => 'purge_corbeille', 'at' => '02:30', 'run' => fn () => $c->get(Workflow::class)->purgeTrash()],
+    ];
+};

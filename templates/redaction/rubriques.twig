@@ -1,0 +1,107 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Rubriques{% endblock %}
+
+{% macro section_form(s, tree, managers) %}
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="grid">
+    <label class="field"><span>Nom en français</span><input name="name_fr" value="{{ s.name_fr ?? '' }}" maxlength="120" required></label>
+    <label class="field"><span>Nom en anglais</span><input name="name_en" value="{{ s.name_en ?? '' }}" maxlength="120" required></label>
+    {% if s.id is defined %}
+    <label class="field"><span>Adresse française</span><input name="slug_fr" value="{{ s.slug_fr }}" maxlength="120"></label>
+    <label class="field"><span>Adresse anglaise</span><input name="slug_en" value="{{ s.slug_en }}" maxlength="120"></label>
+    {% endif %}
+    <label class="field"><span>Rubrique parente</span>
+      <select name="parent_id">
+        <option value="">— Premier niveau —</option>
+        {% for p in tree %}{% if p.id != (s.id ?? 0) %}<option value="{{ p.id }}" {{ (s.parent_id ?? 0) == p.id ? 'selected' }}>{{ p.name_fr }}</option>{% endif %}{% endfor %}
+      </select>
+    </label>
+    <label class="field"><span>Responsable</span>
+      <select name="manager_user_id">
+        <option value="">— Aucun —</option>
+        {% for m in managers %}<option value="{{ m.id }}" {{ (s.manager_user_id ?? 0) == m.id ? 'selected' }}>{{ m.name }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <label class="field"><span>Description en français</span><textarea name="description_fr" rows="2" maxlength="1000">{{ s.description_fr ?? '' }}</textarea></label>
+  <label class="field"><span>Description en anglais</span><textarea name="description_en" rows="2" maxlength="1000">{{ s.description_en ?? '' }}</textarea></label>
+  <label class="check"><input type="checkbox" name="visible" value="1" {{ (s.visible ?? 1) ? 'checked' }}> Visible dans le menu</label>
+{% endmacro %}
+
+{% block content %}
+<h1>Rubriques</h1>
+<p class="hint">Deux niveaux au plus. Renommer une adresse ou déplacer une sous-rubrique redirige automatiquement les anciennes adresses (301).</p>
+
+<section class="card">
+  <h2>Menu</h2>
+  <ol class="section-tree" id="section-order">
+    {% for s in tree %}
+    <li data-id="{{ s.id }}">
+      <details>
+        <summary><strong>{{ s.name_fr }}</strong> <span class="muted">{{ s.name_en }} · {{ s.url_fr }}</span>
+          {% if not s.visible %}<span class="badge">masquée</span>{% endif %}
+          {% if s.manager_name %}<span class="muted">· {{ s.manager_name }}</span>{% endif %}
+        </summary>
+        <form method="post" action="/redaction/rubriques/{{ s.id }}">{{ _self.section_form(s, tree, managers) }}<button class="btn" type="submit">Enregistrer</button></form>
+      </details>
+      {% if s.children %}
+      <ul>
+        {% for c in s.children %}
+        <li>
+          <details>
+            <summary>{{ c.name_fr }} <span class="muted">{{ c.name_en }} · {{ c.url_fr }}</span>{% if not c.visible %} <span class="badge">masquée</span>{% endif %}</summary>
+            <form method="post" action="/redaction/rubriques/{{ c.id }}">{{ _self.section_form(c, tree, managers) }}<button class="btn" type="submit">Enregistrer</button></form>
+          </details>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  <form method="post" action="/redaction/rubriques/ordre" class="inline">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="field"><span>Ordre du menu (identifiants séparés par des virgules)</span><input name="ordre" value="{{ tree|map(s => s.id)|join(',') }}"></label>
+    <button class="btn btn--ghost" type="submit">Enregistrer l’ordre</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Nouvelle rubrique</h2>
+  <form method="post" action="/redaction/rubriques">{{ _self.section_form({}, tree, managers) }}<button class="btn" type="submit">Créer</button></form>
+</section>
+
+<section class="card">
+  <h2>Mots-clés</h2>
+  {% if tags %}
+  <table class="table">
+    <thead><tr><th>Français</th><th>Anglais</th><th>Articles</th><th></th></tr></thead>
+    <tbody>
+    {% for t in tags %}
+      <tr>
+        <td colspan="2">
+          <form method="post" action="/redaction/mots-cles/{{ t.id }}" class="inline">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input name="name_fr" value="{{ t.name_fr }}" aria-label="Nom français" maxlength="80">
+            <input name="name_en" value="{{ t.name_en }}" aria-label="Nom anglais" maxlength="80">
+            <button class="btn btn--ghost" type="submit">Renommer</button>
+          </form>
+        </td>
+        <td>{{ t.articles }}</td>
+        <td class="muted">/tag/{{ t.slug_fr }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <form method="post" action="/redaction/mots-cles/fusion" class="inline">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="field"><span>Fusionner</span><select name="from">{% for t in tags %}<option value="{{ t.id }}">{{ t.name_fr }}</option>{% endfor %}</select></label>
+    <label class="field"><span>dans</span><select name="into">{% for t in tags %}<option value="{{ t.id }}">{{ t.name_fr }}</option>{% endfor %}</select></label>
+    <button class="btn btn--ghost" type="submit">Fusionner</button>
+  </form>
+  {% else %}
+  <p class="muted">Aucun mot-clé : ils se créent depuis l’éditeur d’article.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -71,6 +71,7 @@ final class Kernel
             $env->addGlobal('app_url', rtrim($config->get('APP_URL'), '/'));
             $env->addFunction(new \Twig\TwigFunction('csrf_token', fn () => $session->csrfToken()));
             $env->addFunction(new \Twig\TwigFunction('flashes', fn () => $session->takeFlash()));
+            $env->addFilter(new \Twig\TwigFilter('local', fn (?string $utc, string $format = 'd/m/Y H:i') => \App\Common\Time::local($utc, $format)));
 
             return $twig;
         });
@@ -92,7 +93,18 @@ final class Kernel
                 return $container->get(Twig::class)->render($response, $template, ['lang' => $lang]);
             };
         };
-        $errors->setErrorHandler(HttpNotFoundException::class, $page(404, 'errors/404.twig'));
+        // Ancienne adresse d'une page renommée ou déplacée : redirection permanente (FR-008)
+        $notFound = $page(404, 'errors/404.twig');
+        $errors->setErrorHandler(HttpNotFoundException::class, function (ServerRequestInterface $request) use ($app, $container, $notFound): ResponseInterface {
+            if ($request->getMethod() === 'GET' || $request->getMethod() === 'HEAD') {
+                $target = $container->get(\App\Public\Redirects::class)->find($request->getUri()->getPath());
+                if ($target !== null) {
+                    return $app->getResponseFactory()->createResponse(301)->withHeader('Location', $target);
+                }
+            }
+
+            return $notFound($request);
+        });
         $errors->setErrorHandler(HttpForbiddenException::class, $page(403, 'errors/403.twig'));
         if (!$display) {
             $default = $page(500, 'errors/500.twig');

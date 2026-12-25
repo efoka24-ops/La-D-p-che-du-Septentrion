@@ -1,0 +1,14 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}La une{% endblock %}
+
+{% block content %}
+<h1>La une</h1>
+<p class="hint">Glissez les articles pour les réordonner ({{ max }} positions au plus). La première position est l’ouverture de l’accueil. L’accueil change dès l’enregistrement, sans republier les articles. Période d’affichage facultative, en heure du Cameroun.</p>
+<form method="post" action="/redaction/une" class="card">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% include 'redaction/_ordre.twig' with {items: slots, candidates: candidates, periods: true, max: max} only %}
+  <button class="btn" type="submit">Enregistrer la une</button>
+</form>
+<script src="/assets/js/ordre.js" defer></script>
+{% endblock %}

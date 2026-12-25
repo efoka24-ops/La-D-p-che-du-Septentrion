@@ -7,8 +7,20 @@
 {% endblock %}
 
 {% block content %}
+  {% if front %}
+  <section class="front" aria-label="{{ lang == 'en' ? 'Top stories' : 'À la une' }}">
+    {% for a in front %}
+    <article class="front__item{{ loop.first ? ' front__item--lead' }}">
+      <p class="kicker">{{ a.kicker ?: a.section_name }}</p>
+      <h2 class="{{ loop.first ? 'headline' : 'card-article__title' }}"><a href="{{ a.url }}">{{ a.title }}</a></h2>
+      {% if a.lede and loop.index <= 3 %}<p class="lede">{{ a.lede }}</p>{% endif %}
+    </article>
+    {% endfor %}
+  </section>
+  {% else %}
   <section class="opening">
     <p class="kicker">{{ lang == 'en' ? 'Coming soon' : 'Bientôt en ligne' }}</p>
     <h1 class="headline">{{ lang == 'en' ? 'The newsroom is getting ready.' : 'La rédaction prépare sa première édition.' }}</h1>
   </section>
+  {% endif %}
 {% endblock %}

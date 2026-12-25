@@ -1,0 +1,50 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+
+{% block title %}{{ page.title }} · La Dépêche du Septentrion{% endblock %}
+
+{% block meta %}
+  {% if preview|default(null) or noindex|default(false) %}
+    <meta name="robots" content="noindex, nofollow">
+  {% endif %}
+  <meta name="description" content="{{ page.description }}">
+  {% block article_meta %}{% endblock %}
+{% endblock %}
+
+{% block content %}
+  {% if preview|default(null) %}
+    <p class="preview-banner" role="status">{{ preview }}</p>
+  {% endif %}
+  {% block before_article %}{% endblock %}
+  <article class="article">
+    <header class="article__head">
+      {% if page.sponsored %}<p class="sponsored">{{ en ? 'Sponsored' : 'Sponsorisé' }}</p>{% endif %}
+      <p class="kicker">
+        {% if page.section %}<a href="{{ page.section.url }}">{{ page.section.name }}</a>{% endif %}
+        {% if page.kicker %}<span> · {{ page.kicker }}</span>{% endif %}
+      </p>
+      <h1 class="headline">{{ page.title }}</h1>
+      {% if page.lede %}<p class="lede">{{ page.lede }}</p>{% endif %}
+      <p class="byline">
+        {% for a in page.authors %}{% if not loop.first %}, {% endif %}{% if a.url %}<a href="{{ a.url }}">{{ a.name }}</a>{% else %}{{ a.name }}{% endif %}{% endfor %}
+        {% if page.published_local %}· <time datetime="{{ page.published_at|local('c') }}">{{ en ? 'Published' : 'Publié le' }} {{ page.published_local }}</time>{% endif %}
+        {% if page.updated_local %}· <time datetime="{{ page.updated_at|local('c') }}">{{ en ? 'Updated' : 'Mis à jour le' }} {{ page.updated_local }}</time>{% endif %}
+        · {{ page.reading_minutes }} min {{ en ? 'read' : 'de lecture' }}
+      </p>
+    </header>
+
+    {% if page.hero %}
+      <figure class="figure figure--hero">
+        <img src="{{ page.hero.src }}" srcset="{{ page.hero.srcset }}" sizes="(max-width: 760px) 100vw, 760px" width="{{ page.hero.width }}" height="{{ page.hero.height }}" alt="{{ page.hero.alt }}" fetchpriority="high">
+        <figcaption>{{ page.hero.caption }} <span class="credit">{{ en ? 'Photo: ' : 'Photo : ' }}{{ page.hero.credit }}</span></figcaption>
+      </figure>
+    {% endif %}
+
+    {% block article_body %}
+      <div class="article__body">{{ page.body|raw }}</div>
+    {% endblock %}
+
+    {% block after_body %}{% endblock %}
+  </article>
+  {% block after_article %}{% endblock %}
+{% endblock %}

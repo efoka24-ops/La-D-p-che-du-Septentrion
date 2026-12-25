@@ -1,0 +1,74 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Médiathèque{% endblock %}
+
+{% block content %}
+<h1>Médiathèque</h1>
+
+{% if can_manage %}
+<div class="grid">
+  <form method="post" action="/redaction/medias" enctype="multipart/form-data" class="card">
+    <h2>Importer une image</h2>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="MAX_FILE_SIZE" value="10485760">
+    <label class="field"><span>Fichier (JPG, PNG ou WebP, 10 Mo au plus)</span><input type="file" name="fichier" accept="image/jpeg,image/png,image/webp" required></label>
+    <label class="field"><span>Crédit</span><input name="credit" maxlength="200" placeholder="Prénom Nom / La Dépêche du Septentrion"></label>
+    <label class="field"><span>Légende en français</span><input name="caption_fr" maxlength="600"></label>
+    <label class="field"><span>Légende en anglais</span><input name="caption_en" maxlength="600"></label>
+    <label class="field"><span>Texte alternatif en français</span><input name="alt_fr" maxlength="300"><span class="hint">Ce que montre l’image, pour qui ne la voit pas.</span></label>
+    <label class="field"><span>Texte alternatif en anglais</span><input name="alt_en" maxlength="300"></label>
+    <label class="field"><span>Droits</span>
+      <select name="rights">{% for k, label in rights %}<option value="{{ k }}">{{ label }}</option>{% endfor %}</select>
+    </label>
+    <label class="field"><span>Droits jusqu’au (agence)</span><input type="date" name="rights_until"></label>
+    <p class="hint">La position et les autres métadonnées de la photo sont retirées à l’import.</p>
+    <button class="btn" type="submit">Importer</button>
+  </form>
+
+  <form method="post" action="/redaction/medias/liens" class="card">
+    <h2>Ajouter une vidéo ou un son</h2>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <p class="hint">Aucun fichier vidéo ou audio n’est hébergé : collez un lien YouTube, Facebook ou SoundCloud.</p>
+    <label class="field"><span>Lien</span><input type="url" name="url" required></label>
+    <label class="field"><span>Légende en français</span><input name="caption_fr" maxlength="600"></label>
+    <label class="field"><span>Légende en anglais</span><input name="caption_en" maxlength="600"></label>
+    <label class="field"><span>Crédit</span><input name="credit" maxlength="200"></label>
+    <button class="btn btn--ghost" type="submit">Ajouter le lien</button>
+  </form>
+</div>
+{% endif %}
+
+<form method="get" action="/redaction/medias" class="filters">
+  <label class="field field--inline"><span>Type</span>
+    <select name="type">
+      <option value="">Tous</option>
+      {% for k, l in {'image': 'Images', 'video': 'Vidéos', 'audio': 'Sons'} %}<option value="{{ k }}" {% if filters.kind == k %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="field field--inline"><span>Alertes</span>
+    <select name="alerte">
+      <option value="">Aucune</option>
+      <option value="droits" {% if filters.alerte == 'droits' %}selected{% endif %}>Droits à surveiller</option>
+      <option value="incomplet" {% if filters.alerte == 'incomplet' %}selected{% endif %}>Fiche incomplète</option>
+    </select>
+  </label>
+  <label class="field field--inline"><span>Recherche</span><input type="search" name="q" value="{{ filters.q }}" placeholder="Légende, crédit"></label>
+  <button class="btn btn--ghost" type="submit">Filtrer</button>
+</form>
+
+<ul class="media-grid">
+  {% for m in items %}
+    <li class="media-card">
+      <a href="/redaction/medias/{{ m.id }}">
+        {% if m.thumb %}<img src="{{ m.thumb }}" alt="{{ m.alt_fr }}" width="160" loading="lazy">{% else %}<span class="media-card__link">{{ m.kind == 'audio' ? 'Son' : 'Vidéo' }} · {{ m.service }}</span>{% endif %}
+      </a>
+      <p class="media-card__caption">{{ m.caption_fr ?: (m.credit ?: 'Sans légende') }}</p>
+      <p class="hint">{{ m.credit ? 'Crédit : ' ~ m.credit : 'Crédit manquant' }}</p>
+      {% for f in m.flags %}<p class="badge badge--depublie">{{ f }}</p>{% endfor %}
+      {% if not m.alt_fr or not m.alt_en %}<p class="badge badge--a_verifier">Texte alternatif manquant</p>{% endif %}
+    </li>
+  {% else %}
+    <li class="hint">Aucun média.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

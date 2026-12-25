@@ -1,0 +1,36 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Auteurs{% endblock %}
+
+{% macro fields(a, users) %}
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="grid">
+    <label class="field"><span>Nom signé</span><input name="name" value="{{ a.name ?? '' }}" maxlength="160" required></label>
+    <label class="field"><span>Compte lié</span>
+      <select name="user_id"><option value="">— Aucun —</option>{% for u in users %}<option value="{{ u.id }}" {{ (a.user_id ?? 0) == u.id ? 'selected' }}>{{ u.name }}</option>{% endfor %}</select>
+    </label>
+    <label class="field"><span>Fonction en français</span><input name="title_fr" value="{{ a.title_fr ?? '' }}" maxlength="160" placeholder="Correspondant à Garoua"></label>
+    <label class="field"><span>Fonction en anglais</span><input name="title_en" value="{{ a.title_en ?? '' }}" maxlength="160"></label>
+  </div>
+  <label class="field"><span>Présentation en français</span><textarea name="bio_fr" rows="2" maxlength="2000">{{ a.bio_fr ?? '' }}</textarea></label>
+  <label class="field"><span>Présentation en anglais</span><textarea name="bio_en" rows="2" maxlength="2000">{{ a.bio_en ?? '' }}</textarea></label>
+{% endmacro %}
+
+{% block content %}
+<h1>Auteurs</h1>
+<section class="card">
+  {% for a in authors %}
+  <details>
+    <summary><strong>{{ a.name }}</strong> <span class="muted">{{ a.title_fr }} · {{ a.articles }} article(s) · <a href="/auteur/{{ a.slug_fr }}">/auteur/{{ a.slug_fr }}</a></span></summary>
+    <form method="post" action="/redaction/auteurs/{{ a.id }}">{{ _self.fields(a, users) }}<button class="btn" type="submit">Enregistrer</button></form>
+  </details>
+  {% else %}
+  <p class="muted">Aucun auteur.</p>
+  {% endfor %}
+</section>
+<form method="post" action="/redaction/auteurs" class="card">
+  <h2>Nouvel auteur</h2>
+  {{ _self.fields({}, users) }}
+  <button class="btn" type="submit">Ajouter</button>
+</form>
+{% endblock %}

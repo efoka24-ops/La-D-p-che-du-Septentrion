@@ -22,6 +22,20 @@ use App\Common\Rbac\SectionAccess;
 use App\Integrations\Teeeotp\OtpProvider;
 use App\Integrations\Teeeotp\TeeeOtpClient;
 use App\Kernel;
+use App\Newsroom\Articles\ArticleNotes;
+use App\Newsroom\Articles\Articles;
+use App\Newsroom\Blocks\BlockCleaner;
+use App\Newsroom\Blocks\BlockRenderer;
+use App\Newsroom\Blocks\HtmlCleaner;
+use App\Newsroom\Workflow;
+use App\Newsroom\Media\ImageProcessor;
+use App\Newsroom\Media\MediaLibrary;
+use App\Common\Jobs\Scheduler;
+use App\Newsroom\Sections\Sections;
+use App\Newsroom\Taxonomy\Tags;
+use App\Public\ArticlePage;
+use App\Public\ArticleUrls;
+use App\Public\Redirects;
 use Slim\Psr7\Factory\ResponseFactory;
 use Slim\Views\Twig;
 
@@ -44,22 +58,91 @@ return static function (Container $c, Config $config): void {
     $c->factory(RequireLogin::class, fn (Container $c) => new RequireLogin($c->get(Session::class), $c->get(Users::class), $c->get(Clock::class), new ResponseFactory()));
     $c->factory(SectionAccess::class, fn () => new SectionAccess());
     $c->factory(RoleAssignment::class, fn (Container $c) => new RoleAssignment(
-        $c->get(PDO::class),
+            $c->get(PDO::class),
         $c->get(Users::class),
-        $c->get(AuditLog::class),
+            $c->get(AuditLog::class),
         $c->get(Mailer::class),
-        $c->get(Clock::class),
+            $c->get(Clock::class),
         $c->get(Passwords::class),
         $c->get(BackupCodes::class),
         $config->get('APP_URL'),
     ));
     $c->factory(Installation::class, fn (Container $c) => new Installation(
         $config,
-        $c->get(PDO::class),
-        $c->get(Clock::class),
+            $c->get(PDO::class),
+            $c->get(Clock::class),
         $c->get(Users::class),
         $c->get(Passwords::class),
         $c->get(RoleAssignment::class),
+        fn () => $c->get(Sections::class)->seed(),
     ));
     $c->factory(BackOfficeView::class, fn (Container $c) => new BackOfficeView($c->get(Twig::class)));
+
+    // Rédaction : contenu, articles, notes internes (US2)
+    $c->factory(HtmlCleaner::class, fn () => new HtmlCleaner());
+    $c->factory(BlockCleaner::class, fn (Container $c) => new BlockCleaner($c->get(HtmlCleaner::class)));
+    $c->factory(BlockRenderer::class, fn () => new BlockRenderer());
+    $c->factory(Articles::class, function (Container $c) {
+        $articles = new Articles(
+            $c->get(PDO::class),
+            $c->get(Clock::class),
+            $c->get(SectionAccess::class),
+            $c->get(BlockCleaner::class),
+            $c->get(BlockRenderer::class),
+            $c->get(HtmlCleaner::class),
+            $c->get(AuditLog::class),
+        );
+        // Médias utilisés (image principale, blocs image) : suppression refusée, usage unique suivi
+        $articles->onChange(function (array $article, $user, array $fields) use ($c) {
+            if (array_filter($fields, fn ($f) => str_ends_with($f, '.blocks') || $f === 'hero_media_id')) {
+                $c->get(MediaLibrary::class)->syncArticle((int) $article['id']);
+            }
+        });
+        // Le circuit réagit à chaque modification du contenu (relecture, reprise, correction)
+        $articles->onChange(fn (array $article, $user, array $fields) => $c->get(Workflow::class)->contentChanged($article, $user, $fields));
+        // Adresse d'un article déjà publié modifiée (slug, rubrique) : l'ancienne redirige (FR-008)
+        $articles->beforeChange(function (int $id) use ($c, $articles) {
+            if (($articles->find($id)['first_published_at'] ?? null) === null) {
+                return null;
+            }
+            $before = $c->get(ArticleUrls::class)->forArticle($id);
+
+            return fn () => $c->get(Redirects::class)->track($before, $c->get(ArticleUrls::class)->forArticle($id));
+        });
+
+        return $articles;
+    });
+    $c->factory(Workflow::class, function (Container $c) {
+        $workflow = new Workflow($c->get(PDO::class), $c->get(Clock::class), $c->get(Articles::class), $c->get(AuditLog::class), $c->get(SectionAccess::class));
+        $workflow->addCheck(fn (array $article, array $translations) => $c->get(MediaLibrary::class)->problemsFor($article, $translations));
+        $workflow->on('moved', function (array $article) use ($c) {
+            if ($article['first_published_at'] !== null) {
+                $urls = $c->get(ArticleUrls::class);
+                $c->get(Redirects::class)->track($urls->forArticle((int) $article['id'], (int) $article['previous_section_id']), $urls->forArticle((int) $article['id']));
+            }
+        });
+
+        return $workflow;
+    });
+    $c->factory(ImageProcessor::class, fn () => new ImageProcessor());
+    $c->factory(MediaLibrary::class, fn (Container $c) => new MediaLibrary(
+        $c->get(PDO::class),
+        $c->get(Clock::class),
+        $c->get(AuditLog::class),
+        $c->get(ImageProcessor::class),
+        $config->get('MEDIA_STORAGE_DIR', Kernel::ROOT . '/storage/media'),
+        $config->get('MEDIA_PUBLIC_DIR', Kernel::ROOT . '/public/media'),
+    ));
+    $c->factory(Scheduler::class, fn (Container $c) => new Scheduler($c->get(PDO::class), $c->get(Clock::class)));
+    $c->factory(ArticleNotes::class, fn (Container $c) => new ArticleNotes($c->get(PDO::class), $c->get(Clock::class)));
+    $c->factory(ArticlePage::class, fn (Container $c) => new ArticlePage($c->get(PDO::class), $c->get(BlockRenderer::class), $c->get(MediaLibrary::class)->resolver()));
+    $c->factory(Redirects::class, fn (Container $c) => new Redirects($c->get(PDO::class), $c->get(Clock::class)));
+    $c->factory(ArticleUrls::class, fn (Container $c) => new ArticleUrls($c->get(PDO::class)));
+    $c->factory(Sections::class, fn (Container $c) => new Sections($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class), $c->get(ArticleUrls::class)));
+    $c->factory(\App\Public\Listings::class, fn (Container $c) => new \App\Public\Listings($c->get(PDO::class)));
+    $c->factory(\App\Newsroom\FrontPage::class, fn (Container $c) => new \App\Newsroom\FrontPage($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(\App\Public\Listings::class)));
+    $c->factory(\App\Newsroom\Taxonomy\Authors::class, fn (Container $c) => new \App\Newsroom\Taxonomy\Authors($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class)));
+    $c->factory(\App\Newsroom\Taxonomy\Dossiers::class, fn (Container $c) => new \App\Newsroom\Taxonomy\Dossiers($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class)));
+    $c->factory(\App\Newsroom\Articles\ArticleLinks::class, fn (Container $c) => new \App\Newsroom\Articles\ArticleLinks($c->get(Articles::class), $c->get(Tags::class), $c->get(\App\Newsroom\Taxonomy\Authors::class), $c->get(AuditLog::class)));
+    $c->factory(Tags::class, fn (Container $c) => new Tags($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class)));
 };

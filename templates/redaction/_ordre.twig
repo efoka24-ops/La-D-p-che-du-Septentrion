@@ -1,0 +1,44 @@
+{#
+  Liste réordonnable d'articles (une, dossier) : glisser-déposer à la souris ou au doigt,
+  boutons Monter / Descendre / Retirer au clavier. Variables : items, candidates, periods (bool), max.
+#}
+<ol class="sortable" data-sortable {% if max is defined %}data-max="{{ max }}"{% endif %}>
+  {% for it in items %}
+  <li class="sortable__item" draggable="true">
+    <span class="sortable__grip" aria-hidden="true">⠿</span>
+    <input type="hidden" name="article_id[]" value="{{ it.article_id ?? it.id }}">
+    <span class="sortable__title">{{ it.title ?: 'Article ' ~ (it.article_id ?? it.id) }}{% if it.status is defined and it.status != 'publie' %} <span class="badge">non publié</span>{% endif %}</span>
+    {% if periods %}
+    <label class="sortable__period"><span>Du</span><input type="datetime-local" name="show_from[]" value="{{ it.from_local ?? '' }}"></label>
+    <label class="sortable__period"><span>au</span><input type="datetime-local" name="show_until[]" value="{{ it.until_local ?? '' }}"></label>
+    {% endif %}
+    <span class="sortable__tools">
+      <button type="button" class="btn btn--ghost btn--small" data-move="-1" aria-label="Monter">↑</button>
+      <button type="button" class="btn btn--ghost btn--small" data-move="1" aria-label="Descendre">↓</button>
+      <button type="button" class="btn btn--ghost btn--small" data-remove aria-label="Retirer">✕</button>
+    </span>
+  </li>
+  {% endfor %}
+</ol>
+<template data-sortable-template>
+  <li class="sortable__item" draggable="true">
+    <span class="sortable__grip" aria-hidden="true">⠿</span>
+    <input type="hidden" name="article_id[]" value="">
+    <span class="sortable__title"></span>
+    {% if periods %}
+    <label class="sortable__period"><span>Du</span><input type="datetime-local" name="show_from[]"></label>
+    <label class="sortable__period"><span>au</span><input type="datetime-local" name="show_until[]"></label>
+    {% endif %}
+    <span class="sortable__tools">
+      <button type="button" class="btn btn--ghost btn--small" data-move="-1" aria-label="Monter">↑</button>
+      <button type="button" class="btn btn--ghost btn--small" data-move="1" aria-label="Descendre">↓</button>
+      <button type="button" class="btn btn--ghost btn--small" data-remove aria-label="Retirer">✕</button>
+    </span>
+  </li>
+</template>
+<label class="field sortable__add"><span>Ajouter un article publié</span>
+  <select data-sortable-add>
+    <option value="">— Choisir —</option>
+    {% for c in candidates %}<option value="{{ c.id }}">{{ c.title }} ({{ c.section_name }}, {{ c.published_local }})</option>{% endfor %}
+  </select>
+</label>

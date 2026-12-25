@@ -1,0 +1,41 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% set labels = {
+  author: en ? 'Author' : 'Auteur',
+  tag: en ? 'Topic' : 'Mot-clé',
+  dossier: en ? 'In depth' : 'Dossier',
+} %}
+
+{% block title %}{{ title }} · La Dépêche du Septentrion{% endblock %}
+
+{% block meta %}
+  <meta name="description" content="{{ (intro ?: title)|striptags|slice(0, 160) }}">
+  <link rel="alternate" hreflang="fr" href="{{ app_url }}{{ alternates.fr }}">
+  <link rel="alternate" hreflang="en" href="{{ app_url }}{{ alternates.en }}">
+{% endblock %}
+
+{% block content %}
+<section class="listing">
+  <header class="listing__head">
+    <p class="kicker">{{ labels[kind] }}</p>
+    <h1 class="headline">{{ title }}</h1>
+    {% if subtitle %}<p class="listing__subtitle">{{ subtitle }}</p>{% endif %}
+    {% if intro %}<p class="lede">{{ intro|nl2br }}</p>{% endif %}
+  </header>
+
+  {% if items %}
+  <ol class="cards">
+    {% for a in items %}
+    <li class="card-article">
+      <p class="kicker">{{ a.kicker ?: a.section_name }}</p>
+      <h2 class="card-article__title"><a href="{{ a.url }}">{{ a.title }}</a></h2>
+      {% if a.lede %}<p>{{ a.lede }}</p>{% endif %}
+      <p class="meta"><time datetime="{{ a.published_at }}">{{ a.published_local }}</time>{% if a.paid %} · {{ en ? 'Subscribers' : 'Abonnés' }}{% endif %}</p>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">{{ en ? 'No article yet.' : 'Aucun article pour le moment.' }}</p>
+  {% endif %}
+</section>
+{% endblock %}

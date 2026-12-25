@@ -10,10 +10,11 @@ use RuntimeException;
 /**
  * Applique les fichiers database/migrations/NNNN_nom.sql dans l'ordre, une seule fois chacun.
  *
- * Les fichiers sont écrits pour MySQL 8 et SQLite (tests) avec trois jetons :
+ * Les fichiers sont écrits pour MySQL 8 et SQLite (tests) avec quatre jetons :
  *   {{pk}}     clé primaire auto-incrémentée
  *   {{fk}}     type d'une colonne qui référence une telle clé
  *   {{engine}} options de table MySQL (vide en SQLite)
+ *   {{longtext}} texte long (corps des articles) : MEDIUMTEXT en MySQL
  * Les instructions sont séparées par une ligne contenant seulement « ;; ».
  */
 final class Migrator
@@ -61,6 +62,7 @@ final class Migrator
             '{{pk}}' => $mysql ? 'BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT',
             '{{engine}}' => $mysql ? 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '',
             '{{fk}}' => $mysql ? 'BIGINT UNSIGNED' : 'INTEGER',
+            '{{longtext}}' => $mysql ? 'MEDIUMTEXT' : 'TEXT',
         ]);
         $parts = preg_split('/^\s*;;\s*$/m', $source) ?: [];
         $out = [];

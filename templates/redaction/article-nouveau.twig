@@ -1,0 +1,25 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Nouvel article{% endblock %}
+
+{% block content %}
+<h1>Nouvel article</h1>
+{% if error|default(null) %}<p class="notice notice--error" role="alert">{{ error }}</p>{% endif %}
+{% if sections is empty %}
+  <p class="notice notice--warning">Aucune rubrique ne vous est attribuée. Demandez au rédacteur en chef de vous en ouvrir une.</p>
+{% else %}
+  <form method="post" action="/redaction/articles" class="card form-narrow">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="field">
+      <span>Rubrique</span>
+      <select name="section_id" required>
+        {% for s in sections %}
+          <option value="{{ s.id }}">{% if s.parent_name %}{{ s.parent_name }} › {% endif %}{{ s.name_fr }}</option>
+        {% endfor %}
+      </select>
+      <span class="hint">Vous pourrez la changer dans l’éditeur.</span>
+    </label>
+    <button type="submit" class="btn">Ouvrir l’éditeur</button>
+  </form>
+{% endif %}
+{% endblock %}

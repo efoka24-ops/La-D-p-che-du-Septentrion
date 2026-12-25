@@ -45,11 +45,18 @@ final class Roles
      * Droits par rôle. Le directeur de la publication voit tout et peut dépublier,
      * sans écrire ni publier (FR-026) ; l'administrateur et le commercial n'ont aucun droit éditorial.
      */
+    /*
+     * editorial.review  : relire, renvoyer, valider, marquer une langue « relue », corriger un publié
+     * editorial.publish : programmer et publier un article (rédacteur en chef seul, FR-003)
+     * editorial.unpublish : dépublier un article (rédacteur en chef, directeur de la publication)
+     * briefs.publish    : publier ou dépublier une brève (secrétariat, rédacteur en chef, FR-017)
+     * media.manage      : médiathèque (permission « photo » des journalistes)
+     */
     private const PERMISSIONS = [
         self::DP => ['editorial.read', 'editorial.unpublish', 'comments.read', 'prices.validate', 'reprise.follow', 'users.manage', 'audit.read', 'monetisation.read'],
-        self::RC => ['editorial.read', 'editorial.write', 'editorial.publish', 'editorial.unpublish', 'editorial.frontpage', 'sections.manage', 'comments.moderate', 'comments.read', 'reprise.follow', 'reprise.verify', 'reprise.manage', 'users.manage', 'audit.read'],
-        self::SR => ['editorial.read', 'editorial.write', 'editorial.publish', 'editorial.unpublish', 'editorial.frontpage', 'comments.moderate', 'comments.read', 'reprise.verify'],
-        self::JOURNALISTE => ['editorial.read', 'editorial.write'],
+        self::RC => ['editorial.read', 'editorial.write', 'editorial.review', 'editorial.publish', 'editorial.unpublish', 'briefs.publish', 'editorial.frontpage', 'sections.manage', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.follow', 'reprise.verify', 'reprise.manage', 'users.manage', 'audit.read'],
+        self::SR => ['editorial.read', 'editorial.write', 'editorial.review', 'briefs.publish', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.verify'],
+        self::JOURNALISTE => ['editorial.read', 'editorial.write', 'media.manage'],
         self::CONTRIBUTEUR => ['editorial.read', 'editorial.write'],
         self::MODERATEUR => ['editorial.read', 'comments.moderate', 'comments.read'],
         self::ADMIN => ['users.manage', 'audit.read', 'settings.manage'],

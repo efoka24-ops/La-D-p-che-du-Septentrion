@@ -1,0 +1,38 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Dossiers{% endblock %}
+
+{% block content %}
+<h1>Dossiers</h1>
+<section class="card">
+  {% if dossiers %}
+  <table class="table">
+    <thead><tr><th>Dossier</th><th>Rubrique</th><th>Articles</th><th>Visible</th></tr></thead>
+    <tbody>
+    {% for d in dossiers %}
+      <tr>
+        <td><a href="/redaction/dossiers/{{ d.id }}">{{ d.title_fr }}</a><br><span class="muted">{{ d.title_en }}</span></td>
+        <td>{{ d.section_name ?? '—' }}</td>
+        <td>{{ d.articles }}</td>
+        <td>{{ d.visible ? 'Oui' : 'Non' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aucun dossier.</p>
+  {% endif %}
+</section>
+<form method="post" action="/redaction/dossiers" class="card">
+  <h2>Nouveau dossier</h2>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label class="field"><span>Titre en français</span><input name="title_fr" maxlength="250" required></label>
+  <label class="field"><span>Titre en anglais</span><input name="title_en" maxlength="250" required></label>
+  <label class="field"><span>Rubrique</span>
+    <select name="section_id"><option value="">— Aucune —</option>
+      {% for s in sections %}<option value="{{ s.id }}">{{ s.name_fr }}</option>{% for c in s.children %}<option value="{{ c.id }}">— {{ c.name_fr }}</option>{% endfor %}{% endfor %}
+    </select>
+  </label>
+  <button class="btn" type="submit">Créer</button>
+</form>
+{% endblock %}

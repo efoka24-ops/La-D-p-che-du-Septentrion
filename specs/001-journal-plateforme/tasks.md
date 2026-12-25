@@ -31,33 +31,33 @@
 - [X] T021 [US6] Écran Utilisateurs et rôles : invitation 72 h, rubriques autorisées, matrice des permissions avec l'attribution des rôles de la rédaction par le rédacteur en chef ou le directeur de la publication (nomination du rédacteur en chef réservée au directeur de la publication) et l'avertissement de non-cumul (écran BO-Utilisateurs)
 
 ## Phase 3 : US2 Rédaction (P1)
-- [ ] T022 [P] [US2] Migrations articles, versions, notes internes
-- [ ] T023 **[TDD]** [US2] Tests : nettoyage du contenu collé, rendu des blocs, liens vidéo, son et carte acceptés seulement depuis YouTube, Facebook, SoundCloud, OpenStreetMap, notes jamais publiques dans `tests/Unit/ContentTest.php`
-- [ ] T024 [US2] Rendu serveur des blocs et nettoyage HTML Purifier dans `app/Newsroom/Blocks/`
-- [ ] T025 [US2] Éditeur Editor.js (écran BO-Editeur, FR-002) : surtitre, compteurs titre et description, brouillon auto toutes les 30 s, aperçu, commentaires internes en marge dans `templates/redaction/editeur.twig`
-- [ ] T026 [US2] Verrou d'édition et avertissement de double ouverture
-- [ ] T027 [US2] Historique des versions et restauration
+- [X] T022 [P] [US2] Migrations articles, versions, notes internes
+- [X] T023 **[TDD]** [US2] Tests : nettoyage du contenu collé, rendu des blocs, liens vidéo, son et carte acceptés seulement depuis YouTube, Facebook, SoundCloud, OpenStreetMap, notes jamais publiques dans `tests/Unit/ContentTest.php`
+- [X] T024 [US2] Rendu serveur des blocs et nettoyage HTML Purifier dans `app/Newsroom/Blocks/`
+- [X] T025 [US2] Éditeur Editor.js (écran BO-Editeur, FR-002) : surtitre, compteurs titre et description, brouillon auto toutes les 30 s, aperçu, commentaires internes en marge dans `templates/redaction/editeur.twig`
+- [X] T026 [US2] Verrou d'édition et avertissement de double ouverture
+- [X] T027 [US2] Historique des versions et restauration
 
 ## Phase 4 : US3 Circuit et publication (P1)
-- [ ] T028 **[TDD]** [US3] Tests de toutes les transitions de `contracts/workflow.md`, y compris : publication refusée tant qu'une langue manque ou n'est pas relue, dépublication par le directeur de la publication, secrétaire qui tente de publier, « Valider et publier » du rédacteur en chef avec deux entrées au journal, publication en lot refusée, suppression d'un publié refusée, corbeille limitée aux brouillons (FR-003, SC-002) dans `tests/Unit/WorkflowTest.php`
-- [ ] T029 [US3] Machine d'états et `workflow_events` dans `app/Newsroom/Workflow.php`
-- [ ] T030 **[TDD]** [US3] Tests : publication programmée à 1 minute près, cron manqué rattrapé (FR-004, SC-003)
-- [ ] T031 [US3] Publication programmée par cron et vérification à la requête
-- [ ] T032 [US3] Liste des articles (écran BO-Articles) : onglets par statut, filtres, actions en lot limitées, renvois motivés, articles « prioritaires » en tête de la file de relecture ; sans les brèves ; vue mobile « À valider » avec « Valider et publier » (écran BO-Mobile)
+- [X] T028 **[TDD]** [US3] Tests de toutes les transitions de `contracts/workflow.md`, y compris : publication refusée tant qu'une langue manque ou n'est pas relue, dépublication par le directeur de la publication, secrétaire qui tente de publier, « Valider et publier » du rédacteur en chef avec deux entrées au journal, publication en lot refusée, suppression d'un publié refusée, corbeille limitée aux brouillons (FR-003, SC-002) dans `tests/Unit/WorkflowTest.php`
+- [X] T029 [US3] Machine d'états et `workflow_events` dans `app/Newsroom/Workflow.php`
+- [X] T030 **[TDD]** [US3] Tests : publication programmée à 1 minute près, cron manqué rattrapé (FR-004, SC-003)
+- [X] T031 [US3] Publication programmée par cron et vérification à la requête
+- [X] T032 [US3] Liste des articles (écran BO-Articles) : onglets par statut, filtres, actions en lot limitées, renvois motivés, articles « prioritaires » en tête de la file de relecture ; sans les brèves ; vue mobile « À valider » avec « Valider et publier » (écran BO-Mobile)
 - [ ] T033 [US3] Dépublication motivée, un article à la fois, avec page d'avis
-- [ ] T034 [US3] Corbeille des brouillons : restauration sous 30 jours, purge par cron
+- [X] T034 [US3] Corbeille des brouillons : restauration sous 30 jours, purge par cron
 
 ## Phase 5 : US5 Médiathèque (P1)
-- [ ] T035 **[TDD]** [US5] Tests : tailles WebP, métadonnées retirées, 10 Mo au plus, publication bloquée sans crédit ou texte alternatif, suppression refusée si le média est utilisé (FR-005)
-- [ ] T036 [US5] Import, redimensionnement, stockage dans `app/Newsroom/Media/`
-- [ ] T037 [US5] Médiathèque (écran BO-Medias) : filtres, légende, crédit, texte alternatif, droits d'usage, date de fin, recadrage, liens vidéo et son
+- [X] T035 **[TDD]** [US5] Tests : tailles WebP, métadonnées retirées, 10 Mo au plus, publication bloquée sans crédit ou texte alternatif, suppression refusée si le média est utilisé (FR-005)
+- [X] T036 [US5] Import, redimensionnement, stockage dans `app/Newsroom/Media/`
+- [X] T037 [US5] Médiathèque (écran BO-Medias) : filtres, légende, crédit, texte alternatif, droits d'usage, date de fin, recadrage, liens vidéo et son
 
 ## Phase 6 : US4 Rubriques, auteurs, dossiers, une (P1)
-- [ ] T038 [P] [US4] Migrations mots-clés, auteurs, dossiers, une, redirections ; données initiales des 9 rubriques et 6 sous-rubriques de la spec
-- [ ] T039 **[TDD]** [US4] Tests : 2 niveaux au plus, redirection au déplacement ou au renommage, fusion de mots-clés (FR-021)
-- [ ] T040 [US4] Écran Rubriques et tags (BO-Rubriques) : arbre réordonnable, aperçu du menu, fusion des tags
-- [ ] T041 [US4] Dossiers : création, rattachement d'articles, page publique
-- [ ] T042 [US4] Composition de la une par glisser-déposer
+- [X] T038 [P] [US4] Migrations mots-clés, auteurs, dossiers, une, redirections ; données initiales des 9 rubriques et 6 sous-rubriques de la spec
+- [X] T039 **[TDD]** [US4] Tests : 2 niveaux au plus, redirection au déplacement ou au renommage, fusion de mots-clés (FR-021)
+- [X] T040 [US4] Écran Rubriques et tags (BO-Rubriques) : arbre réordonnable, aperçu du menu, fusion des tags
+- [X] T041 [US4] Dossiers : création, rattachement d'articles, page publique
+- [X] T042 [US4] Composition de la une par glisser-déposer
 
 ## Phase 7 : US16 Fil info (P1)
 - [ ] T043 [P] [US16] Migration `briefs`

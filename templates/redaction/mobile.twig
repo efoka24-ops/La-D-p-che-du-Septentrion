@@ -1,0 +1,45 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Sur téléphone{% endblock %}
+
+{% block content %}
+<div class="mobile">
+  {% if can_brief %}
+    {% include 'redaction/_breve_express.twig' ignore missing %}
+  {% endif %}
+
+  <h1>À valider</h1>
+  {% for a in queue %}
+    <article class="card mobile__item">
+      <p class="kicker">{{ a.section_name }} · <span class="badge badge--{{ a.status }}">{{ labels[a.status] }}</span>
+        {% if a.priority %}<span class="badge badge--priority">Prioritaire</span>{% endif %}</p>
+      <h2><a href="/redaction/articles/{{ a.id }}">{{ a.title_fr ?: 'Sans titre' }}</a></h2>
+      <p class="hint">{{ a.created_by_name }} · {{ a.updated_at|local }}</p>
+      {% if a.problems %}
+        <ul class="hint">{% for p in a.problems %}<li>{{ p }}</li>{% endfor %}</ul>
+      {% endif %}
+      <div class="mobile__actions">
+        {% if a.status == 'propose' and can_review %}
+          <form method="post" action="/redaction/articles/{{ a.id }}/circuit/relire">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="retour" value="mobile">
+            <button class="btn btn--ghost" type="submit">Prendre en relecture</button>
+          </form>
+        {% elseif a.status == 'relecture' and not a.problems %}
+          {% if can_publish %}
+            <form method="post" action="/redaction/articles/{{ a.id }}/circuit/valider-publier">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="retour" value="mobile">
+              <button class="btn" type="submit">Valider et publier</button>
+            </form>
+          {% endif %}
+          <form method="post" action="/redaction/articles/{{ a.id }}/circuit/valider">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="retour" value="mobile">
+            <button class="btn btn--ghost" type="submit">Valider</button>
+          </form>
+        {% endif %}
+      </div>
+    </article>
+  {% else %}
+    <p class="hint">Rien à valider pour l’instant.</p>
+  {% endfor %}
+</div>
+{% endblock %}

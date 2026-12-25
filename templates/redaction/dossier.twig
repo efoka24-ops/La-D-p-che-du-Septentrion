@@ -1,0 +1,30 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}{{ dossier.title_fr }}{% endblock %}
+
+{% block content %}
+<p><a href="/redaction/dossiers">← Dossiers</a></p>
+<h1>{{ dossier.title_fr }}</h1>
+<p class="hint">Page publique : <a href="/dossier/{{ dossier.slug_fr }}">/dossier/{{ dossier.slug_fr }}</a> · <a href="/en/file/{{ dossier.slug_en }}">/en/file/{{ dossier.slug_en }}</a>. Seuls les articles publiés y paraissent.</p>
+<form method="post" action="/redaction/dossiers/{{ dossier.id }}" class="card">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="grid">
+    <label class="field"><span>Titre en français</span><input name="title_fr" value="{{ dossier.title_fr }}" maxlength="250" required></label>
+    <label class="field"><span>Titre en anglais</span><input name="title_en" value="{{ dossier.title_en }}" maxlength="250" required></label>
+    <label class="field"><span>Adresse française</span><input name="slug_fr" value="{{ dossier.slug_fr }}"></label>
+    <label class="field"><span>Adresse anglaise</span><input name="slug_en" value="{{ dossier.slug_en }}"></label>
+  </div>
+  <label class="field"><span>Présentation en français</span><textarea name="intro_fr" rows="3">{{ dossier.intro_fr }}</textarea></label>
+  <label class="field"><span>Présentation en anglais</span><textarea name="intro_en" rows="3">{{ dossier.intro_en }}</textarea></label>
+  <label class="field"><span>Rubrique</span>
+    <select name="section_id"><option value="">— Aucune —</option>
+      {% for s in sections %}<option value="{{ s.id }}" {{ dossier.section_id == s.id ? 'selected' }}>{{ s.name_fr }}</option>{% for c in s.children %}<option value="{{ c.id }}" {{ dossier.section_id == c.id ? 'selected' }}>— {{ c.name_fr }}</option>{% endfor %}{% endfor %}
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" name="visible" value="1" {{ dossier.visible ? 'checked' }}> Visible sur le site</label>
+  <h2>Articles du dossier</h2>
+  {% include 'redaction/_ordre.twig' with {items: attached, candidates: candidates, periods: false} only %}
+  <button class="btn" type="submit">Enregistrer</button>
+</form>
+<script src="/assets/js/ordre.js" defer></script>
+{% endblock %}

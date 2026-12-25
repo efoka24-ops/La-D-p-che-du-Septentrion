@@ -1,0 +1,87 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Média n° {{ media.id }}{% endblock %}
+
+{% block content %}
+<p><a href="/redaction/medias">← Médiathèque</a></p>
+<h1>{{ media.kind == 'image' ? 'Image' : (media.kind == 'audio' ? 'Son' : 'Vidéo') }} n° {{ media.id }}</h1>
+{% for f in media.flags %}<p class="notice notice--warning">{{ f }}</p>{% endfor %}
+
+<div class="editor__grid">
+  <div class="card">
+    {% if media.kind == 'image' %}
+      <figure class="media-preview" data-focal>
+        <img src="{{ large }}" alt="{{ media.alt_fr }}" width="{{ (media.variants|last).width }}" height="{{ (media.variants|last).height }}">
+        <span class="media-preview__point" hidden></span>
+      </figure>
+      <p class="hint">Original : {{ media.width }} × {{ media.height }} px. Tailles : {% for v in media.variants %}{{ v.width }} px ({{ (v.bytes / 1024)|round }} Ko){% if not loop.last %}, {% endif %}{% endfor %}.</p>
+      {% if can_manage %}
+        <form method="post" action="/redaction/medias/{{ media.id }}/recadrer" class="workflow__form">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="fx" value="0.5" data-fx><input type="hidden" name="fy" value="0.5" data-fy>
+          <label class="field field--inline"><span>Recadrer</span>
+            <select name="ratio">
+              <option value="original">Image entière</option>
+              <option value="16:9">16:9 (une, partage)</option>
+              <option value="3:2">3:2</option>
+              <option value="4:5">4:5 (portrait)</option>
+              <option value="1:1">1:1 (carré)</option>
+            </select>
+          </label>
+          <button class="btn btn--ghost" type="submit">Appliquer</button>
+          <p class="hint">Cliquez sur l’image pour choisir le centre du cadre (visage, sujet).</p>
+        </form>
+      {% endif %}
+    {% else %}
+      <p><a href="{{ media.url }}" target="_blank" rel="noopener noreferrer">{{ media.url }}</a></p>
+    {% endif %}
+
+    <h2>Utilisé par</h2>
+    <ul>
+      {% for a in usage %}<li><a href="/redaction/articles/{{ a.id }}">{{ a.title ?: 'Sans titre' }}</a> ({{ a.status }})</li>{% else %}<li class="hint">Aucun article.</li>{% endfor %}
+    </ul>
+    {% if can_manage %}
+      <form method="post" action="/redaction/medias/{{ media.id }}/supprimer">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn btn--ghost" type="submit" {% if usage %}disabled title="Utilisé : suppression impossible"{% endif %}>Supprimer</button>
+        {% if usage %}<span class="hint">Un média utilisé ne se supprime pas.</span>{% endif %}
+      </form>
+    {% endif %}
+  </div>
+
+  <form method="post" action="/redaction/medias/{{ media.id }}" class="card">
+    <h2>Fiche</h2>
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% set ro = can_manage ? '' : 'readonly' %}
+    <label class="field"><span>Crédit</span><input name="credit" maxlength="200" value="{{ media.credit }}" {{ ro }}></label>
+    <label class="field"><span>Légende en français</span><textarea name="caption_fr" rows="2" maxlength="600" {{ ro }}>{{ media.caption_fr }}</textarea></label>
+    <label class="field"><span>Légende en anglais</span><textarea name="caption_en" rows="2" maxlength="600" {{ ro }}>{{ media.caption_en }}</textarea></label>
+    {% if media.kind == 'image' %}
+      <label class="field"><span>Texte alternatif en français</span><input name="alt_fr" maxlength="300" value="{{ media.alt_fr }}" {{ ro }}></label>
+      <label class="field"><span>Texte alternatif en anglais</span><input name="alt_en" maxlength="300" value="{{ media.alt_en }}" {{ ro }}></label>
+    {% endif %}
+    <label class="field"><span>Droits</span>
+      <select name="rights" {% if not can_manage %}disabled{% endif %}>{% for k, label in rights %}<option value="{{ k }}" {% if media.rights == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </label>
+    <label class="field"><span>Droits jusqu’au</span><input type="date" name="rights_until" value="{{ media.rights_until }}" {{ ro }}></label>
+    {% if can_manage %}<button class="btn" type="submit">Enregistrer</button>{% endif %}
+  </form>
+</div>
+<script>
+  (function () {
+    var fig = document.querySelector('[data-focal]');
+    if (!fig) { return; }
+    var point = fig.querySelector('.media-preview__point');
+    fig.addEventListener('click', function (e) {
+      var r = fig.querySelector('img').getBoundingClientRect();
+      var fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      var fy = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      document.querySelector('[data-fx]').value = fx.toFixed(3);
+      document.querySelector('[data-fy]').value = fy.toFixed(3);
+      point.style.left = (fx * 100) + '%';
+      point.style.top = (fy * 100) + '%';
+      point.hidden = false;
+    });
+  })();
+</script>
+{% endblock %}

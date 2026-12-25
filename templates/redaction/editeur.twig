@@ -1,0 +1,169 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}{{ translations.fr.title ?: 'Article sans titre' }}{% endblock %}
+
+{% block content %}
+<div class="editor" id="editeur"
+     data-article="{{ article.id }}"
+     data-autosave="30"
+     data-editable="{{ editable ? '1' : '0' }}"
+     data-updated="{{ article.updated_at }}"
+     data-csrf="{{ csrf_token() }}">
+
+  <header class="editor__bar">
+    <a href="/redaction/articles">← Articles</a>
+    <span class="badge badge--{{ article.status }}">{{ status_label }}</span>
+    <span class="editor__saved hint" data-saved aria-live="polite"></span>
+    <span class="editor__actions">
+      <a class="btn btn--ghost" href="/redaction/articles/{{ article.id }}/historique">Historique</a>
+      <a class="btn btn--ghost" data-preview href="/redaction/articles/{{ article.id }}/apercu/fr" target="_blank" rel="noopener">Aperçu</a>
+      {% if editable %}<button type="button" class="btn" data-save>Enregistrer</button>{% endif %}
+    </span>
+  </header>
+
+  {% block workflow %}
+    {% include 'redaction/_workflow.twig' ignore missing %}
+  {% endblock %}
+
+  {% if article.return_reason and article.status == 'brouillon' %}
+    <p class="notice notice--warning" role="status"><strong>Renvoyé :</strong> {{ article.return_reason }}</p>
+  {% endif %}
+  {% if holder %}
+    <p class="notice notice--warning" role="alert">
+      Article en cours d’édition par <strong>{{ holder.name }}</strong> depuis {{ holder.since }}. Vous le voyez en lecture seule.
+      {% if can_take_lock %}<button type="button" class="btn btn--ghost" data-take-lock>Modifier quand même</button>{% endif %}
+    </p>
+  {% elseif not editable %}
+    <p class="notice" role="status">Vous consultez cet article en lecture seule{% if refusal %} : {{ refusal|trim('.') }}{% endif %}.</p>
+  {% endif %}
+  <p class="notice notice--warning" data-restore hidden>
+    Une version plus récente de votre brouillon est gardée dans ce navigateur (coupure ?).
+    <button type="button" class="btn btn--ghost" data-restore-yes>La reprendre</button>
+    <button type="button" class="btn btn--ghost" data-restore-no>L’ignorer</button>
+  </p>
+  <p class="notice notice--error" data-error hidden role="alert"></p>
+
+  <div class="editor__grid">
+    <div class="editor__main">
+      <div class="tabs tabs--lang" role="tablist" aria-label="Langue">
+        {% for lang in ['fr', 'en'] %}
+          {% set t = translations[lang] %}
+          <button type="button" role="tab" id="onglet-{{ lang }}" aria-controls="langue-{{ lang }}" aria-selected="{{ lang == 'fr' ? 'true' : 'false' }}" data-tab="{{ lang }}">
+            {{ lang == 'fr' ? 'Français' : 'Anglais' }}
+            {% if t.reviewed_at %}<span class="badge badge--ok" title="Relue par {{ t.reviewed_by_name }} le {{ t.reviewed_local }}">relue</span>
+            {% elseif t.complete %}<span class="badge">à relire</span>
+            {% else %}<span class="badge badge--muted">incomplète</span>{% endif %}
+          </button>
+        {% endfor %}
+      </div>
+
+      {% for lang in ['fr', 'en'] %}
+        {% set t = translations[lang] %}
+        <section class="editor__lang" id="langue-{{ lang }}" role="tabpanel" aria-labelledby="onglet-{{ lang }}" data-lang="{{ lang }}" {% if lang != 'fr' %}hidden{% endif %} lang="{{ lang }}">
+          <label class="field">
+            <span>Surtitre</span>
+            <input name="kicker" maxlength="120" value="{{ t.kicker }}" {% if not editable %}readonly{% endif %}>
+          </label>
+          <label class="field">
+            <span>Titre</span>
+            <textarea name="title" rows="2" maxlength="250" class="input--title" data-limit="{{ limits.title }}" {% if not editable %}readonly{% endif %}>{{ t.title }}</textarea>
+            <span class="counter hint" data-counter></span>
+          </label>
+          <label class="field">
+            <span>Chapeau</span>
+            <textarea name="lede" rows="3" maxlength="1000" {% if not editable %}readonly{% endif %}>{{ t.lede }}</textarea>
+          </label>
+
+          <div class="editor__blocks" data-holder="{{ lang }}" aria-label="Corps de l’article ({{ lang == 'fr' ? 'français' : 'anglais' }})"></div>
+          <script type="application/json" data-blocks="{{ lang }}">{{ t.blocks_json|raw }}</script>
+          <noscript><p class="notice">L’éditeur de texte demande JavaScript.</p></noscript>
+
+          <details class="editor__seo" open>
+            <summary>Partage et référencement</summary>
+            <label class="field">
+              <span>Description</span>
+              <textarea name="description" rows="2" maxlength="300" data-limit="{{ limits.description }}" {% if not editable %}readonly{% endif %}>{{ t.description }}</textarea>
+              <span class="counter hint" data-counter></span>
+            </label>
+            <label class="field">
+              <span>Adresse</span>
+              <input name="slug" value="{{ t.slug }}" pattern="[a-z0-9-]*" {% if not editable %}readonly{% endif %} {% if article.first_published_at %}data-published{% endif %}>
+              <span class="hint">{{ article.first_published_at ? 'Changer l’adresse d’un article publié crée une redirection depuis l’ancienne.' : 'Suit le titre tant que l’article n’est pas publié.' }}</span>
+            </label>
+          </details>
+        </section>
+      {% endfor %}
+    </div>
+
+    <aside class="editor__side">
+      <section class="card" data-common>
+        <h2>Réglages</h2>
+        <label class="field">
+          <span>Rubrique</span>
+          <select name="section_id" {% if not editable %}disabled{% endif %}>
+            {% for s in sections %}
+              <option value="{{ s.id }}" {% if s.id == article.section_id %}selected{% endif %}>{% if s.parent_name %}{{ s.parent_name }} › {% endif %}{{ s.name_fr }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="field hero" data-hero>
+          <span>Image principale</span>
+          <input type="hidden" name="hero_media_id" value="{{ article.hero_media_id }}">
+          <div class="hero__preview" data-hero-preview>{% if hero %}<img src="{{ hero.thumb }}" alt="{{ hero.alt_fr }}" width="160">{% else %}<span class="hint">Aucune</span>{% endif %}</div>
+          {% if editable %}<button type="button" class="btn btn--ghost btn--small" data-hero-pick>Choisir</button> <button type="button" class="btn btn--ghost btn--small" data-hero-clear>Retirer</button>{% endif %}
+        </div>
+        {% if links %}
+        <label class="field">
+          <span>Mots-clés</span>
+          <input name="tags" value="{{ links.tags }}" maxlength="600" placeholder="Coton, Sodecoton" {% if not editable %}readonly{% endif %}>
+          <span class="hint">Séparés par des virgules, 12 au plus. Un mot-clé nouveau est créé.</span>
+        </label>
+        <label class="field">
+          <span>Signé par</span>
+          <select name="author_ids" multiple size="{{ min(4, max(2, links.authors|length)) }}" {% if not editable %}disabled{% endif %}>
+            {% for au in links.authors %}<option value="{{ au.id }}" {% if au.id in links.author_ids %}selected{% endif %}>{{ au.name }}</option>{% endfor %}
+          </select>
+          <span class="hint">Sans signature choisie, l’article est signé du nom de son auteur. <a href="/redaction/auteurs">Gérer les auteurs</a></span>
+        </label>
+        {% endif %}
+        <label class="check"><input type="checkbox" name="priority" value="1" {% if article.priority %}checked{% endif %} {% if not editable %}disabled{% endif %}> Prioritaire <span class="hint">(à relire en premier, rien ne change sur le site)</span></label>
+        <label class="check"><input type="checkbox" name="sponsored" value="1" {% if article.sponsored %}checked{% endif %} {% if not editable %}disabled{% endif %}> Contenu sponsorisé <span class="hint">(mention « sponsorisé » affichée)</span></label>
+        {% if show_paid %}
+          <label class="check"><input type="checkbox" name="paid" value="1" {% if article.paid %}checked{% endif %} {% if not editable %}disabled{% endif %}> Article payant</label>
+        {% endif %}
+        <p class="hint">Créé par {{ article.created_by_name }} le {{ article.created_at|local }}.</p>
+      </section>
+
+      <section class="card notes" data-notes>
+        <h2>Commentaires internes</h2>
+        <p class="hint">Visibles de la rédaction seulement, jamais publiés ni dans l’aperçu.</p>
+        <ul class="notes__list" data-notes-list>
+          {% for n in notes %}
+            <li class="note {{ n.resolved_at ? 'note--resolved' : '' }}" data-note="{{ n.id }}" {% if n.block_id %}data-block="{{ n.block_id }}"{% endif %}>
+              <p>{{ n.body }}</p>
+              <p class="hint">{{ n.user_name }}, {{ n.created_at|local }}{% if n.lang %} · {{ n.lang|upper }}{% endif %}{% if n.resolved_at %} · résolu{% endif %}</p>
+              {% if not n.resolved_at %}<button type="button" class="btn btn--ghost btn--small" data-resolve="{{ n.id }}">Résoudre</button>{% endif %}
+            </li>
+          {% else %}
+            <li class="hint" data-empty>Aucun commentaire.</li>
+          {% endfor %}
+        </ul>
+        {% if can_note %}
+          <label class="field">
+            <span>Ajouter un commentaire</span>
+            <textarea rows="3" maxlength="2000" data-note-body></textarea>
+            <span class="hint">Rattaché au bloc où se trouve le curseur.</span>
+          </label>
+          <button type="button" class="btn btn--ghost" data-note-add>Ajouter</button>
+        {% endif %}
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script src="/assets/vendor/editorjs/editorjs-2.30.8.js" defer></script>
+<script src="/assets/vendor/editorjs/header-2.8.8.js" defer></script>
+<script src="/assets/vendor/editorjs/list-2.0.8.js" defer></script>
+<script src="/assets/vendor/editorjs/quote-2.7.6.js" defer></script>
+<script src="/assets/js/editeur.js" defer></script>
+{% endblock %}

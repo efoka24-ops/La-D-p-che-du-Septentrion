@@ -314,6 +314,7 @@ final class AuthTest extends AppTestCase
         self::assertSame(10, preg_match_all('/\b[a-z2-9]{4}-[a-z2-9]{4}\b/', $this->body($done)), 'codes de secours affichés une fois');
         self::assertSame(['rc@exemple.test'], $this->mailer->recipients(), 'invitation envoyée au rédacteur en chef');
         self::assertSame('redacteur_en_chef', $this->pdo->query('SELECT role_code FROM invitations')->fetchColumn());
+        self::assertSame(15, (int) $this->pdo->query('SELECT COUNT(*) FROM sections')->fetchColumn(), 'les 9 rubriques et 6 sous-rubriques du lancement');
 
         self::assertSame(404, $this->get('/installation/jeton-remis-par-tru-group')->getStatusCode(), 'jeton à usage unique');
     }

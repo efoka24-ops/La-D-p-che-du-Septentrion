@@ -24,7 +24,9 @@ use App\Common\Http\Session;
 use App\Common\Rbac\Http\UsersController;
 use App\Common\Rbac\RequirePermission;
 use App\Common\Rbac\RoleAssignment;
+use App\Newsroom\Http\ArticlesController;
 use App\Newsroom\Http\DashboardController;
+use App\Newsroom\Http\EditorController;
 use App\Public\HomeController;
 use Slim\App;
 use Slim\Interfaces\RouteCollectorProxyInterface as Group;
@@ -38,7 +40,8 @@ return static function (App $app, Container $c): void {
     /** Appelle $method du contrôleur fabriqué par $make. */
     $to = fn (Closure $make, string $method) => fn ($rq, $rs, array $args = []) => $make()->$method($rq, $rs, $args);
 
-    $home = fn () => new HomeController($c->get(Twig::class), $c->get(PDO::class));
+    $home = fn () => new HomeController($c->get(Twig::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\FrontPage::class));
+    $pages = fn () => new \App\Public\TaxonomyPages($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\Taxonomy\Authors::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class));
     $login = fn () => new LoginController(
         $c->get(BackOfficeView::class), $c->get(Session::class), $c->get(Authenticator::class), $c->get(SmsCode::class),
         $c->get(BackupCodes::class), $c->get(Users::class), $c->get(AuditLog::class), $c->get(Clock::class),
@@ -50,11 +53,30 @@ return static function (App $app, Container $c): void {
     $users = fn () => new UsersController($c->get(BackOfficeView::class), $c->get(Users::class), $c->get(RoleAssignment::class), $c->get(Session::class), $c->get(PDO::class));
     $audit = fn () => new AuditController($c->get(BackOfficeView::class), $c->get(AuditLog::class));
     $can = fn (string $permission) => new RequirePermission($permission);
+    $articles = fn () => new ArticlesController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Articles\Articles::class), $c->get(\App\Common\Rbac\SectionAccess::class), $c->get(PDO::class));
+    $editor = fn () => new EditorController(
+        $c->get(BackOfficeView::class), $c->get(Twig::class), $c->get(\App\Newsroom\Articles\Articles::class), $c->get(\App\Newsroom\Articles\ArticleNotes::class),
+        $c->get(\App\Public\ArticlePage::class), $c->get(\App\Common\Rbac\SectionAccess::class), $c->get(\App\Common\Features::class), $c->get(PDO::class), $c->get(Session::class),
+        fn ($user, array $article) => $c->get(\App\Newsroom\Workflow::class)->actionsFor($user, $article),
+        $c->get(\App\Newsroom\Articles\ArticleLinks::class),
+    );
+    $workflow = fn () => new \App\Newsroom\Http\WorkflowController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Workflow::class), $c->get(\App\Newsroom\Articles\Articles::class), $c->get(Session::class));
+    $media = fn () => new \App\Newsroom\Http\MediaController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Media\MediaLibrary::class), $c->get(Session::class));
+    $curation = fn () => new \App\Newsroom\Http\CurationController(
+        $c->get(BackOfficeView::class), $c->get(\App\Newsroom\FrontPage::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class), $c->get(\App\Newsroom\Taxonomy\Authors::class),
+        $c->get(\App\Newsroom\Sections\Sections::class), $c->get(\App\Public\Listings::class), $c->get(PDO::class), $c->get(Session::class),
+    );
+    $sections = fn () => new \App\Newsroom\Http\SectionsController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Sections\Sections::class), $c->get(\App\Newsroom\Taxonomy\Tags::class), $c->get(PDO::class), $c->get(Session::class));
 
     // Site public, français à la racine, anglais sous /en/
     $app->get('/', fn ($rq, $rs) => $home()->index($rq, $rs, 'fr'));
     $app->get('/en/', fn ($rq, $rs) => $home()->index($rq, $rs, 'en'));
     $app->redirect('/en', '/en/', 301);
+    foreach (['fr', 'en'] as $lang) {
+        $app->get(\App\Public\Urls::page($lang, 'auteur') . '/{slug}', fn ($rq, $rs, $a) => $pages()->author($rq, $rs, $a, $lang));
+        $app->get(\App\Public\Urls::page($lang, 'tag') . '/{slug}', fn ($rq, $rs, $a) => $pages()->tag($rq, $rs, $a, $lang));
+        $app->get(\App\Public\Urls::page($lang, 'dossier') . '/{slug}', fn ($rq, $rs, $a) => $pages()->dossier($rq, $rs, $a, $lang));
+    }
 
     // Supervision : répond sans toucher à la base
     $app->get('/sante', function ($rq, $rs) {
@@ -78,10 +100,59 @@ return static function (App $app, Container $c): void {
     $app->post('/redaction/invitation/{jeton}', $to($invitation, 'accept'));
 
     // Back-office : compte connecté, droits vérifiés route par route
-    $app->group('/redaction', function (Group $bo) use ($to, $can, $login, $dashboard, $monetisation, $users, $audit) {
+    $app->group('/redaction', function (Group $bo) use ($to, $can, $login, $dashboard, $monetisation, $users, $audit, $articles, $editor, $workflow, $media, $sections, $curation) {
         $bo->get('', $to($login, 'home'));
         $bo->get('/tableau-de-bord', $to($dashboard, 'index'))->add($can('editorial.read'));
         $bo->get('/monetisation', $to($monetisation, 'index'))->add($can('monetisation.read'));
+
+        // Articles (US2, US3)
+        $bo->get('/articles', $to($articles, 'index'))->add($can('editorial.read'));
+        $bo->get('/articles/nouveau', $to($articles, 'create'))->add($can('editorial.write'));
+        $bo->post('/articles', $to($articles, 'store'))->add($can('editorial.write'));
+        $bo->get('/articles/recherche', $to($editor, 'search'))->add($can('editorial.read'));
+        $bo->get('/articles/{id:[0-9]+}', $to($editor, 'show'))->add($can('editorial.read'));
+        $bo->post('/articles/{id:[0-9]+}/enregistrer', $to($editor, 'save'))->add($can('editorial.write'));
+        $bo->post('/articles/{id:[0-9]+}/verrou', $to($editor, 'lock'))->add($can('editorial.write'));
+        $bo->post('/articles/{id:[0-9]+}/liberer', $to($editor, 'release'))->add($can('editorial.read'));
+        $bo->get('/articles/{id:[0-9]+}/apercu/{lang:fr|en}', $to($editor, 'preview'))->add($can('editorial.read'));
+        $bo->get('/articles/{id:[0-9]+}/historique', $to($editor, 'history'))->add($can('editorial.read'));
+        $bo->get('/articles/{id:[0-9]+}/versions/{version:[0-9]+}', $to($editor, 'versionPreview'))->add($can('editorial.read'));
+        $bo->post('/articles/{id:[0-9]+}/versions/{version:[0-9]+}/restaurer', $to($editor, 'restore'))->add($can('editorial.write'));
+        $bo->post('/articles/{id:[0-9]+}/notes', $to($editor, 'addNote'))->add($can('editorial.read'));
+        $bo->post('/articles/{id:[0-9]+}/notes/{note:[0-9]+}/resoudre', $to($editor, 'resolveNote'))->add($can('editorial.read'));
+        $bo->post('/articles/{id:[0-9]+}/circuit/{action:[a-z-]+}', $to($workflow, 'act'))->add($can('editorial.read'));
+        $bo->post('/articles/lot', $to($workflow, 'bulk'))->add($can('editorial.write'));
+        $bo->get('/mobile', $to($workflow, 'mobile'))->add($can('editorial.review'));
+
+        // Médiathèque (US5)
+        $bo->get('/medias', $to($media, 'index'))->add($can('editorial.write'));
+        $bo->post('/medias', $to($media, 'upload'))->add($can('media.manage'));
+        $bo->post('/medias/liens', $to($media, 'link'))->add($can('media.manage'));
+        $bo->get('/medias/choisir', $to($media, 'picker'))->add($can('editorial.write'));
+        $bo->get('/medias/{id:[0-9]+}.json', $to($media, 'json'))->add($can('editorial.write'));
+        $bo->get('/medias/{id:[0-9]+}', $to($media, 'show'))->add($can('editorial.write'));
+        $bo->post('/medias/{id:[0-9]+}', $to($media, 'update'))->add($can('media.manage'));
+        $bo->post('/medias/{id:[0-9]+}/recadrer', $to($media, 'crop'))->add($can('media.manage'));
+        $bo->post('/medias/{id:[0-9]+}/supprimer', $to($media, 'delete'))->add($can('media.manage'));
+
+        // Rubriques et mots-clés (US4)
+        $bo->get('/rubriques', $to($sections, 'index'))->add($can('sections.manage'));
+        $bo->post('/rubriques', $to($sections, 'store'))->add($can('sections.manage'));
+        $bo->post('/rubriques/ordre', $to($sections, 'reorder'))->add($can('sections.manage'));
+        $bo->post('/rubriques/{id:[0-9]+}', $to($sections, 'update'))->add($can('sections.manage'));
+        $bo->post('/mots-cles/fusion', $to($sections, 'mergeTags'))->add($can('sections.manage'));
+        $bo->post('/mots-cles/{id:[0-9]+}', $to($sections, 'renameTag'))->add($can('sections.manage'));
+
+        // Une, dossiers, auteurs (US4)
+        $bo->get('/une', $to($curation, 'front'))->add($can('editorial.frontpage'));
+        $bo->post('/une', $to($curation, 'composeFront'))->add($can('editorial.frontpage'));
+        $bo->get('/dossiers', $to($curation, 'dossiers'))->add($can('editorial.review'));
+        $bo->post('/dossiers', $to($curation, 'createDossier'))->add($can('editorial.review'));
+        $bo->get('/dossiers/{id:[0-9]+}', $to($curation, 'dossier'))->add($can('editorial.review'));
+        $bo->post('/dossiers/{id:[0-9]+}', $to($curation, 'updateDossier'))->add($can('editorial.review'));
+        $bo->get('/auteurs', $to($curation, 'authorsIndex'))->add($can('editorial.review'));
+        $bo->post('/auteurs', $to($curation, 'createAuthor'))->add($can('editorial.review'));
+        $bo->post('/auteurs/{id:[0-9]+}', $to($curation, 'updateAuthor'))->add($can('editorial.review'));
 
         $bo->get('/utilisateurs', $to($users, 'index'))->add($can('users.manage'));
         $bo->post('/utilisateurs/invitations', $to($users, 'invite'))->add($can('users.manage'));
