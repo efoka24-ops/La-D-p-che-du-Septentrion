@@ -10,9 +10,6 @@
     <p>Cinq emplacements, campagnes programmées, affichages et clics par jour.</p>
     <p><a class="btn" href="/redaction/publicite">Campagnes publicitaires</a></p>
   </section>
-  <section class="card">
-    <h2>Formules et prix</h2>
-    <p class="hint">Propositions de prix soumises au directeur de la publication : à venir.</p>
-  </section>
 </div>
+{% if abonnements|default(null) %}{% include 'redaction/_abonnements.twig' with {ab: abonnements} %}{% endif %}
 {% endblock %}

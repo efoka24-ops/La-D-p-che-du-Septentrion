@@ -1,0 +1,148 @@
+{# US12 : formules et prix, paywall, virements Entreprise, paiements. Écran du commercial ; le DP valide les prix. #}
+{% if ab.pending %}
+<section class="card">
+  <h2>Prix à valider</h2>
+  <table class="table">
+    <thead><tr><th>Formule</th><th>Prix proposé (mois)</th><th>Prix actuel</th><th>Date d’effet</th><th>Proposé par</th>{% if ab.can_validate %}<th>Décision</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for p in ab.pending %}
+      <tr>
+        <td>{{ p.plan_name }}</td>
+        <td>{{ p.amount_label }} <span class="muted">(année : {{ (p.amount * 10)|number_format(0, ',', ' ') }} FCFA)</span></td>
+        <td>{{ p.current_label }}</td>
+        <td>{{ p.effective_on|date('d/m/Y') }}</td>
+        <td>{{ p.proposer_name }}</td>
+        {% if ab.can_validate %}
+        <td>
+          <form method="post" action="/redaction/monetisation/prix/{{ p.id }}/decision" class="inline-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="btn btn--small" name="decision" value="valider">Valider</button>
+          </form>
+          <form method="post" action="/redaction/monetisation/prix/{{ p.id }}/decision" class="inline-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input name="reason" required maxlength="500" placeholder="Motif du refus">
+            <button class="btn btn--ghost btn--small" name="decision" value="refuser">Refuser</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<div class="grid">
+  <section class="card">
+    <h2>Formules et prix</h2>
+    <table class="table">
+      <thead><tr><th>Formule</th><th>Mois</th><th>Année (10 mois)</th><th>Comptes</th></tr></thead>
+      <tbody>
+      {% for p in ab.plans %}
+        <tr>
+          <td>{{ p.name_fr }}</td>
+          {% if p.payment == 'virement' %}<td colspan="2">Au contrat, par virement</td><td>Au contrat</td>
+          {% else %}<td>{{ p.monthly_label ?: '—' }}</td><td>{{ p.yearly_label ?: '—' }}</td><td>{{ p.max_accounts }}</td>{% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if ab.can_manage %}
+    <form method="post" action="/redaction/monetisation/prix" class="form-row">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Formule <select name="plan">{% for p in ab.plans|filter(p => p.payment != 'virement') %}<option value="{{ p.code }}">{{ p.name_fr }}</option>{% endfor %}</select></label>
+      <label>Prix par mois (FCFA) <input name="amount" inputmode="numeric" pattern="[0-9]+" required></label>
+      <label>À partir du <input type="date" name="effective_on" min="{{ ab.today }}" required></label>
+      <button class="btn">Proposer au directeur de la publication</button>
+    </form>
+    <p class="hint">Rien ne change pour les lecteurs avant la validation. Une hausse est garantie aux abonnés en cours jusqu’à leur première échéance à 30 jours, avec préavis.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Article payant</h2>
+    <p>Paragraphes gratuits avant l’offre d’abonnement : <strong>{{ ab.free_blocks }}</strong></p>
+    {% if ab.can_manage %}
+    <form method="post" action="/redaction/monetisation/reglages" class="form-row">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>Paragraphes gratuits <input type="number" name="free_blocks" min="0" max="20" value="{{ ab.free_blocks }}"></label>
+      <button class="btn btn--ghost">Enregistrer</button>
+    </form>
+    {% endif %}
+  </section>
+</div>
+
+{% if ab.history %}
+<section class="card">
+  <h2>Historique des prix</h2>
+  <table class="table">
+    <thead><tr><th>Formule</th><th>Prix (mois)</th><th>Effet</th><th>Proposé par</th><th>Décision</th></tr></thead>
+    <tbody>
+    {% for h in ab.history %}
+      <tr>
+        <td>{{ h.plan_name }}</td><td>{{ h.amount_label }}</td><td>{{ h.effective_on|date('d/m/Y') }}</td><td>{{ h.proposer_name }}</td>
+        <td>{{ {en_attente: 'En attente', valide: 'Validé', refuse: 'Refusé'}[h.status] }}{% if h.decider_name %} par {{ h.decider_name }}{% endif %}{% if h.refusal_reason %} : {{ h.refusal_reason }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% if ab.can_manage %}
+<section class="card">
+  <h2>Enregistrer un virement</h2>
+  <p class="hint">Formule Entreprise. Le compte du client doit exister ; le justificatif (PDF, JPG, PNG ou WebP, 5 Mo au plus) est obligatoire. Un virement ne se modifie pas : il s’annule avec motif.</p>
+  <form method="post" action="/redaction/monetisation/virements" enctype="multipart/form-data" class="account__form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>E-mail du compte titulaire <input type="email" name="email" required maxlength="190"></label>
+    <label>Référence du virement <input name="bank_reference" required maxlength="80"></label>
+    <label>Montant (FCFA) <input name="amount" inputmode="numeric" pattern="[0-9]+" required></label>
+    <label>Début <input type="date" name="starts_on" required></label>
+    <label>Fin <input type="date" name="ends_on" required></label>
+    <label>Comptes au contrat <input type="number" name="accounts" min="1" max="1000" value="5" required></label>
+    <label>Justificatif <input type="file" name="justificatif" accept=".pdf,.jpg,.jpeg,.png,.webp" required></label>
+    <button class="btn">Enregistrer le virement</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Derniers paiements</h2>
+  <p><a href="/redaction/monetisation/paiements.csv">Exporter en CSV</a></p>
+  {% if ab.payments %}
+  <table class="table">
+    <thead><tr><th>N°</th><th>Date</th><th>Formule</th><th>Client</th><th>Moyen</th><th>Montant</th><th>État</th><th></th></tr></thead>
+    <tbody>
+    {% for p in ab.payments %}
+      <tr>
+        <td>{{ p.id }}</td><td>{{ p.created_local }}</td><td>{{ p.plan_name }}</td><td>{{ p.email ?: 'compte supprimé' }}</td>
+        <td>{{ p.method == 'virement' ? 'Virement ' ~ p.bank_reference : 'Mobile Money' ~ (p.operator ? ' (' ~ (p.operator == 'ORANGE_CMR' ? 'Orange' : 'MTN') ~ ')' : '') }}</td>
+        <td>{{ p.amount_label }}</td>
+        <td>{{ {en_attente: 'En attente', confirme: 'Confirmé', echoue: 'Échoué', annule: 'Annulé'}[p.status] }}{% if p.cancel_reason %} : {{ p.cancel_reason }}{% endif %}</td>
+        <td>
+          {% if p.method == 'virement' and p.proof_path %}<a href="/redaction/monetisation/virements/{{ p.id }}/justificatif">Justificatif</a>{% endif %}
+          {% if p.method == 'virement' and p.status == 'confirme' and ab.can_manage %}
+          <form method="post" action="/redaction/monetisation/virements/{{ p.id }}/annuler" class="inline-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input name="reason" required maxlength="500" placeholder="Motif de l’annulation">
+            <button class="btn btn--ghost btn--small">Annuler</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">Aucun paiement.</p>{% endif %}
+</section>
+
+{% if ab.renewals %}
+<section class="card">
+  <h2>Renouvellements en attente</h2>
+  <table class="table">
+    <thead><tr><th>Échéance</th><th>Formule</th><th>Abonné</th><th>Rappel J0</th></tr></thead>
+    <tbody>{% for r in ab.renewals %}<tr><td>{{ r.due_local }}</td><td>{{ r.plan_name }}</td><td>{{ r.email ?: 'compte supprimé' }}</td><td>{{ r.reminded_at ? 'envoyé' : '—' }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}

@@ -30,6 +30,7 @@ final class SectionController
         private ?Seo $seo = null,
         private ?\App\Newsroom\Corrections\Corrections $corrections = null,
         private ?\App\Newsroom\Corrections\RightOfReply $replies = null,
+        private ?\App\Readers\Subscriptions\Paywall $paywall = null, // US12 : article payant coupé, la suite après contrôle
     ) {
     }
 
@@ -108,12 +109,16 @@ final class SectionController
             return $response->withStatus(301)->withHeader('Location', $own); // rubrique changée
         }
         $translation = $this->pdo->query('SELECT * FROM article_translations WHERE id = ' . (int) $article['translation_id'])->fetch();
+        $built = $this->page->build($article, $translation, $lang);
+        if ($this->paywall !== null) {
+            $built = $this->paywall->cut($built, $translation, $lang);
+        }
 
         return $this->view->render($response, 'public/article.twig', [
             'lang' => $lang,
             'sections' => $this->listings->menu($lang),
             'current_section' => $top["slug_$lang"],
-            'page' => $built = $this->page->build($article, $translation, $lang),
+            'page' => $built,
             'seo' => $this->seo?->article($built),
             'corrections' => $this->corrections?->forSubject('article', (int) $article['id'], $lang) ?? [],
             'replies' => $this->replies?->forArticle((int) $article['id']) ?? [],

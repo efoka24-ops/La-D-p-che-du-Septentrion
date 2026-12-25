@@ -263,4 +263,6 @@ return static function (Container $c, Config $config): void {
         (string) $config->get('IMPORT_DIR', Kernel::ROOT . '/storage/imports'),
     ));
     $c->factory(Tags::class, fn (Container $c) => new Tags($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class)));
+    // US12 : abonnement, paiements, édition du jour
+    (require __DIR__ . '/services_abonnement.php')($c, $config);
 };

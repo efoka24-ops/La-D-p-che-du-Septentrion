@@ -1,0 +1,19 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% block title %}{{ en ? 'Daily edition' : 'Édition du jour' }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="subscribe edition">
+  <h1 class="headline">{{ en ? 'Daily PDF edition' : 'L’édition PDF du jour' }}</h1>
+  <p>{{ en ? 'Every morning at 6 a.m.: the front page, yesterday’s articles by section, the editorial and the briefs, to read offline.' : 'Chaque matin à 6 h : la une, les articles de la veille par rubrique, l’éditorial et les brèves, à lire hors connexion.' }}</p>
+  {% if not access or not access.pdf %}
+    <p class="notice">{{ en ? 'The daily edition is included in the Complete and Business plans.' : 'L’édition du jour est comprise dans les formules Intégral et Entreprise.' }}</p>
+    <p><a class="btn" href="{{ urls.offer }}">{{ en ? 'Choose Complete' : 'Choisir l’Intégral' }}</a></p>
+  {% elseif edition and available %}
+    <p><a class="btn" href="{{ urls.edition }}/{{ edition.day }}.pdf">{{ en ? 'Download the edition of ' : 'Télécharger l’édition du ' }}{{ edition_label }}</a> <span class="muted">({{ edition.pages }} pages)</span></p>
+  {% else %}
+    <p class="notice">{{ en ? 'No edition today: no article was published yesterday.' : 'Pas d’édition aujourd’hui : aucun article n’est paru hier.' }}</p>
+  {% endif %}
+</section>
+{% endblock %}

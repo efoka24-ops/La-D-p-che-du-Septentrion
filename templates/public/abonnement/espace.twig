@@ -1,0 +1,56 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% block title %}{{ en ? 'My subscription' : 'Mon abonnement' }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="account">
+  <h1 class="headline">{{ en ? 'My subscription' : 'Mon abonnement' }}</h1>
+  {% include 'public/compte/_messages.twig' %}
+  {% if not access %}
+    <p>{{ en ? 'You have no current subscription.' : 'Vous n’avez pas d’abonnement en cours.' }}</p>
+    <p><a class="btn" href="{{ urls.offer }}">{{ en ? 'See the plans' : 'Voir les formules' }}</a></p>
+  {% else %}
+    <dl class="account__status">
+      <dt>{{ en ? 'Plan' : 'Formule' }}</dt><dd>{{ held ? (en ? held.name_en : held.name_fr) : access.plan|capitalize }}{{ access.trial ? (en ? ' (free trial)' : ' (essai gratuit)') : '' }}</dd>
+      <dt>{{ access.status == 'resiliee' or access.trial ? (en ? 'Access until' : 'Accès jusqu’au') : (en ? 'Next due date' : 'Prochaine échéance') }}</dt><dd>{{ access.endsAt|local('d/m/Y') }}</dd>
+      {% if access.status == 'en_grace' %}<dt>{{ en ? 'Status' : 'État' }}</dt><dd>{{ en ? 'Payment awaited: 3 days of grace' : 'Paiement attendu : 3 jours de grâce' }}</dd>{% endif %}
+      {% if not access.holder %}<dt>{{ en ? 'Account' : 'Compte' }}</dt><dd>{{ en ? 'Attached to another subscriber’s plan' : 'Rattaché à l’abonnement d’un autre lecteur' }}</dd>{% endif %}
+    </dl>
+    {% if access.pdf %}<p><a href="{{ urls.edition }}">{{ en ? 'Daily PDF edition' : 'Édition PDF du jour' }}</a></p>{% endif %}
+
+    {% if held and (held.max_accounts ?: held.plan_max) > 1 %}
+      <h2 class="section-title">{{ en ? 'Attached accounts' : 'Comptes rattachés' }}</h2>
+      <ul>
+      {% for m in members %}
+        <li>{{ m.name }} ({{ m.email }})
+          <form method="post" action="{{ urls.members }}/{{ m.id }}/{{ en ? 'remove' : 'retirer' }}" class="inline-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="btn btn--ghost btn--small">{{ en ? 'Remove' : 'Retirer' }}</button>
+          </form></li>
+      {% else %}<li class="muted">{{ en ? 'None yet.' : 'Aucun pour l’instant.' }}</li>{% endfor %}
+      </ul>
+      <form method="post" action="{{ urls.members }}" class="account__form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label>{{ en ? 'E-mail of a reader account' : 'E-mail d’un compte lecteur' }} <input type="email" name="email" required maxlength="190"></label>
+        <button class="btn">{{ en ? 'Add' : 'Ajouter' }}</button>
+      </form>
+    {% endif %}
+
+    {% if held and held.status in ['active', 'en_grace'] and held.payment == 'mobile_money' %}
+      <h2 class="section-title">{{ en ? 'Cancel' : 'Résilier' }}</h2>
+      <p class="hint">{{ en ? 'No further payment request; you keep access until the end of the paid period.' : 'Plus aucune demande de paiement ; vous gardez l’accès jusqu’à la fin de la période payée.' }}</p>
+      <form method="post" action="{{ urls.cancel }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn btn--ghost">{{ en ? 'Cancel my subscription' : 'Résilier mon abonnement' }}</button>
+      </form>
+    {% endif %}
+  {% endif %}
+
+  {% if receipts %}
+    <h2 class="section-title">{{ en ? 'Receipts' : 'Reçus' }}</h2>
+    <ul>{% for r in receipts %}<li><a href="{{ urls.receipts }}/{{ r.id }}">{{ r.confirmed_at|local('d/m/Y') }} · {{ r.amount_label }}</a></li>{% endfor %}</ul>
+  {% endif %}
+  <p><a href="{{ reader_urls.home }}">{{ en ? 'My account' : 'Mon compte' }}</a></p>
+</section>
+{% endblock %}

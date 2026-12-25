@@ -1,0 +1,12 @@
+{% set en = lang == 'en' %}
+<div class="paywall__offer">
+  {% if archive %}
+    <p class="paywall__title">{{ en ? 'Articles over 12 months old are included in the Complete plan.' : 'Les articles de plus de 12 mois sont compris dans la formule Intégral.' }}</p>
+    <p><a class="btn" href="{{ urls.offer }}">{{ en ? 'Switch to Complete' : 'Passer à l’Intégral' }}</a></p>
+  {% else %}
+    <p class="paywall__title">{{ en ? 'The rest of this article is for subscribers.' : 'La suite de cet article est réservée aux abonnés.' }}</p>
+    <p>{{ en ? 'Essential, Complete (with the daily PDF and archives) or Business: from your Mobile Money account, 7-day free trial of the Complete plan.' : 'Essentiel, Intégral (avec l’édition PDF du jour et les archives) ou Entreprise : par Mobile Money, essai gratuit de 7 jours de l’Intégral.' }}</p>
+    <p><a class="btn" href="{{ urls.offer }}">{{ en ? 'Subscribe' : 'Je m’abonne' }}</a>
+      {% if not signed_in %}<a href="{{ login }}" rel="nofollow">{{ en ? 'Already a subscriber? Sign in' : 'Déjà abonné ? Connectez-vous' }}</a>{% endif %}</p>
+  {% endif %}
+</div>
