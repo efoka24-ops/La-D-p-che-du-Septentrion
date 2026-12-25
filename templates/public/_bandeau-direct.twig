@@ -1,0 +1,2 @@
+{# Bandeau « En direct » (US14, V3) : emplacement vide dans toutes les pages en cache, rempli par site.js depuis /direct/bandeau.json #}
+{% if ads and features.enabled('v3') %}<div class="live-banner" data-live-banner data-lang="{{ lang }}" role="status" hidden></div>{% endif %}

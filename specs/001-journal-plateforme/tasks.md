@@ -143,7 +143,7 @@
 - [ ] T099 [US12] Enregistrement des virements Entreprise dans BO-Monetisation : référence, montant, période, nombre de comptes, justificatif stocké hors racine web (5 Mo au plus), annulation motivée, prévenance J-30 par cron
 
 ## Phase 20 : US14 Direct (P3)
-- [ ] T100 [US14] Direct en fichier JSON régénéré, lu toutes les 15 s ; bandeau direct activé par le rédacteur en chef sur toutes les pages (FR-014)
+- [X] T100 [US14] Direct en fichier JSON régénéré, lu toutes les 15 s ; bandeau direct activé par le rédacteur en chef sur toutes les pages (FR-014)
 
 ## Phase 21 : US15 Audience (P3)
 - [X] T101 [US15] Tableau de bord des statistiques (écran BO-Dashboard) à partir des agrégats de T054 : lectures, lectures complètes, sources, part mobile, conversion du paywall (FR-015) — conversion du paywall par l’interface ConversionSource, à brancher par US12 ; lectures par langue non mesurées (la balise ne porte pas la langue)

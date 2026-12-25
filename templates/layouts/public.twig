@@ -39,6 +39,7 @@
   </div>
   <div class="masthead__date wrap">{{ 'now'|date(en ? 'l, F j, Y' : 'd/m/Y', 'Africa/Douala') }} · {{ en ? 'The daily news of Northern Cameroon' : "Le quotidien de l'actualité du Grand Nord" }}</div>
 </header>
+{% include 'public/_bandeau-direct.twig' %}
 
 {% if ads %}<div class="wrap"><div class="pub pub--haut" data-pub="haut" hidden></div></div>{% endif %}
 

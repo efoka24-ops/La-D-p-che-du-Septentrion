@@ -6,6 +6,7 @@
 <div class="mobile">
   {% if can_brief %}
     {% include 'redaction/_breve_express.twig' with {max: 300, retour: 'mobile', can_publish: true, show_notify: false} %}
+    {% if features.enabled('v3') and current_user.can('live.write') %}<p><a class="btn btn--ghost" href="/redaction/direct">Direct : ajouter une entrée</a></p>{% endif %}
   {% endif %}
 
   <h1>À valider</h1>

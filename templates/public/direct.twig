@@ -1,0 +1,35 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% set closed = live.status != 'ouvert' %}
+
+{% block title %}{{ en ? 'Live' : 'En direct' }} · {{ live.title[lang] }} · La Dépêche du Septentrion{% endblock %}
+
+{% block meta %}
+  <meta name="description" content="{{ live.title[lang] }}">
+  <script type="application/ld+json">{{ jsonld|raw }}</script>
+{% endblock %}
+
+{% block content %}
+<article class="live" data-live="{{ json_url }}" data-lang="{{ lang }}">
+  <p class="kicker live__kicker{{ closed ? ' live__kicker--closed' }}" data-live-status>{{ closed ? (en ? 'Live ended' : 'Direct terminé') : (en ? 'Live' : 'En direct') }}</p>
+  <h1 class="headline">{{ live.title[lang] }}</h1>
+  <p class="meta live__meta">
+    <time datetime="{{ live.opened }}">{{ en ? 'Started' : 'Ouvert' }} {{ live.opened|date(en ? 'M j, Y, H:i' : 'd/m/Y à H:i', 'Africa/Douala') }}</time>
+    · <span data-live-updated>{{ en ? 'Updated' : 'Mis à jour' }} {{ live.updated|date('H:i', 'Africa/Douala') }}</span>
+  </p>
+  <ol class="live__entries" data-live-entries>
+    {% for e in live.entries %}
+    <li class="live-entry{{ e.pinned ? ' live-entry--pinned' }}" id="entree-{{ e.id }}">
+      <time class="live-entry__time" datetime="{{ e.at }}">{{ e.time }}</time>
+      <div class="live-entry__text">
+        {% if e.pinned %}<p class="live-entry__pin">{{ en ? 'Pinned' : 'Épinglé' }}</p>{% endif %}
+        <p>{{ e.text[lang]|nl2br }}</p>
+        {% if e.corrected %}<p class="live-entry__corrected">{{ en ? 'Corrected at' : 'Corrigé à' }} {{ e.corrected }}</p>{% endif %}
+      </div>
+    </li>
+    {% else %}
+    <li class="live-entry live-entry--empty muted">{{ en ? 'The first updates are coming.' : 'Les premières informations arrivent.' }}</li>
+    {% endfor %}
+  </ol>
+</article>
+{% endblock %}
