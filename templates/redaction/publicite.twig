@@ -1,0 +1,40 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Campagnes publicitaires{% endblock %}
+
+{% block content %}
+<h1>Campagnes publicitaires</h1>
+{% if can_manage %}<p><a class="btn" href="/redaction/publicite/nouvelle">Nouvelle campagne</a></p>{% endif %}
+<section class="card">
+  {% if campaigns %}
+  <table class="table">
+    <thead><tr><th>Campagne</th><th>Emplacement</th><th>Période</th><th>État</th><th>Affichages</th><th>Clics</th><th>Taux</th></tr></thead>
+    <tbody>
+    {% for c in campaigns %}
+      <tr>
+        <td><a href="/redaction/publicite/{{ c.id }}">{{ c.name }}</a><br><span class="muted">{{ c.advertiser }}</span></td>
+        <td>{{ c.slot_name }}</td>
+        <td>du {{ c.starts_local }} au {{ c.ends_local }}</td>
+        <td>{{ c.state }}</td>
+        <td>{{ c.impressions|number_format(0, ',', ' ') }}</td>
+        <td>{{ c.clicks|number_format(0, ',', ' ') }}</td>
+        <td>{{ c.rate }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aucune campagne.</p>
+  {% endif %}
+</section>
+<section class="card">
+  <h2>Emplacements</h2>
+  <p class="hint">La publicité se charge après le texte, jamais en interstitiel ni en fenêtre surgissante. Visuels JPG, PNG ou WebP, 300 Ko au plus, aux proportions de l’emplacement.</p>
+  <table class="table">
+    <thead><tr><th>Emplacement</th><th>Format</th><th>Où</th></tr></thead>
+    <tbody>
+    {% for s in slots %}<tr><td>{{ s.name }}</td><td>{{ s.width }} × {{ s.height }}</td><td>{{ s.placement }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

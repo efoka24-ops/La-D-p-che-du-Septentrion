@@ -27,6 +27,7 @@ final class BackOfficeView
         ['editorial.review', '/redaction/auteurs', 'Auteurs'],
         ['sections.manage', '/redaction/rubriques', 'Rubriques'],
         ['monetisation.read', '/redaction/monetisation', 'Abonnements & publicité'],
+        ['monetisation.read', '/redaction/publicite', 'Campagnes publicitaires'],
         ['users.manage', '/redaction/utilisateurs', 'Utilisateurs & rôles'],
         ['audit.read', '/redaction/audit', 'Journal d’audit'],
     ];

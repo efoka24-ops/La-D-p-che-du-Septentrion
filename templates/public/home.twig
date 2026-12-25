@@ -11,7 +11,7 @@
   <section class="front" aria-label="{{ lang == 'en' ? 'Top stories' : 'À la une' }}">
     {% for a in front %}
     <article class="front__item{{ loop.first ? ' front__item--lead' }}">
-      <p class="kicker">{{ a.kicker ?: a.section_name }}</p>
+      <p class="kicker">{% if a.sponsored|default(false) %}<span class="sponsored">{{ lang == 'en' ? 'Sponsored' : 'Sponsorisé' }}</span> {% endif %}{{ a.kicker ?: a.section_name }}</p>
       <h2 class="{{ loop.first ? 'headline' : 'card-article__title' }}"><a href="{{ a.url }}">{{ a.title }}</a></h2>
       {% if a.lede and loop.index <= 3 %}<p class="lede">{{ a.lede }}</p>{% endif %}
     </article>
@@ -25,6 +25,7 @@
   {% endif %}
   </div>
   <div class="home__side">
+  <div class="pub pub--colonne" data-pub="colonne" hidden></div>
   {% if most_read %}
   <aside class="most-read" aria-labelledby="most-read-title">
     <h2 id="most-read-title" class="section-title">{{ lang == 'en' ? 'Most read' : 'Les plus lus' }}</h2>

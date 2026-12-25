@@ -2,6 +2,7 @@
 {% set en = lang == 'en' %}
 {% set home = en ? '/en/' : '/' %}
 {% set alt = alternates|default({fr: '/', en: '/en/'}) %}
+{% set ads = not preview|default(null) and not no_ads|default(false) %}
 
 {% block alternates %}
   <link rel="alternate" hreflang="fr" href="{{ app_url }}{{ alt.fr }}">
@@ -35,9 +36,14 @@
   </nav>
 </header>
 
+{% if ads %}<div class="wrap"><div class="pub pub--haut" data-pub="haut" hidden></div></div>{% endif %}
+
 <main id="contenu" class="wrap">
   {% block content %}{% endblock %}
 </main>
+
+{% if ads %}<div class="wrap"><div class="pub pub--pied" data-pub="pied" hidden></div></div>
+<script src="/assets/js/site.js" defer></script>{% endif %}
 
 <footer class="footer">
   <div class="wrap">
