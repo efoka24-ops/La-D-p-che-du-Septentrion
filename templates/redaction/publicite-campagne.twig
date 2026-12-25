@@ -1,0 +1,69 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}{{ campaign ? campaign.name : 'Nouvelle campagne' }}{% endblock %}
+
+{% block content %}
+<p><a href="/redaction/publicite">← Campagnes</a></p>
+<h1>{{ campaign ? campaign.name : 'Nouvelle campagne' }}</h1>
+
+{% if campaign %}
+<section class="card">
+  <p><strong>{{ campaign.advertiser }}</strong> · {{ campaign.slot_name }} ({{ campaign.slot_width }} × {{ campaign.slot_height }}) · du {{ campaign.starts_local }} au {{ campaign.ends_local }} · {{ campaign.state }}</p>
+  <p><img src="{{ campaign.image_url }}" alt="{{ campaign.alt_fr }}" width="{{ campaign.image_width }}" height="{{ campaign.image_height }}" style="max-width:100%;height:auto"></p>
+  <p class="muted">Lien : {{ campaign.link_url }}</p>
+  {% if can_manage %}
+  <form method="post" action="/redaction/publicite/{{ campaign.id }}/statut">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% if campaign.status == 'active' %}
+      <input type="hidden" name="status" value="suspendue"><button class="btn btn--secondary" type="submit">Suspendre</button>
+    {% else %}
+      <input type="hidden" name="status" value="active"><button class="btn" type="submit">Réactiver</button>
+    {% endif %}
+  </form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Affichages et clics par jour</h2>
+  {% if stats %}
+  <table class="table">
+    <thead><tr><th>Jour</th><th>Affichages</th><th>Clics</th><th>Taux de clic</th></tr></thead>
+    <tbody>
+    {% for d in stats %}
+      <tr><td>{{ d.day_local }}</td><td>{{ d.impressions|number_format(0, ',', ' ') }}</td><td>{{ d.clicks|number_format(0, ',', ' ') }}</td><td>{{ d.rate }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th>Total</th><th>{{ total.impressions|number_format(0, ',', ' ') }}</th><th>{{ total.clicks|number_format(0, ',', ' ') }}</th><th>{{ total.rate }}</th></tr></tfoot>
+  </table>
+  <p class="hint">Comptés sans cookie ; mis à jour toutes les 5 minutes. Un affichage = visuel vu à l’écran.</p>
+  {% else %}
+  <p class="muted">Pas encore d’affichage.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if can_manage %}
+<form method="post" action="/redaction/publicite{{ campaign ? '/' ~ campaign.id : '' }}" enctype="multipart/form-data" class="card">
+  <h2>{{ campaign ? 'Modifier la campagne' : 'Programmer une campagne' }}</h2>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label class="field"><span>Annonceur</span><input name="advertiser" maxlength="120" required value="{{ form.advertiser }}"></label>
+  <label class="field"><span>Nom de la campagne</span><input name="name" maxlength="120" required value="{{ form.name }}"></label>
+  <label class="field"><span>Emplacement</span>
+    <select name="slot">
+      {% for s in slots %}<option value="{{ s.code }}" {% if s.code == form.slot %}selected{% endif %}>{{ s.name }} — {{ s.width }} × {{ s.height }} ({{ s.placement }})</option>{% endfor %}
+    </select>
+  </label>
+  <label class="field"><span>Visuel {{ campaign ? '(laisser vide pour garder l’actuel)' : '' }}</span><input type="file" name="visuel" accept="image/jpeg,image/png,image/webp" {% if not campaign %}required{% endif %}><span class="hint">JPG, PNG ou WebP, 300 Ko au plus, aux proportions de l’emplacement.</span></label>
+  <label class="field"><span>Lien de l’annonceur</span><input type="url" name="link_url" maxlength="500" required placeholder="https://" value="{{ form.link_url }}"></label>
+  <label class="field"><span>Texte alternatif en français</span><input name="alt_fr" maxlength="160" required value="{{ form.alt_fr }}"></label>
+  <label class="field"><span>Texte alternatif en anglais</span><input name="alt_en" maxlength="160" required value="{{ form.alt_en }}"></label>
+  <label class="field"><span>Langue du site</span>
+    <select name="lang">{% for code, label in langs %}<option value="{{ code }}" {% if code == form.lang %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  </label>
+  <label class="field"><span>Du (heure du Cameroun, dès minuit)</span><input type="date" name="starts_on" required value="{{ form.starts_on }}"></label>
+  <label class="field"><span>Au (jusqu’à 23 h 59)</span><input type="date" name="ends_on" required value="{{ form.ends_on }}"></label>
+  <label class="field"><span>Poids (1 à 10)</span><input type="number" name="weight" min="1" max="10" required value="{{ form.weight }}"><span class="hint">Plusieurs campagnes sur le même emplacement : affichées au prorata du poids.</span></label>
+  <button class="btn" type="submit">Enregistrer</button>
+</form>
+{% endif %}
+{% endblock %}

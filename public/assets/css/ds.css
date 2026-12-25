@@ -301,3 +301,15 @@ legend { font-weight: 700; padding: 0 4px; }
 .account__status { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 20px; }
 .account__status dt { font-weight: 600; }
 .btn--danger { background: var(--red-dark); }
+/* Publicité (US13) : emplacements vides tant que rien n'est chargé, jamais par-dessus le texte */
+.pub { margin: 1.5rem auto; text-align: center; }
+.pub[hidden] { display: none; }
+.pub img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.pub__label { margin: 0 0 .25rem; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #6b7280); }
+.pub--haut { max-width: 970px; }
+.pub--pave { max-width: 300px; }
+.pub--colonne { max-width: 300px; margin-top: 0; }
+.pub--liste { max-width: 728px; }
+.pub--pied { max-width: 320px; }
+.cards__pub { list-style: none; }
+.kicker .sponsored { display: inline-block; padding: 0 .35em; border: 1px solid currentColor; border-radius: 3px; font-size: .75em; }

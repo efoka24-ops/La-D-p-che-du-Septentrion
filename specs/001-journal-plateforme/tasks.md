@@ -90,9 +90,9 @@
 - [ ] T062 [US17] Plans de site et RSS par langue ; e-mails et SMS aux lecteurs dans leur langue — plans de site et RSS par langue faits ; e-mails et SMS aux lecteurs à reprendre avec les abonnements
 
 ## Phase 12 : US13 Publicité (P1, MVP)
-- [ ] T063 **[TDD]** [US13] Tests : chargement après le texte, publicité pour tous au MVP puis aucune pour Intégral et Entreprise dès US12, mention « sponsorisé » (FR-013)
-- [ ] T064 [US13] Emplacements (5 formats, pas d'interstitiel) et campagnes programmées
-- [ ] T065 [US13] Statistiques d'affichage et de clic par jour pour le commercial
+- [X] T063 **[TDD]** [US13] Tests : chargement après le texte, publicité pour tous au MVP puis aucune pour Intégral et Entreprise dès US12, mention « sponsorisé » (FR-013)
+- [X] T064 [US13] Emplacements (5 formats, pas d'interstitiel) et campagnes programmées
+- [X] T065 [US13] Statistiques d'affichage et de clic par jour pour le commercial — import du cron toutes les 5 min, fichiers pub-AAAAMMJJHH.log
 
 ## Phase 13 : US18 Reprise des contenus (P1)
 - [ ] T066 [P] [US18] Migrations `import_batches`, `import_items` ; statuts « à vérifier » et « vérifié » des articles

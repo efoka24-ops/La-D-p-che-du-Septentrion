@@ -25,7 +25,7 @@ final class Listings
     {
         $lang = $lang === 'en' ? 'en' : 'fr';
         $stmt = $this->pdo->prepare(
-            "SELECT a.id, a.first_published_at AS published_at, a.paid, a.hero_media_id, t.kicker, t.title, t.lede, t.slug,
+            "SELECT a.id, a.first_published_at AS published_at, a.paid, a.sponsored, a.hero_media_id, t.kicker, t.title, t.lede, t.slug,
                     COALESCE(p.slug_$lang, s.slug_$lang) AS top_slug, s.name_$lang AS section_name
              FROM articles a
              JOIN article_translations t ON t.article_id = a.id AND t.lang = ?

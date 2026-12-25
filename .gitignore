@@ -13,6 +13,7 @@
 !/storage/*/.gitkeep
 /public/cache/
 /public/media/
+/public/pub/
 
 # Outils et tests
 /.phpunit.cache/

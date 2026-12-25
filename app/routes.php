@@ -52,6 +52,7 @@ return static function (App $app, Container $c): void {
     $installation = fn () => new InstallationController($c->get(BackOfficeView::class), $c->get(Installation::class));
     $dashboard = fn () => new DashboardController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Articles\Articles::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(PDO::class), $c->get(\App\Common\Clock::class));
     $monetisation = fn () => new MonetisationController($c->get(BackOfficeView::class));
+    $ads = fn () => new \App\Ads\Http\CampaignsController($c->get(BackOfficeView::class), $c->get(\App\Ads\Campaigns::class), $c->get(\App\Ads\AdStats::class), $c->get(Session::class));
     $users = fn () => new UsersController($c->get(BackOfficeView::class), $c->get(Users::class), $c->get(RoleAssignment::class), $c->get(Session::class), $c->get(PDO::class));
     $audit = fn () => new AuditController($c->get(BackOfficeView::class), $c->get(AuditLog::class));
     $can = fn (string $permission) => new RequirePermission($permission);
@@ -143,10 +144,18 @@ return static function (App $app, Container $c): void {
     $app->post('/redaction/invitation/{jeton}', $to($invitation, 'accept'));
 
     // Back-office : compte connecté, droits vérifiés route par route
-    $app->group('/redaction', function (Group $bo) use ($to, $can, $login, $dashboard, $monetisation, $users, $audit, $articles, $editor, $workflow, $media, $sections, $curation, $briefs) {
+    $app->group('/redaction', function (Group $bo) use ($to, $can, $login, $dashboard, $monetisation, $ads, $users, $audit, $articles, $editor, $workflow, $media, $sections, $curation, $briefs) {
         $bo->get('', $to($login, 'home'));
         $bo->get('/tableau-de-bord', $to($dashboard, 'index'))->add($can('editorial.read'));
         $bo->get('/monetisation', $to($monetisation, 'index'))->add($can('monetisation.read'));
+
+        // Publicité (US13)
+        $bo->get('/publicite', $to($ads, 'index'))->add($can('monetisation.read'));
+        $bo->get('/publicite/nouvelle', $to($ads, 'create'))->add($can('monetisation.manage'));
+        $bo->post('/publicite', $to($ads, 'store'))->add($can('monetisation.manage'));
+        $bo->get('/publicite/{id:[0-9]+}', $to($ads, 'show'))->add($can('monetisation.read'));
+        $bo->post('/publicite/{id:[0-9]+}', $to($ads, 'update'))->add($can('monetisation.manage'));
+        $bo->post('/publicite/{id:[0-9]+}/statut', $to($ads, 'status'))->add($can('monetisation.manage'));
 
         // Articles (US2, US3)
         $bo->get('/articles', $to($articles, 'index'))->add($can('editorial.read'));

@@ -58,5 +58,5 @@
     {% block after_body %}{% endblock %}
   </article>
   {% block after_article %}{% endblock %}
-  {% if not preview|default(null) %}<script src="/assets/js/site.js" defer></script>{% endif %}
+  {% if ads %}<div class="pub pub--pave" data-pub="pave" hidden></div>{% endif %}
 {% endblock %}

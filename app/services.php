@@ -194,6 +194,9 @@ return static function (Container $c, Config $config): void {
 
         return $audience;
     });
+    // Publicité (US13)
+    $c->factory(\App\Ads\Campaigns::class, fn (Container $c) => new \App\Ads\Campaigns($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(\App\Newsroom\Media\ImageProcessor::class), (string) $config->get('ADS_DIR', Kernel::ROOT . '/public/pub'), (string) $config->get('ADS_URL', '/pub')));
+    $c->factory(\App\Ads\AdStats::class, fn (Container $c) => new \App\Ads\AdStats($c->get(PDO::class), $c->get(Clock::class), (string) $config->get('METRICS_DIR', Kernel::ROOT . '/storage/metrics')));
     $c->factory(\App\Public\Seo::class, fn () => new \App\Public\Seo((string) $config->get('APP_URL')));
     $c->factory(\App\Public\FeedsController::class, fn (Container $c) => new \App\Public\FeedsController($c->get(PDO::class), $c->get(Clock::class), $c->get(\App\Public\Listings::class), $c->get(\App\Public\ArticleUrls::class), (string) $config->get('APP_URL')));
     // Comptes lecteurs (phase 15)

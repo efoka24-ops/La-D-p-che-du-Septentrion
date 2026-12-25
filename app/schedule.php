@@ -20,6 +20,9 @@ return static function (Container $c): array {
         // US1 : mesure d'audience sans cookie (T054, FR-015)
         ['name' => 'audience_import', 'every' => 300, 'run' => fn () => $c->get(\App\Public\Metrics\Audience::class)->import()],
         ['name' => 'plus_lus', 'every' => 900, 'run' => fn () => $c->get(\App\Public\Metrics\Audience::class)->refreshMostRead()],
+        // US13 : campagnes en cours (fichier statique lu par le site) et statistiques par jour
+        ['name' => 'pub_actives', 'every' => 300, 'run' => fn () => $c->get(\App\Ads\Campaigns::class)->publishActive()],
+        ['name' => 'pub_stats', 'every' => 300, 'run' => fn () => $c->get(\App\Ads\AdStats::class)->import()],
         ['name' => 'audience_nuit', 'at' => '03:00', 'run' => fn () => $c->get(\App\Public\Metrics\Audience::class)->nightly()],
     ];
 };
