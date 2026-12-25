@@ -336,6 +336,7 @@ final class MediaLibrary
                 'alt' => (string) ($media["alt_$lang"] ?: $media["alt_$other"]),
                 'caption' => (string) ($media["caption_$lang"] ?: ''),
                 'credit' => (string) $media['credit'],
+                'share' => $this->publicUrl . '/' . $variants[count($variants) - 1]['path'], // la plus grande, pour les réseaux
             ];
         };
     }

@@ -194,6 +194,8 @@ return static function (Container $c, Config $config): void {
 
         return $audience;
     });
+    $c->factory(\App\Public\Seo::class, fn () => new \App\Public\Seo((string) $config->get('APP_URL')));
+    $c->factory(\App\Public\FeedsController::class, fn (Container $c) => new \App\Public\FeedsController($c->get(PDO::class), $c->get(Clock::class), $c->get(\App\Public\Listings::class), $c->get(\App\Public\ArticleUrls::class), (string) $config->get('APP_URL')));
     $c->factory(\App\Public\Search::class, fn (Container $c) => new \App\Public\Search($c->get(PDO::class), $c->get(\App\Public\Listings::class)));
     $c->factory(Tags::class, fn (Container $c) => new Tags($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class)));
 };

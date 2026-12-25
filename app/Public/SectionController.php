@@ -27,6 +27,7 @@ final class SectionController
         private ArticlePage $page,
         private ArticleUrls $urls,
         private Dossiers $dossiers,
+        private ?Seo $seo = null,
     ) {
     }
 
@@ -104,7 +105,8 @@ final class SectionController
         return $this->view->render($response, 'public/article.twig', [
             'lang' => $lang,
             'sections' => $this->listings->menu($lang),
-            'page' => $this->page->build($article, $translation, $lang),
+            'page' => $built = $this->page->build($article, $translation, $lang),
+            'seo' => $this->seo?->article($built),
             'alternates' => $this->alternates($article, $urls),
         ]);
     }

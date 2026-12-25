@@ -41,7 +41,7 @@ return static function (App $app, Container $c): void {
     $to = fn (Closure $make, string $method) => fn ($rq, $rs, array $args = []) => $make()->$method($rq, $rs, $args);
 
     $home = fn () => new HomeController($c->get(Twig::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\FrontPage::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(\App\Public\Metrics\Audience::class));
-    $sectionPages = fn () => new \App\Public\SectionController($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Public\ArticlePage::class), $c->get(\App\Public\ArticleUrls::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class));
+    $sectionPages = fn () => new \App\Public\SectionController($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Public\ArticlePage::class), $c->get(\App\Public\ArticleUrls::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class), $c->get(\App\Public\Seo::class));
     $briefs = fn () => new \App\Newsroom\Http\BriefsController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(\App\Common\Features::class), $c->get(Session::class));
     $pages = fn () => new \App\Public\TaxonomyPages($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\Taxonomy\Authors::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class));
     $login = fn () => new LoginController(
@@ -85,6 +85,16 @@ return static function (App $app, Container $c): void {
             $site->get(\App\Public\Urls::page($lang, 'dossier') . '/{slug}', fn ($rq, $rs, $a) => $pages()->dossier($rq, $rs, $a, $lang));
         }
     })->add($cache);
+
+    // Plans de site, flux RSS et robots.txt (US8)
+    $feeds = fn () => $c->get(\App\Public\FeedsController::class);
+    $app->get('/robots.txt', fn ($rq, $rs) => $feeds()->robots($rq, $rs));
+    $app->get('/sitemap.xml', fn ($rq, $rs) => $feeds()->sitemap($rq, $rs));
+    foreach (['fr', 'en'] as $lang) {
+        $p = \App\Public\Urls::prefix($lang);
+        $app->get($p . '/sitemap-news.xml', fn ($rq, $rs) => $feeds()->newsSitemap($rq, $rs, $lang));
+        $app->get($p . '/rss.xml', fn ($rq, $rs) => $feeds()->rss($rq, $rs, $lang));
+    }
 
     // Supervision : répond sans toucher à la base
     $app->get('/sante', function ($rq, $rs) {

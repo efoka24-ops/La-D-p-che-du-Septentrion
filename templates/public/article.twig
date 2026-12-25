@@ -8,7 +8,18 @@
     <meta name="robots" content="noindex, nofollow">
   {% endif %}
   <meta name="description" content="{{ page.description }}">
-  {% block article_meta %}{% endblock %}
+  {% block article_meta %}
+    {% set seo = seo|default(null) %}
+    {% if seo %}
+      {% for property, content in seo.og %}
+        <meta property="{{ property }}" content="{{ content }}">
+      {% endfor %}
+      <meta name="twitter:card" content="summary_large_image">
+      <meta name="twitter:title" content="{{ seo.og['og:title'] }}">
+      <meta name="twitter:image" content="{{ seo.og['og:image'] }}">
+      <script type="application/ld+json">{{ seo.jsonld|raw }}</script>
+    {% endif %}
+  {% endblock %}
 {% endblock %}
 
 {% block content %}

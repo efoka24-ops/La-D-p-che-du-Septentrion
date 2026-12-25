@@ -84,10 +84,10 @@
 - [X] T058 [US7] Mesure du temps de réponse sur 20 000 articles de test — `bin/bench-search.php` : 0,17 à 0,36 s sur SQLite sans index (2026-12-25) ; à relancer sur MySQL de préproduction avec `--env`
 
 ## Phase 11 : US8 Référencement et partage (P1)
-- [ ] T059 **[TDD]** [US8] Tests : balises de partage, données structurées NewsArticle, redirections (FR-008)
-- [ ] T060 [US8] Balises de partage et données structurées
-- [ ] T061 [US8] Plan de site d'actualité, plan de site général, RSS, mis à jour à la publication (SC-008)
-- [ ] T062 [US17] Plans de site et RSS par langue ; e-mails et SMS aux lecteurs dans leur langue
+- [X] T059 **[TDD]** [US8] Tests : balises de partage, données structurées NewsArticle, redirections (FR-008)
+- [X] T060 [US8] Balises de partage et données structurées
+- [X] T061 [US8] Plan de site d'actualité, plan de site général, RSS, mis à jour à la publication (SC-008)
+- [ ] T062 [US17] Plans de site et RSS par langue ; e-mails et SMS aux lecteurs dans leur langue — plans de site et RSS par langue faits ; e-mails et SMS aux lecteurs à reprendre avec les abonnements
 
 ## Phase 12 : US13 Publicité (P1, MVP)
 - [ ] T063 **[TDD]** [US13] Tests : chargement après le texte, publicité pour tous au MVP puis aucune pour Intégral et Entreprise dès US12, mention « sponsorisé » (FR-013)
