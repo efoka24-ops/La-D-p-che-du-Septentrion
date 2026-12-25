@@ -17,5 +17,9 @@ return static function (Container $c): array {
         ['name' => 'publication_programmee', 'every' => 50, 'run' => fn () => $c->get(Workflow::class)->publishDue()],
         // US3 : brouillons supprimés après 30 jours de corbeille
         ['name' => 'purge_corbeille', 'at' => '02:30', 'run' => fn () => $c->get(Workflow::class)->purgeTrash()],
+        // US1 : mesure d'audience sans cookie (T054, FR-015)
+        ['name' => 'audience_import', 'every' => 300, 'run' => fn () => $c->get(\App\Public\Metrics\Audience::class)->import()],
+        ['name' => 'plus_lus', 'every' => 900, 'run' => fn () => $c->get(\App\Public\Metrics\Audience::class)->refreshMostRead()],
+        ['name' => 'audience_nuit', 'at' => '03:00', 'run' => fn () => $c->get(\App\Public\Metrics\Audience::class)->nightly()],
     ];
 };

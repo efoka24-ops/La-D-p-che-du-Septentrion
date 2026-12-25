@@ -108,7 +108,7 @@ if (-not $DryRun -and $changed.Count -gt 0) {
         $sent = @{}
         foreach ($k in $previous.Keys) { $sent[$k] = $previous[$k] }
         foreach ($remote in $ordered) {
-            $curlArgs = @('--silent', '--show-error', '--ftp-create-dirs', '--netrc-file', $netrc, '-T', $plan[$remote], ("ftp://{0}{1}" -f $env:DDS_FTP_HOST, $remote))
+            $curlArgs = @('--silent', '--show-error', '--retry', '3', '--retry-delay', '3', '--retry-all-errors', '--ftp-create-dirs', '--netrc-file', $netrc, '-T', $plan[$remote], ("ftp://{0}{1}" -f $env:DDS_FTP_HOST, $remote))
             if ($Ftps) { $curlArgs = @('--ssl-reqd') + $curlArgs }
             $ErrorActionPreference = 'Continue'
             & curl.exe @curlArgs

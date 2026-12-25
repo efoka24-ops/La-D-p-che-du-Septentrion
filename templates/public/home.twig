@@ -24,6 +24,15 @@
   </section>
   {% endif %}
   </div>
+  <div class="home__side">
+  {% if most_read %}
+  <aside class="most-read" aria-labelledby="most-read-title">
+    <h2 id="most-read-title" class="section-title">{{ lang == 'en' ? 'Most read' : 'Les plus lus' }}</h2>
+    <ol class="most-read__list">
+      {% for a in most_read %}<li><a href="{{ a.url }}">{{ a.title }}</a></li>{% endfor %}
+    </ol>
+  </aside>
+  {% endif %}
   {% if briefs %}
   <aside class="wire home__wire" aria-labelledby="wire-title">
     <h2 id="wire-title" class="section-title"><a href="{{ lang == 'en' ? '/en/news-wire' : '/fil-info' }}">{{ lang == 'en' ? 'News wire' : 'Le fil info' }}</a></h2>
@@ -31,5 +40,6 @@
     <p><a href="{{ lang == 'en' ? '/en/news-wire' : '/fil-info' }}">{{ lang == 'en' ? 'All the news wire' : 'Tout le fil' }} →</a></p>
   </aside>
   {% endif %}
+  </div>
   </div>
 {% endblock %}

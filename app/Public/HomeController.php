@@ -6,6 +6,7 @@ namespace App\Public;
 
 use App\Newsroom\Briefs\Briefs;
 use App\Newsroom\FrontPage;
+use App\Public\Metrics\Audience;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Slim\Views\Twig;
@@ -15,7 +16,7 @@ final class HomeController
 {
     private const WIRE_PAGE = 30;
 
-    public function __construct(private Twig $view, private Listings $listings, private FrontPage $front, private Briefs $briefs)
+    public function __construct(private Twig $view, private Listings $listings, private FrontPage $front, private Briefs $briefs, private Audience $audience)
     {
     }
 
@@ -26,6 +27,7 @@ final class HomeController
             'sections' => $this->listings->menu($lang),
             'front' => $this->front->current($lang),
             'briefs' => $this->briefs->published($lang, 8),
+            'most_read' => $this->audience->mostRead($lang),
         ]);
         $this->briefs->markSeenOnHome(); // SC-009 : délai entre publication et parution
 

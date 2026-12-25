@@ -16,7 +16,7 @@
     <p class="preview-banner" role="status">{{ preview }}</p>
   {% endif %}
   {% block before_article %}{% endblock %}
-  <article class="article">
+  <article class="article"{% if not preview|default(null) %} data-measure="{{ page.id }}"{% endif %}>
     <header class="article__head">
       {% if page.sponsored %}<p class="sponsored">{{ en ? 'Sponsored' : 'Sponsorisé' }}</p>{% endif %}
       <p class="kicker">
@@ -47,4 +47,5 @@
     {% block after_body %}{% endblock %}
   </article>
   {% block after_article %}{% endblock %}
+  {% if not preview|default(null) %}<script src="/assets/js/site.js" defer></script>{% endif %}
 {% endblock %}

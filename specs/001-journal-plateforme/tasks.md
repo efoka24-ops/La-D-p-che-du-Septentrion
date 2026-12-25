@@ -75,8 +75,8 @@
 - [ ] T051 [US17] Traductions de l'interface publique (symfony/translation), routes `/en/`, sélecteur de langue vers la page équivalente, rubriques et pages fixes en anglais
 - [X] T052 **[TDD]** [US1] Tests : non publié, programmé et dépublié invisibles ; invalidation du cache à chaque changement
 - [X] T053 [US1] Cache HTML servi par Apache et invalidation ciblée dans `app/Common/Cache/`
-- [ ] T054 **[TDD]** [US1] Mesure sans cookie (lecture, lecture complète) : balise vers un fichier horaire sans base de données (ou journal d'accès d'Apache selon T006), import toutes les 5 min vers `page_views_hourly`, agrégat nocturne vers `page_views_daily`, bloc « Les plus lus » sur 24 h glissantes recalculé toutes les 15 min (FR-015) ; test : aucun cookie ni identifiant posé
-- [ ] T055 [US1] Images adaptées à l'écran, chargement différé, polices locales (SC-001)
+- [X] T054 **[TDD]** [US1] Mesure sans cookie (lecture, lecture complète) : balise vers un fichier horaire sans base de données (ou journal d'accès d'Apache selon T006), import toutes les 5 min vers `page_views_hourly`, agrégat nocturne vers `page_views_daily`, bloc « Les plus lus » sur 24 h glissantes recalculé toutes les 15 min (FR-015) ; test : aucun cookie ni identifiant posé
+- [X] T055 [US1] Images adaptées à l'écran, chargement différé, polices locales (SC-001)
 - [ ] T056 [US1] Test de charge : 500 lectures simultanées sur la préproduction, balise de mesure comprise (SC-005) dans `tests/load/`
 
 ## Phase 10 : US7 Recherche et historique (P1)

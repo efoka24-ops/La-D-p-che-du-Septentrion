@@ -188,5 +188,11 @@ return static function (Container $c, Config $config): void {
     ));
     $c->factory(\App\Common\Cache\CacheMiddleware::class, fn (Container $c) => new \App\Common\Cache\CacheMiddleware($c->get(\App\Common\Cache\PageCache::class), $c->get(Session::class)));
     $c->factory(\App\Common\Cache\CacheInvalidator::class, fn (Container $c) => new \App\Common\Cache\CacheInvalidator($c->get(\App\Common\Cache\PageCache::class), $c->get(ArticleUrls::class), $c->get(PDO::class)));
+    $c->factory(\App\Public\Metrics\Audience::class, function (Container $c) use ($config) {
+        $audience = new \App\Public\Metrics\Audience($c->get(PDO::class), $c->get(Clock::class), $c->get(\App\Public\Listings::class), (string) $config->get('METRICS_DIR', Kernel::ROOT . '/storage/metrics'));
+        $audience->onMostReadChange(fn () => $c->get(\App\Common\Cache\CacheInvalidator::class)->home());
+
+        return $audience;
+    });
     $c->factory(Tags::class, fn (Container $c) => new Tags($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class)));
 };
