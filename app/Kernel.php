@@ -45,7 +45,7 @@ final class Kernel
         (require __DIR__ . '/routes.php')($app, $container);
 
         $app->addBodyParsingMiddleware();
-        $app->add(new Csrf($container->get(Session::class)));
+        $app->add(new Csrf($container->get(Session::class), ['/_deploy/', '/webhooks/', ...\App\Readers\Newsletters\NewsletterUrls::csrfExempt()]));
         $app->addRoutingMiddleware();
         self::errors($app, $container, $config);
 
@@ -69,6 +69,8 @@ final class Kernel
             $env = $twig->getEnvironment();
             $env->addGlobal('features', $c->get(Features::class));
             $env->addGlobal('app_url', rtrim($config->get('APP_URL'), '/'));
+            // Clé publique des alertes (US11) : vide avant la V2 ou sans clés VAPID, et le bouton n'apparaît pas
+            $env->addGlobal('alerts_key', $c->get(Features::class)->enabled(Features::V2) && $config->get('VAPID_PRIVATE_KEY') !== '' ? (string) $config->get('VAPID_PUBLIC_KEY') : '');
             $env->addFunction(new \Twig\TwigFunction('csrf_token', fn () => $session->csrfToken()));
             $env->addFunction(new \Twig\TwigFunction('flashes', fn () => $session->takeFlash()));
             $env->addFilter(new \Twig\TwigFilter('local', fn (?string $utc, string $format = 'd/m/Y H:i') => \App\Common\Time::local($utc, $format)));

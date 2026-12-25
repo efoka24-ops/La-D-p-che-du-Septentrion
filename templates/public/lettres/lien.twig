@@ -1,0 +1,31 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% set heading = mode == 'confirm' ? (en ? 'Confirm your subscription' : 'Confirmer votre inscription') : (en ? 'Unsubscribe' : 'Se désabonner') %}
+
+{% block title %}{{ heading }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="account">
+  <h1 class="headline">{{ heading }}</h1>
+  {% if not valid %}
+    <p class="notice notice--error" role="alert">{{ mode == 'confirm'
+      ? (en ? 'This link is no longer valid. Subscribe again to receive a new one.' : 'Ce lien n’est plus valable. Inscrivez-vous de nouveau pour en recevoir un autre.')
+      : (en ? 'This link is not valid.' : 'Ce lien n’est pas valable.') }}</p>
+    <p><a href="{{ form_url }}">{{ en ? 'Our newsletters' : 'Nos lettres d’information' }}</a></p>
+  {% elseif done %}
+    <p class="notice notice--success" role="status">{{ mode == 'confirm'
+      ? (en ? 'Thank you: your subscription is confirmed.' : 'Merci : votre inscription est confirmée.')
+      : (en ? 'Done: you will no longer receive ' ~ list_name ~ '.' : 'C’est fait : vous ne recevrez plus ' ~ list_name ~ '.') }}</p>
+  {% elseif mode == 'confirm' %}
+    <form method="post" class="account__form">
+      <button type="submit" class="btn">{{ en ? 'Confirm my subscription' : 'Je confirme mon inscription' }}</button>
+    </form>
+  {% else %}
+    <form method="post" class="account__form">
+      <button type="submit" class="btn">{{ en ? 'Unsubscribe from ' ~ list_name : 'Me désabonner de ' ~ list_name }}</button>
+    </form>
+    {% if not all %}<form method="post" action="{{ all_url }}" class="account__form"><button type="submit" class="btn btn--secondary">{{ en ? 'Unsubscribe from all newsletters' : 'Me désabonner de toutes les lettres' }}</button></form>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

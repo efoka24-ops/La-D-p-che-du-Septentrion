@@ -27,13 +27,14 @@ final class BackOfficeView
         ['editorial.review', '/redaction/auteurs', 'Auteurs'],
         ['sections.manage', '/redaction/rubriques', 'Rubriques'],
         ['reprise.follow|reprise.verify', '/redaction/reprise', 'Reprise'],
+        ['newsletters.compose', '/redaction/lettres', 'Lettres', 'v2'], // 4e élément : jalon requis
         ['monetisation.read', '/redaction/monetisation', 'Abonnements & publicité'],
         ['monetisation.read', '/redaction/publicite', 'Campagnes publicitaires'],
         ['users.manage', '/redaction/utilisateurs', 'Utilisateurs & rôles'],
         ['audit.read', '/redaction/audit', 'Journal d’audit'],
     ];
 
-    public function __construct(private Twig $twig)
+    public function __construct(private Twig $twig, private ?\App\Common\Features $features = null)
     {
     }
 
@@ -44,7 +45,11 @@ final class BackOfficeView
         $path = $request->getUri()->getPath();
         $menu = [];
         if ($user instanceof CurrentUser) {
-            foreach (self::MENU as [$permission, $href, $label]) {
+            foreach (self::MENU as $entry) {
+                [$permission, $href, $label] = $entry;
+                if (isset($entry[3]) && !$this->features?->enabled($entry[3])) {
+                    continue;
+                }
                 if (array_filter(explode('|', $permission), fn (string $p) => $user->can($p)) !== []) {
                     $menu[] = ['href' => $href, 'label' => $label, 'current' => str_starts_with($path, $href)];
                 }

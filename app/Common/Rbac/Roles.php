@@ -54,8 +54,8 @@ final class Roles
      */
     private const PERMISSIONS = [
         self::DP => ['editorial.read', 'editorial.unpublish', 'comments.read', 'prices.validate', 'reprise.follow', 'users.manage', 'audit.read', 'monetisation.read'],
-        self::RC => ['editorial.read', 'editorial.write', 'editorial.review', 'editorial.publish', 'editorial.unpublish', 'briefs.publish', 'editorial.frontpage', 'sections.manage', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.follow', 'reprise.verify', 'reprise.manage', 'users.manage', 'audit.read'],
-        self::SR => ['editorial.read', 'editorial.write', 'editorial.review', 'briefs.publish', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.verify'],
+        self::RC => ['editorial.read', 'editorial.write', 'editorial.review', 'editorial.publish', 'editorial.unpublish', 'briefs.publish', 'editorial.frontpage', 'sections.manage', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.follow', 'reprise.verify', 'reprise.manage', 'users.manage', 'audit.read', 'newsletters.compose'],
+        self::SR => ['editorial.read', 'editorial.write', 'editorial.review', 'briefs.publish', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.verify', 'newsletters.compose'],
         self::JOURNALISTE => ['editorial.read', 'editorial.write', 'media.manage'],
         self::CONTRIBUTEUR => ['editorial.read', 'editorial.write'],
         self::MODERATEUR => ['editorial.read', 'comments.moderate', 'comments.read'],

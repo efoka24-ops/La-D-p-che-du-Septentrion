@@ -113,6 +113,34 @@ return static function (App $app, Container $c): void {
         }
     }
 
+    // Alertes (US11) : toujours déclarées (sinon une rubrique répondrait 405) ; 404 avant la V2 ou sans clés VAPID
+    $alerts = fn () => new \App\Readers\Alerts\Http\AlertsController($c->get(\App\Readers\Alerts\Alerts::class));
+    $app->post(\App\Readers\Newsletters\NewsletterUrls::ALERTS_SUBSCRIBE, fn ($rq, $rs) => $alerts()->subscribe($rq, $rs));
+    $app->post(\App\Readers\Newsletters\NewsletterUrls::ALERTS_UNSUBSCRIBE, fn ($rq, $rs) => $alerts()->unsubscribe($rq, $rs));
+
+    // Lettres (US11) : à partir de la V2 ; liens des e-mails signés, pages en no-store
+    if ($c->get(\App\Common\Features::class)->enabled(\App\Common\Features::V2)) {
+        $letters = fn () => new \App\Readers\Newsletters\Http\NewslettersController($c->get(Twig::class), $c->get(\App\Readers\Newsletters\Newsletters::class), $c->get(\App\Public\Listings::class), $c->get(Session::class));
+        foreach (['fr', 'en'] as $lang) {
+            $home = \App\Readers\Newsletters\NewsletterUrls::to($lang, 'home');
+            $confirm = \App\Readers\Newsletters\NewsletterUrls::to($lang, 'confirm') . '/{token:[a-f0-9]{64}}';
+            $unsubscribe = \App\Readers\Newsletters\NewsletterUrls::to($lang, 'unsubscribe') . '/{token:[0-9]+\.[a-f0-9]{64}}/{list:[a-z0-9-]+}';
+            $app->get($home, fn ($rq, $rs) => $letters()->form($rq, $rs, $lang));
+            $app->post($home, fn ($rq, $rs) => $letters()->subscribe($rq, $rs, $lang));
+            $app->get($confirm, fn ($rq, $rs, $a) => $letters()->confirmPage($rq, $rs, $a, $lang));
+            $app->post($confirm, fn ($rq, $rs, $a) => $letters()->confirm($rq, $rs, $a, $lang));
+            $app->get($unsubscribe, fn ($rq, $rs, $a) => $letters()->unsubscribePage($rq, $rs, $a, $lang));
+            $app->post($unsubscribe, fn ($rq, $rs, $a) => $letters()->unsubscribe($rq, $rs, $a, $lang));
+        }
+        $editions = fn () => new \App\Readers\Newsletters\Http\EditionsController($c->get(BackOfficeView::class), $c->get(\App\Readers\Newsletters\Editions::class), $c->get(\App\Readers\Newsletters\Newsletters::class), $c->get(Session::class), $c->get(Clock::class));
+        $app->group('/redaction/lettres', function (Group $bo) use ($to, $can, $editions) {
+            $bo->get('', $to($editions, 'index'))->add($can('newsletters.compose'));
+            $bo->post('', $to($editions, 'store'))->add($can('newsletters.compose'));
+            $bo->get('/{id:[0-9]+}', $to($editions, 'show'))->add($can('newsletters.compose'));
+            $bo->post('/{id:[0-9]+}', $to($editions, 'update'))->add($can('newsletters.compose'));
+        })->add(fn ($rq, $handler) => $c->get(RequireLogin::class)->process($rq, $handler));
+    }
+
     // Plans de site, flux RSS et robots.txt (US8)
     $feeds = fn () => $c->get(\App\Public\FeedsController::class);
     $app->get('/robots.txt', fn ($rq, $rs) => $feeds()->robots($rq, $rs));

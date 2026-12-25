@@ -88,7 +88,7 @@ return static function (Container $c, Config $config): void {
         $c->get(RoleAssignment::class),
         fn () => $c->get(Sections::class)->seed(),
     ));
-    $c->factory(BackOfficeView::class, fn (Container $c) => new BackOfficeView($c->get(Twig::class)));
+    $c->factory(BackOfficeView::class, fn (Container $c) => new BackOfficeView($c->get(Twig::class), $c->get(\App\Common\Features::class)));
 
     // Rédaction : contenu, articles, notes internes (US2)
     $c->factory(HtmlCleaner::class, fn () => new HtmlCleaner());
@@ -112,6 +112,8 @@ return static function (Container $c, Config $config): void {
         });
         // Le circuit réagit à chaque modification du contenu (relecture, reprise, correction)
         $articles->onChange(fn (array $article, $user, array $fields) => $c->get(Workflow::class)->contentChanged($article, $user, $fields));
+        // US11 : case cochée après la publication, l'alerte part aussitôt
+        $articles->onChange(fn (array $article, $user, array $fields) => in_array('notify', $fields, true) ? $c->get(\App\Readers\Alerts\Alerts::class)->forArticle((int) $article['id']) : null);
         // Article publié corrigé : sa page se régénère dans les langues touchées (T053)
         $articles->onChange(function (array $article, $user, array $fields) use ($c) {
             if ($article['status'] === \App\Newsroom\Articles\Status::PUBLIE) {
@@ -137,6 +139,7 @@ return static function (Container $c, Config $config): void {
         foreach (['published', 'unpublished'] as $event) {
             $workflow->on($event, fn (array $article) => $c->get(\App\Common\Cache\CacheInvalidator::class)->article((int) $article['id']));
         }
+        $workflow->on('published', fn (array $article) => $c->get(\App\Readers\Alerts\Alerts::class)->forArticle((int) $article['id'])); // US11 : alerte si cochée
         $workflow->on('moved', fn (array $article) => $c->get(\App\Common\Cache\CacheInvalidator::class)->article((int) $article['id'], ['fr', 'en'], [(int) $article['previous_section_id']]));
         $workflow->on('moved', function (array $article) use ($c) {
             if ($article['first_published_at'] !== null) {
@@ -180,6 +183,7 @@ return static function (Container $c, Config $config): void {
     $c->factory(\App\Newsroom\Briefs\Briefs::class, function (Container $c) {
         $briefs = new \App\Newsroom\Briefs\Briefs($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(HtmlCleaner::class));
         $briefs->onChange(fn () => $c->get(\App\Common\Cache\CacheInvalidator::class)->wire());
+        $briefs->onChange(fn (string $event, int $id) => $event === 'published' ? $c->get(\App\Readers\Alerts\Alerts::class)->forBrief($id) : null); // US11 : alerte si cochée
 
         return $briefs;
     });
@@ -201,6 +205,16 @@ return static function (Container $c, Config $config): void {
     $c->factory(\App\Public\FeedsController::class, fn (Container $c) => new \App\Public\FeedsController($c->get(PDO::class), $c->get(Clock::class), $c->get(\App\Public\Listings::class), $c->get(\App\Public\ArticleUrls::class), (string) $config->get('APP_URL')));
     // Comptes lecteurs (phase 15)
     $c->factory(\App\Readers\Accounts\Readers::class, fn (Container $c) => new \App\Readers\Accounts\Readers($c->get(PDO::class), $c->get(Clock::class), $c->get(Passwords::class), $c->get(OtpProvider::class), $c->get(Mailer::class), (string) $config->get('APP_URL')));
+    // Lettres et alertes (US11) : envoi en masse par SMTP en paquets, notifications web sans contenu (VAPID)
+    $c->factory(\App\Integrations\Mail\BulkMailer::class, fn () => $config->get('MAIL_HOST')
+        ? new \App\Integrations\Mail\SmtpBulkMailer((string) $config->get('MAIL_HOST'), (int) $config->get('MAIL_PORT', '465'), (string) $config->get('MAIL_ENCRYPTION', 'ssl'), (string) $config->get('MAIL_USERNAME', ''), (string) $config->get('MAIL_PASSWORD', ''), ((string) $config->get('NEWSLETTER_FROM') ?: (string) $config->get('MAIL_FROM', 'noreply@localhost')), (string) $config->get('MAIL_FROM_NAME', 'La Dépêche du Septentrion'))
+        : new \App\Integrations\Mail\LogBulkMailer(Kernel::ROOT . '/storage/logs/lettres.log'));
+    $c->factory(\App\Integrations\Push\Vapid::class, fn () => new \App\Integrations\Push\Vapid((string) $config->get('VAPID_PUBLIC_KEY', ''), (string) $config->get('VAPID_PRIVATE_KEY', ''), ((string) $config->get('VAPID_SUBJECT') ?: 'mailto:' . $config->get('MAIL_FROM', 'noreply@localhost'))));
+    $c->factory(\App\Integrations\Push\PushSender::class, fn (Container $c) => new \App\Integrations\Push\VapidPushSender($c->get(\App\Integrations\Push\Vapid::class)));
+    $c->factory(\App\Readers\Newsletters\Newsletters::class, fn (Container $c) => new \App\Readers\Newsletters\Newsletters($c->get(PDO::class), $c->get(Clock::class), $c->get(Mailer::class), (string) $config->get('APP_URL'), (string) $config->get('APP_KEY')));
+    $c->factory(\App\Readers\Newsletters\LetterRenderer::class, fn (Container $c) => new \App\Readers\Newsletters\LetterRenderer($c->get(\Slim\Views\Twig::class)->getEnvironment(), $c->get(PDO::class), (string) $config->get('APP_URL')));
+    $c->factory(\App\Readers\Newsletters\Editions::class, fn (Container $c) => new \App\Readers\Newsletters\Editions($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(\App\Common\Jobs\Queue::class), $c->get(\App\Public\Listings::class), $c->get(\App\Readers\Newsletters\Newsletters::class), $c->get(\App\Integrations\Mail\BulkMailer::class), $c->get(\App\Readers\Newsletters\LetterRenderer::class), (int) ($config->get('NEWSLETTER_PER_MINUTE') ?: '60')));
+    $c->factory(\App\Readers\Alerts\Alerts::class, fn (Container $c) => new \App\Readers\Alerts\Alerts($c->get(PDO::class), $c->get(Clock::class), $c->get(\App\Common\Jobs\Queue::class), $c->get(\App\Common\Features::class), $c->get(\App\Integrations\Push\Vapid::class), $c->get(\App\Integrations\Push\PushSender::class), $c->get(ArticleUrls::class), $c->get(AuditLog::class), ((string) $config->get('ALERTS_DIR') ?: Kernel::ROOT . '/public/alertes')));
     $c->factory(\App\Readers\Accounts\Http\AccountController::class, fn (Container $c) => new \App\Readers\Accounts\Http\AccountController($c->get(\Slim\Views\Twig::class), $c->get(\App\Readers\Accounts\Readers::class), $c->get(Session::class), $c->get(\App\Public\Listings::class)));
     $c->factory(\App\Public\Search::class, fn (Container $c) => new \App\Public\Search($c->get(PDO::class), $c->get(\App\Public\Listings::class)));
     // US18 : reprise des contenus (T068)

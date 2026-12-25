@@ -52,6 +52,8 @@
   <div class="wrap">
     <p class="brand brand--small">La Dépêche <span>du Septentrion</span></p>
     <p>© {{ 'now'|date('Y') }} TRU GROUP SARL, Maroua</p>
+    {% if features.enabled('v2') %}<p class="footer__letters"><a href="{{ en ? '/en/newsletters' : '/lettres' }}">{{ en ? 'Our newsletters' : 'Nos lettres d’information' }}</a>{% if alerts_key|default('') and ads %} · <button type="button" class="btn btn--ghost btn--small" data-alertes="{{ alerts_key }}" hidden></button>{% endif %}</p>{% endif %}
   </div>
 </footer>
+{% if alerts_key|default('') and ads %}<script src="/assets/js/alertes.js" defer></script>{% endif %}
 {% endblock %}

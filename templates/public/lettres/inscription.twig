@@ -1,0 +1,36 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% set heading = en ? 'Our newsletters' : 'Nos lettres d’information' %}
+
+{% block title %}{{ heading }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<section class="account">
+  <h1 class="headline">{{ heading }}</h1>
+  {% if done %}
+    <p class="notice notice--success" role="status">{{ en
+      ? 'Check your mailbox: we have sent you a link to confirm your subscription. Nothing will be sent before you confirm.'
+      : 'Vérifiez votre boîte : nous vous avons envoyé un lien pour confirmer votre inscription. Rien ne vous sera envoyé avant votre confirmation.' }}</p>
+  {% else %}
+    <p>{{ en ? 'Free, for every reader, subscriber or not. You can unsubscribe at any time with one click.' : 'Gratuites, pour tous les lecteurs, abonnés ou non. Désabonnement à tout moment, en un clic.' }}</p>
+    {% if error %}<p class="notice notice--error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{{ form_url }}" class="account__form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="lang" value="{{ lang }}">
+      <label>E-mail <input type="email" name="email" required maxlength="190" autocomplete="email" value="{{ old.email|default('') }}"></label>
+      <fieldset>
+        <legend>{{ en ? 'Newsletters' : 'Lettres' }}</legend>
+        {% for l in lists %}
+          <label class="check"><input type="checkbox" name="lists[]" value="{{ l.code }}" {% if l.code in old.lists|default([]) %}checked{% endif %}>
+            {{ l.name }}{% if l.kind == 'matin' %} <span class="hint">({{ en ? 'every day at 7 a.m.' : 'chaque jour à 7 h' }})</span>{% else %} <span class="hint">({{ en ? 'new stories of the section, at 7 a.m.' : 'les nouveaux articles de la rubrique, à 7 h' }})</span>{% endif %}</label>
+        {% endfor %}
+      </fieldset>
+      <label class="check"><input type="checkbox" name="consent" value="1" required>
+        {{ en ? 'I accept that La Dépêche du Septentrion keeps my e-mail address only to send me these newsletters (law no. 2024/017).'
+              : 'J’accepte que La Dépêche du Septentrion garde mon adresse e-mail seulement pour m’envoyer ces lettres (loi n° 2024/017).' }}</label>
+      <button type="submit" class="btn">{{ en ? 'Subscribe' : 'Je m’inscris' }}</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

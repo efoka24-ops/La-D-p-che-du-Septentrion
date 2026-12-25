@@ -33,7 +33,7 @@ final class Articles
 
     private const TEXT_LIMITS = ['kicker' => 120, 'title' => 250, 'lede' => 1000, 'description' => 300];
     private const CONTENT = ['kicker', 'title', 'slug', 'lede', 'description', 'blocks'];
-    private const FLAGS = ['priority', 'sponsored', 'paid', 'comments_open'];
+    private const FLAGS = ['priority', 'sponsored', 'paid', 'comments_open', 'notify']; // notify : filtré par EditorController (rédacteur en chef, V2)
 
     /** @var list<callable(array<string, mixed>, CurrentUser, list<string>): void> */
     private array $listeners = [];

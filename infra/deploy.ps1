@@ -56,7 +56,7 @@ foreach ($item in 'app', 'bin', 'database', 'public', 'templates', 'composer.jso
     Copy-Item -Recurse -Force (Join-Path $repo $item) (Join-Path $build $item)
 }
 # Données produites sur le serveur (pages en cache, médias, visuels publicitaires) : jamais envoyées depuis le poste
-foreach ($dir in 'public\cache', 'public\media', 'public\pub') {
+foreach ($dir in 'public\cache', 'public\media', 'public\pub', 'public\alertes') {
     $path = Join-Path $build $dir
     if (Test-Path $path) { Remove-Item -Recurse -Force $path }
 }

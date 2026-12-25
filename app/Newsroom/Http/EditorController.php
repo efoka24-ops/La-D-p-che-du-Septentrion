@@ -74,6 +74,7 @@ final class EditorController
             'sections' => array_values(array_filter($sections, fn ($s) => $this->access->allows($user, (int) $s['id']))),
             'limits' => ['title' => Articles::TITLE_ADVISED, 'description' => Articles::DESCRIPTION_ADVISED],
             'show_paid' => $this->features->enabled(Features::V2),
+            'show_notify' => $this->features->enabled(Features::V2) && $user->can('editorial.publish'), // US11 : rédacteur en chef seul
             'hero' => $article['hero_media_id'] ? $this->heroSummary((int) $article['hero_media_id']) : null,
             'workflow' => $this->workflowActions ? ($this->workflowActions)($user, $article) : [],
             'links' => $this->links ? $this->links->forEditor((int) $article['id']) : null,
@@ -87,6 +88,9 @@ final class EditorController
         $body = (array) $request->getParsedBody();
         $lang = (string) ($body['lang'] ?? 'fr');
         $input = array_intersect_key($body, array_flip(['kicker', 'title', 'slug', 'lede', 'description', 'blocks', 'section_id', 'priority', 'sponsored', 'paid', 'comments_open', 'hero_media_id']));
+        if ($this->features->enabled(Features::V2) && $user->can('editorial.publish') && array_key_exists('notify', $body)) {
+            $input['notify'] = $body['notify']; // US11 : « Envoyer une notification », rédacteur en chef seul
+        }
         try {
             $this->readable($request, $user, (int) $args['id']);
             $result = $this->articles->save($user, (int) $args['id'], $lang, $input, ($body['autosave'] ?? '1') !== '0');
