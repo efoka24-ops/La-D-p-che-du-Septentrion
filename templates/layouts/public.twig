@@ -16,27 +16,28 @@
 {% block body_class %}site{% endblock %}
 
 {% block body %}
+{% macro logo(inverse) %}
+  <span class="logo{{ inverse ? ' logo--inverse' }}"><span class="logo__mark" aria-hidden="true">DS</span><span class="logo__words"><span class="logo__name">LA DÉPÊCHE</span><span class="logo__sub">du Septentrion</span></span></span>
+{% endmacro %}
 <header class="masthead">
-  <div class="masthead__bar wrap">
-    <span class="masthead__date">{{ 'now'|date(en ? 'l, F j, Y' : 'd/m/Y', 'Africa/Douala') }}</span>
-    <a class="masthead__search" href="{{ en ? '/en/search' : '/recherche' }}">{{ en ? 'Search' : 'Recherche' }}</a>
-    {% if features.enabled('v2') %}<a class="masthead__account" href="{{ en ? '/en/account' : '/compte' }}" rel="nofollow">{{ en ? 'My account' : 'Mon compte' }}</a>{% endif %}
-    <nav class="masthead__lang" aria-label="{{ en ? 'Language' : 'Langue' }}">
-      <a href="{{ alt.fr }}" hreflang="fr" lang="fr" {% if not en %}aria-current="true"{% endif %}>FR</a>
-      <a href="{{ alt.en }}" hreflang="en" lang="en" {% if en %}aria-current="true"{% endif %}>EN</a>
+  <div class="masthead__inner wrap">
+    <a href="{{ home }}" class="masthead__brand" aria-label="La Dépêche du Septentrion, {{ en ? 'home' : 'accueil' }}">{{ _self.logo(false) }}</a>
+    <nav class="sections" aria-label="{{ en ? 'Sections' : 'Rubriques' }}">
+      <ul>
+        {% for s in sections|default([]) %}
+          <li><a href="{{ home }}{{ s.slug }}"{% if current_section|default('') == s.slug %} aria-current="page"{% endif %}>{{ s.name }}</a></li>
+        {% endfor %}
+      </ul>
     </nav>
+    <div class="masthead__tools">
+      <a class="masthead__search" href="{{ en ? '/en/search' : '/recherche' }}" aria-label="{{ en ? 'Search' : 'Rechercher' }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <nav class="masthead__lang" aria-label="{{ en ? 'Language' : 'Langue' }}">
+        <a href="{{ alt.fr }}" hreflang="fr" lang="fr" {% if not en %}aria-current="true"{% endif %}>FR</a><span aria-hidden="true">|</span><a href="{{ alt.en }}" hreflang="en" lang="en" {% if en %}aria-current="true"{% endif %}>EN</a>
+      </nav>
+      {% if features.enabled('v2') %}<a class="masthead__account" href="{{ en ? '/en/account' : '/compte' }}" rel="nofollow">{{ en ? 'My account' : 'Mon compte' }}</a>{% endif %}
+    </div>
   </div>
-  <div class="masthead__title wrap">
-    <a href="{{ home }}" class="brand">La Dépêche <span>du Septentrion</span></a>
-    <p class="brand__tagline">{{ en ? 'The daily news of Northern Cameroon' : "Le quotidien de l'actualité du Grand Nord" }}</p>
-  </div>
-  <nav class="sections wrap" aria-label="{{ en ? 'Sections' : 'Rubriques' }}">
-    <ul>
-      {% for s in sections|default([]) %}
-        <li><a href="{{ home }}{{ s.slug }}">{{ s.name }}</a></li>
-      {% endfor %}
-    </ul>
-  </nav>
+  <div class="masthead__date wrap">{{ 'now'|date(en ? 'l, F j, Y' : 'd/m/Y', 'Africa/Douala') }} · {{ en ? 'The daily news of Northern Cameroon' : "Le quotidien de l'actualité du Grand Nord" }}</div>
 </header>
 
 {% if ads %}<div class="wrap"><div class="pub pub--haut" data-pub="haut" hidden></div></div>{% endif %}
@@ -49,10 +50,16 @@
 <script src="/assets/js/site.js" defer></script>{% endif %}
 
 <footer class="footer">
-  <div class="wrap">
-    <p class="brand brand--small">La Dépêche <span>du Septentrion</span></p>
-    <p>© {{ 'now'|date('Y') }} TRU GROUP SARL, Maroua</p>
-    {% if features.enabled('v2') %}<p class="footer__letters"><a href="{{ en ? '/en/newsletters' : '/lettres' }}">{{ en ? 'Our newsletters' : 'Nos lettres d’information' }}</a>{% if alerts_key|default('') and ads %} · <button type="button" class="btn btn--ghost btn--small" data-alertes="{{ alerts_key }}" hidden></button>{% endif %}</p>{% endif %}
+  <div class="footer__inner wrap">
+    <a href="{{ home }}" class="footer__brand" aria-label="La Dépêche du Septentrion">{{ _self.logo(true) }}</a>
+    <nav class="footer__links" aria-label="{{ en ? 'Site' : 'Le site' }}">
+      <a href="{{ en ? '/en/news-wire' : '/fil-info' }}">{{ en ? 'News wire' : 'Le fil info' }}</a>
+      <a href="{{ en ? '/en/search' : '/recherche' }}">{{ en ? 'Search' : 'Recherche' }}</a>
+      <a href="{{ en ? '/en/rss.xml' : '/rss.xml' }}">RSS</a>
+      {% if features.enabled('v2') %}<a href="{{ en ? '/en/newsletters' : '/lettres' }}">{{ en ? 'Our newsletters' : 'Nos lettres d’information' }}</a>{% endif %}
+    </nav>
+    {% if features.enabled('v2') and alerts_key|default('') and ads %}<p class="footer__letters"><button type="button" class="btn btn--ghost btn--small" data-alertes="{{ alerts_key }}" hidden></button></p>{% endif %}
+    <p class="footer__legal">© {{ 'now'|date('Y') }} La Dépêche du Septentrion · TRU GROUP SARL, Maroua</p>
   </div>
 </footer>
 {% if alerts_key|default('') and ads %}<script src="/assets/js/alertes.js" defer></script>{% endif %}

@@ -36,6 +36,7 @@
     {% for a in items %}
     {% if loop.index == 6 %}<li class="cards__pub"><div class="pub pub--liste" data-pub="liste" hidden></div></li>{% endif %}
     <li class="card-article">
+      {% include 'public/_vignette.twig' %}
       <p class="kicker">{% if a.sponsored|default(false) %}<span class="sponsored">{{ en ? 'Sponsored' : 'Sponsorisé' }}</span> {% endif %}{{ a.kicker ?: a.section_name }}</p>
       <h2 class="card-article__title"><a href="{{ a.url }}">{{ a.title }}</a></h2>
       {% if a.lede %}<p>{{ a.lede }}</p>{% endif %}

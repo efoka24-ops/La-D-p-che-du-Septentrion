@@ -7,7 +7,12 @@
   {% block meta %}{% endblock %}
   {% block alternates %}{% endblock %}
   <link rel="preload" href="/assets/fonts/newsreader-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/css/ds.css">
+  <link rel="stylesheet" href="{{ asset('/assets/css/ds.css') }}">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#B42318">
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <a class="skip" href="#contenu">{{ lang|default('fr') == 'en' ? 'Skip to content' : 'Aller au contenu' }}</a>

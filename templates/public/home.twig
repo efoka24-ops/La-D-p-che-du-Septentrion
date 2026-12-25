@@ -1,46 +1,125 @@
 {% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
 
 {% block meta %}
-  <meta name="description" content="{{ lang == 'en' ? 'News from Northern Cameroon: Far North, North and Adamawa.' : "L'actualité du Grand Nord du Cameroun : Extrême-Nord, Nord et Adamaoua." }}">
+  <meta name="description" content="{{ en ? 'News from Northern Cameroon: Far North, North and Adamawa.' : "L'actualité du Grand Nord du Cameroun : Extrême-Nord, Nord et Adamaoua." }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="La Dépêche du Septentrion">
+  <meta property="og:title" content="La Dépêche du Septentrion">
+  <meta property="og:image" content="{{ app_url }}/assets/img/partage.png">
 {% endblock %}
 
+{% macro picture(a, lang, sizes, eager) %}
+  {% set img = image(a.hero_media_id|default(null), lang) %}
+  {% if img %}
+    <img class="pic" src="{{ img.src }}" srcset="{{ img.srcset }}" sizes="{{ sizes }}" width="{{ img.width }}" height="{{ img.height }}" alt="{{ img.alt }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+  {% else %}
+    <img class="pic pic--none" src="/assets/img/sans-photo.svg" width="600" height="400" alt="" loading="lazy">
+  {% endif %}
+{% endmacro %}
+
+{% macro kicker(a, en) %}
+  <span class="kicker">{% if a.sponsored|default(false) %}<span class="sponsored">{{ en ? 'Sponsored' : 'Sponsorisé' }}</span> {% endif %}{{ a.kicker ?: a.section_name }}</span>
+{% endmacro %}
+
 {% block content %}
-  <div class="home">
-  <div class="home__main">
   {% if front %}
-  <section class="front" aria-label="{{ lang == 'en' ? 'Top stories' : 'À la une' }}">
-    {% for a in front %}
-    <article class="front__item{{ loop.first ? ' front__item--lead' }}">
-      <p class="kicker">{% if a.sponsored|default(false) %}<span class="sponsored">{{ lang == 'en' ? 'Sponsored' : 'Sponsorisé' }}</span> {% endif %}{{ a.kicker ?: a.section_name }}</p>
-      <h2 class="{{ loop.first ? 'headline' : 'card-article__title' }}"><a href="{{ a.url }}">{{ a.title }}</a></h2>
-      {% if a.lede and loop.index <= 3 %}<p class="lede">{{ a.lede }}</p>{% endif %}
+  {% set lead = front|first %}
+  <section class="une" aria-label="{{ en ? 'Top stories' : 'À la une' }}">
+    <article class="une__lead">
+      <a href="{{ lead.url }}" class="une__lead-link">
+        {{ _self.picture(lead, lang, '(max-width: 900px) 100vw, 760px', true) }}
+        {{ _self.kicker(lead, en) }}
+        <h2 class="une__title">{{ lead.title }}</h2>
+      </a>
+      {% if lead.lede %}<p class="lede">{{ lead.lede }}</p>{% endif %}
+      <p class="meta"><time datetime="{{ lead.published_at }}">{{ lead.published_local }}</time></p>
     </article>
+    {% if front|length > 1 %}
+    <div class="une__others">
+      {% for a in front|slice(1, 3) %}
+      <article class="une__item{{ loop.first ? ' une__item--big' }}">
+        <a href="{{ a.url }}">
+          {{ _self.picture(a, lang, loop.first ? '(max-width: 900px) 100vw, 400px' : '120px', false) }}
+          <span class="une__item-text">{{ _self.kicker(a, en) }}<span class="une__item-title">{{ a.title }}</span></span>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  {% if front|length > 4 %}
+  <section class="une-more" aria-label="{{ en ? 'More top stories' : 'Autres titres' }}">
+    {% for a in front|slice(4) %}
+    <article class="une-more__item"><a href="{{ a.url }}">{{ _self.kicker(a, en) }}<span class="une-more__title">{{ a.title }}</span></a></article>
     {% endfor %}
   </section>
+  {% endif %}
   {% else %}
   <section class="opening">
-    <p class="kicker">{{ lang == 'en' ? 'Coming soon' : 'Bientôt en ligne' }}</p>
-    <h1 class="headline">{{ lang == 'en' ? 'The newsroom is getting ready.' : 'La rédaction prépare sa première édition.' }}</h1>
+    <span class="logo__mark logo__mark--big" aria-hidden="true">DS</span>
+    <p class="kicker">{{ en ? 'Coming soon' : 'Bientôt en ligne' }}</p>
+    <h1 class="opening__title">{{ en ? 'The newsroom is getting ready.' : 'La rédaction prépare sa première édition.' }}</h1>
+    <p class="lede">{{ en ? 'News from the Far North, North and Adamawa regions, every day, in French and English.' : "L'actualité de l'Extrême-Nord, du Nord et de l'Adamaoua, chaque jour, en français et en anglais." }}</p>
   </section>
   {% endif %}
-  </div>
-  <div class="home__side">
-  <div class="pub pub--colonne" data-pub="colonne" hidden></div>
-  {% if most_read %}
-  <aside class="most-read" aria-labelledby="most-read-title">
-    <h2 id="most-read-title" class="section-title">{{ lang == 'en' ? 'Most read' : 'Les plus lus' }}</h2>
-    <ol class="most-read__list">
-      {% for a in most_read %}<li><a href="{{ a.url }}">{{ a.title }}</a></li>{% endfor %}
-    </ol>
-  </aside>
+
+  <section class="home-row">
+    {% if briefs %}
+    <div class="home-row__wire wire">
+      <h2 class="section-title"><a href="{{ en ? '/en/news-wire' : '/fil-info' }}">{{ en ? 'News wire' : 'Le fil info' }}</a></h2>
+      {% include 'public/_fil.twig' %}
+      <p class="more"><a href="{{ en ? '/en/news-wire' : '/fil-info' }}">{{ en ? 'All the news wire' : 'Tout le fil' }} →</a></p>
+    </div>
+    {% endif %}
+    {% if most_read %}
+    <aside class="most-read" aria-labelledby="most-read-title">
+      <h2 id="most-read-title" class="section-title">{{ en ? 'Most read' : 'Les plus lus' }}</h2>
+      <ol class="most-read__list">
+        {% for a in most_read %}<li><span class="most-read__rank" aria-hidden="true">{{ loop.index }}</span><a href="{{ a.url }}">{{ a.title }}</a></li>{% endfor %}
+      </ol>
+    </aside>
+    {% endif %}
+    <div class="home-row__pub"><div class="pub pub--colonne" data-pub="colonne" hidden></div></div>
+  </section>
+
+  {% if blocks|default([]) %}
+  <section class="blocks" aria-label="{{ en ? 'Sections' : 'Rubriques' }}">
+    {% for b in blocks %}
+    <div class="block">
+      <h2 class="block__title"><a href="{{ b.url }}">{{ b.name }} →</a></h2>
+      {% set first = b.items|first %}
+      <a href="{{ first.url }}" class="block__lead">
+        {{ _self.picture(first, lang, '(max-width: 900px) 100vw, 380px', false) }}
+        <span class="block__lead-title">{{ first.title }}</span>
+      </a>
+      {% for a in b.items|slice(1) %}<a href="{{ a.url }}" class="block__link">{{ a.title }}</a>{% endfor %}
+    </div>
+    {% endfor %}
+  </section>
   {% endif %}
-  {% if briefs %}
-  <aside class="wire home__wire" aria-labelledby="wire-title">
-    <h2 id="wire-title" class="section-title"><a href="{{ lang == 'en' ? '/en/news-wire' : '/fil-info' }}">{{ lang == 'en' ? 'News wire' : 'Le fil info' }}</a></h2>
-    {% include 'public/_fil.twig' %}
-    <p><a href="{{ lang == 'en' ? '/en/news-wire' : '/fil-info' }}">{{ lang == 'en' ? 'All the news wire' : 'Tout le fil' }} →</a></p>
-  </aside>
+
+  {% if opinions|default([]) %}
+  <section class="opinions" aria-labelledby="opinions-title">
+    <h2 id="opinions-title" class="opinions__title">{{ en ? 'Opinion' : 'Opinions' }}</h2>
+    <div class="opinions__list">
+      {% for a in opinions %}
+      <a href="{{ a.url }}" class="opinion">
+        <span class="opinion__kind">{{ a.kicker ?: 'Opinion' }}</span>
+        <span class="opinion__title">{{ a.title }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
   {% endif %}
-  </div>
-  </div>
+
+  {% if features.enabled('v2') %}
+  <section class="letter-band">
+    <div>
+      <h2 class="letter-band__title">{{ en ? 'The morning letter' : 'La lettre du matin' }}</h2>
+      <p>{{ en ? 'The essential news every day at 7 a.m., in your inbox.' : "L'essentiel de l'actualité chaque jour à 7 h, dans votre boîte mail." }}</p>
+    </div>
+    <a class="btn" href="{{ en ? '/en/newsletters' : '/lettres' }}">{{ en ? 'Sign up' : "S'inscrire" }}</a>
+  </section>
+  {% endif %}
 {% endblock %}

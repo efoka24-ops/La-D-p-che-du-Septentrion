@@ -23,6 +23,7 @@
     <ol class="cards">
       {% for a in result.items %}
       <li class="card-article">
+        {% include 'public/_vignette.twig' %}
         <p class="kicker">{{ a.section_name }}{% if a.paid %} · <span class="badge badge--paid">{{ en ? 'for subscribers' : 'payant' }}</span>{% endif %}</p>
         <h2 class="card-article__title"><a href="{{ a.url }}">{{ a.title }}</a></h2>
         {% if a.lede %}<p>{{ a.lede }}</p>{% endif %}

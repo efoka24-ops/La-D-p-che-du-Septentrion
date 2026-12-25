@@ -1,0 +1,5 @@
+{# Vignette d'une carte d'article : tailles WebP de la médiathèque, sinon l'image « sans photo » de la charte #}
+{% set img = image(a.hero_media_id|default(null), lang) %}
+<a class="card-article__pic" href="{{ a.url }}" tabindex="-1" aria-hidden="true">
+  {% if img %}<img class="pic" src="{{ img.src }}" srcset="{{ img.srcset }}" sizes="200px" width="{{ img.width }}" height="{{ img.height }}" alt="" loading="lazy">{% else %}<img class="pic pic--none" src="/assets/img/sans-photo.svg" width="600" height="400" alt="" loading="lazy">{% endif %}
+</a>

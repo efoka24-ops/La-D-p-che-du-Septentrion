@@ -25,6 +25,7 @@
   <ol class="cards">
     {% for a in items %}
     <li class="card-article">
+      {% include 'public/_vignette.twig' %}
       <p class="kicker">{{ a.kicker ?: a.section_name }}</p>
       <h2 class="card-article__title"><a href="{{ a.url }}">{{ a.title }}</a></h2>
       {% if a.lede %}<p>{{ a.lede }}</p>{% endif %}

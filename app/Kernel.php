@@ -73,6 +73,22 @@ final class Kernel
             $env->addGlobal('alerts_key', $c->get(Features::class)->enabled(Features::V2) && $config->get('VAPID_PRIVATE_KEY') !== '' ? (string) $config->get('VAPID_PUBLIC_KEY') : '');
             $env->addFunction(new \Twig\TwigFunction('csrf_token', fn () => $session->csrfToken()));
             $env->addFunction(new \Twig\TwigFunction('flashes', fn () => $session->takeFlash()));
+            // Fichiers statiques versionnés par leur date : un CSS ou JS changé n'est pas servi depuis le cache du navigateur
+            $env->addFunction(new \Twig\TwigFunction('asset', function (string $path): string {
+                $file = self::ROOT . '/public' . $path;
+
+                return is_file($file) ? $path . '?v=' . filemtime($file) : $path;
+            }));
+            // Image d'une carte d'article (accueil, rubriques) : tailles WebP de la médiathèque, ou null
+            $env->addFunction(new \Twig\TwigFunction('image', function (mixed $id, string $lang = 'fr') use ($c): ?array {
+                static $resolve = null;
+                if (!$id) {
+                    return null;
+                }
+                $resolve ??= $c->get(\App\Newsroom\Media\MediaLibrary::class)->resolver();
+
+                return $resolve((int) $id, $lang);
+            }));
             $env->addFilter(new \Twig\TwigFilter('local', fn (?string $utc, string $format = 'd/m/Y H:i') => \App\Common\Time::local($utc, $format)));
 
             return $twig;
