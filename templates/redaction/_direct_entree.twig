@@ -1,0 +1,9 @@
+{# Formulaire d'entrée de direct, sur la liste (téléphone) et sur la page du direct #}
+<form method="post" action="/redaction/direct/{{ live.id }}/entrees" class="card live-form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% if retour|default('') %}<input type="hidden" name="retour" value="{{ retour }}">{% endif %}
+  <label class="field"><span>Français</span><textarea name="text_fr" rows="3" maxlength="{{ max }}" required></textarea></label>
+  <label class="field"><span>Anglais</span><textarea name="text_en" rows="3" maxlength="{{ max }}" required></textarea></label>
+  <label class="check"><input type="checkbox" name="pinned" value="1"> Épingler en tête</label>
+  <button class="btn" type="submit">Publier l’entrée</button>
+</form>

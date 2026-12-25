@@ -30,6 +30,7 @@ final class BackOfficeView
         ['reprise.follow|reprise.verify', '/redaction/reprise', 'Reprise'],
         ['comments.read', '/redaction/commentaires', 'Commentaires', Features::V2],
         ['newsletters.compose', '/redaction/lettres', 'Lettres', Features::V2],
+        ['live.write', '/redaction/direct', 'Direct', Features::V3],
         ['monetisation.read', '/redaction/monetisation', 'Abonnements & publicité'],
         ['monetisation.read', '/redaction/publicite', 'Campagnes publicitaires'],
         ['users.manage', '/redaction/utilisateurs', 'Utilisateurs & rôles'],

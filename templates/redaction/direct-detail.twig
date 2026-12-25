@@ -1,0 +1,59 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Direct · {{ live.title_fr }}{% endblock %}
+
+{% block content %}
+{% set ouvert = live.status == 'ouvert' %}
+<p><a href="/redaction/direct">← Tous les directs</a></p>
+<h1>{{ live.title_fr }}</h1>
+<p class="muted" lang="en">{{ live.title_en }}</p>
+<p class="hint">
+  {{ ouvert ? 'En cours' : 'Clos le ' ~ live.closed_at|date('d/m/Y à H:i', 'Africa/Douala') }}
+  · <a href="{{ public_url }}" target="_blank" rel="noopener">Voir la page publique</a>
+</p>
+
+<div class="brief__actions">
+  {% if ouvert and current_user.can('editorial.publish') %}
+  <form method="post" action="/redaction/direct/{{ live.id }}/bandeau">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="active" value="{{ live.banner ? '' : '1' }}">
+    <button class="btn{{ live.banner ? ' btn--ghost' }}">{{ live.banner ? 'Retirer le bandeau' : 'Afficher le bandeau « En direct »' }}</button>
+  </form>
+  {% endif %}
+  {% if ouvert and current_user.can('live.manage') %}
+  <form method="post" action="/redaction/direct/{{ live.id }}/clore">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn btn--ghost">Clore le direct</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if ouvert %}
+  {% include 'redaction/_direct_entree.twig' with {live: live, max: max} %}
+{% endif %}
+
+<h2>Entrées</h2>
+{% for e in entries %}
+<article class="card">
+  <p class="kicker">{{ e.time }}{% if e.pinned %} · <strong>Épinglée</strong>{% endif %}{% if e.corrected %} · corrigée à {{ e.corrected }}{% endif %}</p>
+  {% if ouvert %}
+  <form method="post" action="/redaction/direct/{{ live.id }}/entrees/{{ e.id }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="field"><span>Français</span><textarea name="text_fr" rows="2" maxlength="{{ max }}" required>{{ e.text.fr }}</textarea></label>
+    <label class="field"><span>Anglais</span><textarea name="text_en" rows="2" maxlength="{{ max }}" required>{{ e.text.en }}</textarea></label>
+    <button class="btn btn--ghost btn--small">Corriger (mention datée)</button>
+  </form>
+  <form method="post" action="/redaction/direct/{{ live.id }}/entrees/{{ e.id }}/epingle" class="inline">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="pinned" value="{{ e.pinned ? '' : '1' }}">
+    <button class="btn btn--ghost btn--small">{{ e.pinned ? 'Détacher' : 'Épingler' }}</button>
+  </form>
+  {% else %}
+  <p>{{ e.text.fr|nl2br }}</p>
+  <p class="muted" lang="en">{{ e.text.en|nl2br }}</p>
+  {% endif %}
+</article>
+{% else %}
+<p class="muted">Pas encore d’entrée.</p>
+{% endfor %}
+{% endblock %}

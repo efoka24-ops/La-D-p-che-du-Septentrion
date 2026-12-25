@@ -51,13 +51,14 @@ final class Roles
      * editorial.unpublish : dépublier un article (rédacteur en chef, directeur de la publication)
      * briefs.publish    : publier ou dépublier une brève (secrétariat, rédacteur en chef, FR-017)
      * media.manage      : médiathèque (permission « photo » des journalistes)
+     * live.write        : écrire, corriger, épingler les entrées d'un direct (US14) ; live.manage : ouvrir et clore
      * replies.manage    : registre des droits de réponse (rédacteur en chef, directeur de la publication, US9)
      */
     private const PERMISSIONS = [
         self::DP => ['editorial.read', 'editorial.unpublish', 'comments.read', 'prices.validate', 'reprise.follow', 'users.manage', 'audit.read', 'monetisation.read', 'replies.manage'],
-        self::RC => ['editorial.read', 'editorial.write', 'editorial.review', 'editorial.publish', 'editorial.unpublish', 'briefs.publish', 'editorial.frontpage', 'sections.manage', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.follow', 'reprise.verify', 'reprise.manage', 'users.manage', 'audit.read', 'replies.manage', 'newsletters.compose'],
-        self::SR => ['editorial.read', 'editorial.write', 'editorial.review', 'briefs.publish', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.verify', 'newsletters.compose'],
-        self::JOURNALISTE => ['editorial.read', 'editorial.write', 'media.manage'],
+        self::RC => ['editorial.read', 'editorial.write', 'editorial.review', 'editorial.publish', 'editorial.unpublish', 'briefs.publish', 'editorial.frontpage', 'sections.manage', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.follow', 'reprise.verify', 'reprise.manage', 'users.manage', 'audit.read', 'replies.manage', 'newsletters.compose', 'live.write', 'live.manage'],
+        self::SR => ['editorial.read', 'editorial.write', 'editorial.review', 'briefs.publish', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.verify', 'newsletters.compose', 'live.write', 'live.manage'],
+        self::JOURNALISTE => ['editorial.read', 'editorial.write', 'media.manage', 'live.write'],
         self::CONTRIBUTEUR => ['editorial.read', 'editorial.write'],
         self::MODERATEUR => ['editorial.read', 'comments.moderate', 'comments.read'],
         self::ADMIN => ['users.manage', 'audit.read', 'settings.manage'],

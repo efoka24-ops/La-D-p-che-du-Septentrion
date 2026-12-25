@@ -207,6 +207,8 @@ return static function (Container $c, Config $config): void {
 
         return $replies;
     });
+    // Direct (US14, V3) : fichiers JSON statiques relus par site.js toutes les 15 s
+    $c->factory(\App\Newsroom\Live\Lives::class, fn (Container $c) => new \App\Newsroom\Live\Lives($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(HtmlCleaner::class), ((string) $config->get('LIVE_DIR', '') ?: Kernel::ROOT . '/public/direct'), $c->get(\App\Common\Cache\PageCache::class)));
     $c->factory(\App\Common\Cache\CacheInvalidator::class, fn (Container $c) => new \App\Common\Cache\CacheInvalidator($c->get(\App\Common\Cache\PageCache::class), $c->get(ArticleUrls::class), $c->get(PDO::class)));
     $c->factory(\App\Public\Metrics\Audience::class, function (Container $c) use ($config) {
         $audience = new \App\Public\Metrics\Audience($c->get(PDO::class), $c->get(Clock::class), $c->get(\App\Public\Listings::class), (string) $config->get('METRICS_DIR', Kernel::ROOT . '/storage/metrics'));

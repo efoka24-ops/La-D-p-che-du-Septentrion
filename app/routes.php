@@ -170,6 +170,26 @@ return static function (App $app, Container $c): void {
         })->add(fn ($rq, $handler) => $c->get(RequireLogin::class)->process($rq, $handler));
     }
 
+    // Direct (US14, V3) : page publique en cache, mise à jour par /direct/{id}.json ; avant les rubriques (FastRoute)
+    if ($c->get(\App\Common\Features::class)->enabled(\App\Common\Features::V3)) {
+        $livePage = fn () => new \App\Public\LiveController($c->get(Twig::class), $c->get(\App\Newsroom\Live\Lives::class), $c->get(\App\Public\Listings::class), (string) $c->get(Config::class)->get('APP_URL'));
+        $app->group('', function (Group $site) use ($livePage) {
+            $site->get('/direct/{id:[0-9]+}', fn ($rq, $rs, $a) => $livePage()->page($rq, $rs, $a, 'fr'));
+            $site->get('/en/live/{id:[0-9]+}', fn ($rq, $rs, $a) => $livePage()->page($rq, $rs, $a, 'en'));
+        })->add($cache);
+        $live = fn () => new \App\Newsroom\Live\Http\LiveController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Live\Lives::class), $c->get(Session::class));
+        $app->group('/redaction/direct', function (Group $bo) use ($to, $can, $live) {
+            $bo->get('', $to($live, 'index'))->add($can('live.write'));
+            $bo->post('', $to($live, 'store'))->add($can('live.manage'));
+            $bo->get('/{id:[0-9]+}', $to($live, 'show'))->add($can('live.write'));
+            $bo->post('/{id:[0-9]+}/entrees', $to($live, 'entry'))->add($can('live.write'));
+            $bo->post('/{id:[0-9]+}/entrees/{entry:[0-9]+}', $to($live, 'correct'))->add($can('live.write'));
+            $bo->post('/{id:[0-9]+}/entrees/{entry:[0-9]+}/epingle', $to($live, 'pin'))->add($can('live.write'));
+            $bo->post('/{id:[0-9]+}/bandeau', $to($live, 'banner'))->add($can('editorial.publish'));
+            $bo->post('/{id:[0-9]+}/clore', $to($live, 'close'))->add($can('live.manage'));
+        })->add(fn ($rq, $handler) => $c->get(RequireLogin::class)->process($rq, $handler));
+    }
+
     // Plans de site, flux RSS et robots.txt (US8)
     $feeds = fn () => $c->get(\App\Public\FeedsController::class);
     $app->get('/robots.txt', fn ($rq, $rs) => $feeds()->robots($rq, $rs));

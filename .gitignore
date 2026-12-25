@@ -15,6 +15,7 @@
 /public/media/
 /public/pub/
 /public/alertes/
+/public/direct/
 
 # Outils et tests
 /.phpunit.cache/

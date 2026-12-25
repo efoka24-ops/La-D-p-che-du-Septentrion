@@ -141,3 +141,93 @@
   };
   if (document.readyState === 'complete') load(); else window.addEventListener('load', load);
 })();
+
+// Direct (US14, V3) : la page du direct et le bandeau relisent un fichier JSON statique toutes les 15 s.
+// Aucun appel à PHP ; rien n'est lu quand l'onglet est caché (économie de données en 3G).
+(function () {
+  'use strict';
+  if (!window.fetch) return;
+  var EVERY = 15000;
+  var poll = function (url, onData) {
+    var timer = null;
+    var run = function () {
+      if (document.hidden) return;
+      fetch(url + '?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) { if (data && onData(data) === false) clearInterval(timer); })
+        .catch(function () {});
+    };
+    run();
+    timer = setInterval(run, EVERY);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) run(); });
+  };
+  var el = function (tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  var paragraph = function (text) {
+    var p = el('p');
+    String(text).split('\n').forEach(function (line, i) {
+      if (i) p.appendChild(document.createElement('br'));
+      p.appendChild(document.createTextNode(line));
+    });
+    return p;
+  };
+
+  // 1. Bandeau « En direct » sur toutes les pages
+  var banner = document.querySelector('[data-live-banner]');
+  if (banner) {
+    var lang = banner.getAttribute('data-lang') === 'en' ? 'en' : 'fr';
+    poll('/direct/bandeau.json', function (data) {
+      if (!data.active) { banner.hidden = true; banner.textContent = ''; return; }
+      banner.textContent = '';
+      var link = el('a', 'live-banner__link');
+      link.href = data.url[lang];
+      link.appendChild(el('strong', 'live-banner__label', lang === 'en' ? 'Live' : 'En direct'));
+      link.appendChild(el('span', 'live-banner__title', data.title[lang]));
+      banner.appendChild(link);
+      banner.hidden = false;
+    });
+  }
+
+  // 2. Page du direct : entrées réaffichées seulement si le fichier a changé
+  var live = document.querySelector('[data-live]');
+  if (live) {
+    var lng = live.getAttribute('data-lang') === 'en' ? 'en' : 'fr';
+    var list = live.querySelector('[data-live-entries]');
+    var status = live.querySelector('[data-live-status]');
+    var updated = live.querySelector('[data-live-updated]');
+    var last = null;
+    poll(live.getAttribute('data-live'), function (data) {
+      if (data.updated === last) return true;
+      last = data.updated;
+      list.textContent = '';
+      data.entries.forEach(function (e) {
+        var item = el('li', 'live-entry' + (e.pinned ? ' live-entry--pinned' : ''));
+        item.id = 'entree-' + e.id;
+        var time = el('time', 'live-entry__time', e.time);
+        time.setAttribute('datetime', e.at);
+        var body = el('div', 'live-entry__text');
+        if (e.pinned) body.appendChild(el('p', 'live-entry__pin', lng === 'en' ? 'Pinned' : 'Épinglé'));
+        body.appendChild(paragraph(e.text[lng]));
+        if (e.corrected) body.appendChild(el('p', 'live-entry__corrected', (lng === 'en' ? 'Corrected at ' : 'Corrigé à ') + e.corrected));
+        item.appendChild(time);
+        item.appendChild(body);
+        list.appendChild(item);
+      });
+      if (updated && data.updated) {
+        var d = new Date(data.updated);
+        var hh = d.toLocaleTimeString(lng === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala' });
+        updated.textContent = (lng === 'en' ? 'Updated ' : 'Mis à jour ') + hh;
+      }
+      if (data.status !== 'ouvert') {
+        status.textContent = lng === 'en' ? 'Live ended' : 'Direct terminé';
+        status.classList.add('live__kicker--closed');
+        return false; // direct clos : on arrête de relire
+      }
+      return true;
+    });
+  }
+})();

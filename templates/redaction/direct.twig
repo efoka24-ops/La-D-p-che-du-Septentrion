@@ -1,0 +1,44 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Direct{% endblock %}
+
+{% block content %}
+<h1>Direct</h1>
+<p class="hint">Chaque entrée paraît chez les lecteurs dans les 15 secondes, en français et en anglais. Le bandeau « En direct » est activé par le rédacteur en chef.</p>
+
+{% for live in open %}
+<section class="card">
+  <h2><a href="/redaction/direct/{{ live.id }}">{{ live.title_fr }}</a> {% if live.banner %}<span class="badge badge--publie">Bandeau affiché</span>{% endif %}</h2>
+  {% include 'redaction/_direct_entree.twig' with {live: live, max: max, retour: 'liste'} %}
+</section>
+{% endfor %}
+
+{% if current_user.can('live.manage') %}
+<details class="card" {% if open is empty %}open{% endif %}>
+  <summary>Ouvrir un direct</summary>
+  <form method="post" action="/redaction/direct">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="field"><span>Titre en français</span><input name="title_fr" maxlength="200" required></label>
+    <label class="field"><span>Titre en anglais</span><input name="title_en" maxlength="200" required></label>
+    <button class="btn" type="submit">Ouvrir le direct</button>
+  </form>
+</details>
+{% endif %}
+
+<h2>Tous les directs</h2>
+<table class="table">
+  <thead><tr><th>Titre</th><th>État</th><th>Ouvert</th><th>Clos</th></tr></thead>
+  <tbody>
+  {% for live in lives %}
+    <tr>
+      <td><a href="/redaction/direct/{{ live.id }}">{{ live.title_fr }}</a></td>
+      <td>{{ live.status == 'ouvert' ? 'En cours' : 'Clos' }}</td>
+      <td>{{ live.opened_at|date('d/m/Y H:i', 'Africa/Douala') }}</td>
+      <td>{{ live.closed_at ? live.closed_at|date('d/m/Y H:i', 'Africa/Douala') : '—' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">Aucun direct pour le moment.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
