@@ -73,11 +73,13 @@ return static function (App $app, Container $c): void {
     // Site public, français à la racine, anglais sous /en/ ; pages mises en cache pour Apache (T053)
     $cache = fn ($rq, $handler) => $c->get(\App\Common\Cache\CacheMiddleware::class)->process($rq, $handler);
     $app->redirect('/en', '/en/', 301);
-    $app->group('', function (Group $site) use ($home, $pages) {
+    $searchPage = fn () => new \App\Public\SearchController($c->get(Twig::class), $c->get(\App\Public\Search::class), $c->get(\App\Public\Listings::class));
+    $app->group('', function (Group $site) use ($home, $pages, $searchPage) {
         $site->get('/', fn ($rq, $rs) => $home()->index($rq, $rs, 'fr'));
         $site->get('/en/', fn ($rq, $rs) => $home()->index($rq, $rs, 'en'));
         foreach (['fr', 'en'] as $lang) {
             $site->get(\App\Public\Urls::page($lang, 'fil-info'), fn ($rq, $rs) => $home()->wire($rq, $rs, $lang));
+            $site->get(\App\Public\Urls::page($lang, 'recherche'), fn ($rq, $rs) => $searchPage()->index($rq, $rs, $lang));
             $site->get(\App\Public\Urls::page($lang, 'auteur') . '/{slug}', fn ($rq, $rs, $a) => $pages()->author($rq, $rs, $a, $lang));
             $site->get(\App\Public\Urls::page($lang, 'tag') . '/{slug}', fn ($rq, $rs, $a) => $pages()->tag($rq, $rs, $a, $lang));
             $site->get(\App\Public\Urls::page($lang, 'dossier') . '/{slug}', fn ($rq, $rs, $a) => $pages()->dossier($rq, $rs, $a, $lang));

@@ -80,8 +80,8 @@
 - [ ] T056 [US1] Test de charge : 500 lectures simultanées sur la préproduction, balise de mesure comprise (SC-005) dans `tests/load/`
 
 ## Phase 10 : US7 Recherche et historique (P1)
-- [ ] T057 [US7] Index FULLTEXT et page de recherche dans tous les articles publiés, dans la langue de la page (index par langue), filtre de période, mention « payant » sur les articles payants (FR-007)
-- [ ] T058 [US7] Mesure du temps de réponse sur 20 000 articles de test
+- [X] T057 [US7] Index FULLTEXT et page de recherche dans tous les articles publiés, dans la langue de la page (index par langue), filtre de période, mention « payant » sur les articles payants (FR-007)
+- [X] T058 [US7] Mesure du temps de réponse sur 20 000 articles de test — `bin/bench-search.php` : 0,17 à 0,36 s sur SQLite sans index (2026-12-25) ; à relancer sur MySQL de préproduction avec `--env`
 
 ## Phase 11 : US8 Référencement et partage (P1)
 - [ ] T059 **[TDD]** [US8] Tests : balises de partage, données structurées NewsArticle, redirections (FR-008)

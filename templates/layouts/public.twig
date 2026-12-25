@@ -16,6 +16,7 @@
 <header class="masthead">
   <div class="masthead__bar wrap">
     <span class="masthead__date">{{ 'now'|date(en ? 'l, F j, Y' : 'd/m/Y', 'Africa/Douala') }}</span>
+    <a class="masthead__search" href="{{ en ? '/en/search' : '/recherche' }}">{{ en ? 'Search' : 'Recherche' }}</a>
     <nav class="masthead__lang" aria-label="{{ en ? 'Language' : 'Langue' }}">
       <a href="{{ alt.fr }}" hreflang="fr" lang="fr" {% if not en %}aria-current="true"{% endif %}>FR</a>
       <a href="{{ alt.en }}" hreflang="en" lang="en" {% if en %}aria-current="true"{% endif %}>EN</a>

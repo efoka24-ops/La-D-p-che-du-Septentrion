@@ -1,0 +1,41 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+
+{% block title %}{{ query ? query ~ ' · ' }}{{ en ? 'Search' : 'Recherche' }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, follow">{% endblock %}
+
+{% block content %}
+<section class="listing search">
+  <h1 class="headline">{{ en ? 'Search' : 'Recherche' }}</h1>
+  <form method="get" action="{{ en ? '/en/search' : '/recherche' }}" class="search__form" role="search">
+    <label class="field"><span>{{ en ? 'Words' : 'Mots' }}</span><input type="search" name="q" value="{{ query }}" maxlength="120" required></label>
+    <label class="field"><span>{{ en ? 'From' : 'Du' }}</span><input type="date" name="du" value="{{ from }}"></label>
+    <label class="field"><span>{{ en ? 'To' : 'Au' }}</span><input type="date" name="au" value="{{ to }}"></label>
+    <button class="btn" type="submit">{{ en ? 'Search' : 'Chercher' }}</button>
+  </form>
+
+  {% if too_short %}
+    <p class="muted">{{ en ? 'Type a word of at least 2 characters.' : 'Tapez un mot d’au moins 2 caractères.' }}</p>
+  {% elseif result is not null %}
+    <p class="search__count">
+      {% if en %}{{ result.total }} result{{ result.total > 1 ? 's' }}{% else %}{{ result.total }} résultat{{ result.total > 1 ? 's' }}{% endif %}
+    </p>
+    <ol class="cards">
+      {% for a in result.items %}
+      <li class="card-article">
+        <p class="kicker">{{ a.section_name }}{% if a.paid %} · <span class="badge badge--paid">{{ en ? 'for subscribers' : 'payant' }}</span>{% endif %}</p>
+        <h2 class="card-article__title"><a href="{{ a.url }}">{{ a.title }}</a></h2>
+        {% if a.lede %}<p>{{ a.lede }}</p>{% endif %}
+        <p class="meta"><time datetime="{{ a.published_at }}">{{ a.published_local }}</time></p>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if previous_page or next_page %}
+    <nav class="pager">
+      {% if previous_page %}<a href="{{ previous_page }}" rel="prev">← {{ en ? 'Previous' : 'Précédents' }}</a>{% endif %}
+      {% if next_page %}<a href="{{ next_page }}" rel="next">{{ en ? 'Next' : 'Suivants' }} →</a>{% endif %}
+    </nav>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

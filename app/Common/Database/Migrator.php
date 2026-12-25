@@ -10,11 +10,12 @@ use RuntimeException;
 /**
  * Applique les fichiers database/migrations/NNNN_nom.sql dans l'ordre, une seule fois chacun.
  *
- * Les fichiers sont écrits pour MySQL 8 et SQLite (tests) avec quatre jetons :
+ * Les fichiers sont écrits pour MySQL 8 et SQLite (tests) avec ces jetons :
  *   {{pk}}     clé primaire auto-incrémentée
  *   {{fk}}     type d'une colonne qui référence une telle clé
  *   {{engine}} options de table MySQL (vide en SQLite)
  *   {{longtext}} texte long (corps des articles) : MEDIUMTEXT en MySQL
+ *   {{mysql}}  en tête d'une instruction : jouée en MySQL seulement (index FULLTEXT)
  * Les instructions sont séparées par une ligne contenant seulement « ;; ».
  */
 final class Migrator
@@ -68,6 +69,12 @@ final class Migrator
         $out = [];
         foreach ($parts as $part) {
             $part = trim(preg_replace('/^\s*--.*$/m', '', $part) ?? '');
+            if (str_starts_with($part, '{{mysql}}')) {
+                if (!$mysql) {
+                    continue;
+                }
+                $part = trim(substr($part, strlen('{{mysql}}')));
+            }
             if ($part !== '') {
                 $out[] = $part;
             }
