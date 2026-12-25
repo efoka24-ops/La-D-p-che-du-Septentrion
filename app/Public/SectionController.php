@@ -72,6 +72,7 @@ final class SectionController
         return $this->view->render($response, 'public/rubrique.twig', [
             'lang' => $lang,
             'sections' => $this->listings->menu($lang),
+            'current_section' => $top["slug_$lang"],
             'section' => ['name' => $current["name_$lang"], 'description' => $current["description_$lang"] ?? '', 'url' => $base],
             'parent' => $sub ? ['name' => $top["name_$lang"], 'url' => $this->urls->sectionPath((int) $top['id'], $lang)] : null,
             'children' => array_map(fn ($c) => ['name' => $c["name_$lang"], 'url' => $this->urls->sectionPath((int) $c['id'], $lang), 'current' => $sub && (int) $sub['id'] === (int) $c['id']], $this->children((int) $top['id'], $lang)),
@@ -111,6 +112,7 @@ final class SectionController
         return $this->view->render($response, 'public/article.twig', [
             'lang' => $lang,
             'sections' => $this->listings->menu($lang),
+            'current_section' => $top["slug_$lang"],
             'page' => $built = $this->page->build($article, $translation, $lang),
             'seo' => $this->seo?->article($built),
             'corrections' => $this->corrections?->forSubject('article', (int) $article['id'], $lang) ?? [],
