@@ -7,7 +7,25 @@
 <div class="grid">
   <section class="card">
     <h2>Articles</h2>
-    <p class="hint">Les compteurs (brouillons, à relire, programmés) arrivent avec la gestion des articles.</p>
+    <ul class="stats">
+      {% for c in counts %}
+      <li><a href="/redaction/articles?statut={{ c[2] }}"><strong>{{ c[1] }}</strong> {{ c[0] }}</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <h2>Délai de traduction</h2>
+    {% if translation.minutes is null %}
+      <p class="hint">Pas encore mesuré : il faut un article publié dans les deux langues.</p>
+    {% else %}
+      <p><strong>{{ translation.minutes < 60 ? translation.minutes ~ ' min' : (translation.minutes // 60) ~ ' h ' ~ (translation.minutes % 60) ~ ' min' }}</strong> en moyenne entre la première et la seconde langue prête</p>
+      <p class="hint">{{ translation.articles }} article(s) publié(s) en 30 jours.</p>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>Fil info</h2>
+    <p>{% if brief_delay is null %}<span class="hint">Délai de parution pas encore mesuré.</span>{% else %}<strong>{{ brief_delay }} s</strong> entre la publication d’une brève et l’accueil <span class="hint">(objectif : moins de 1 min)</span>{% endif %}</p>
+    <p><a href="/redaction/fil-info">Ouvrir le fil info</a></p>
   </section>
   {% if show_prices %}
     <section class="card">

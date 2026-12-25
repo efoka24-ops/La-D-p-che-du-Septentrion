@@ -10,8 +10,6 @@
 
 {% block meta %}
   <meta name="description" content="{{ (intro ?: title)|striptags|slice(0, 160) }}">
-  <link rel="alternate" hreflang="fr" href="{{ app_url }}{{ alternates.fr }}">
-  <link rel="alternate" hreflang="en" href="{{ app_url }}{{ alternates.en }}">
 {% endblock %}
 
 {% block content %}

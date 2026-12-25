@@ -274,3 +274,4 @@ legend { font-weight: 700; padding: 0 4px; }
 .wire__source, .wire__corrected { display: block; font-size: .8125rem; color: var(--muted, #666); }
 .brief-form__actions, .brief__actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .counter { font-weight: 400; color: var(--muted, #666); font-size: .8125rem; }
+.stats { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem; } .stats strong { font-size: 1.5rem; display: block; }

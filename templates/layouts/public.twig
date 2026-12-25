@@ -1,6 +1,14 @@
 {% extends 'layouts/base.twig' %}
 {% set en = lang == 'en' %}
 {% set home = en ? '/en/' : '/' %}
+{% set alt = alternates|default({fr: '/', en: '/en/'}) %}
+
+{% block alternates %}
+  <link rel="alternate" hreflang="fr" href="{{ app_url }}{{ alt.fr }}">
+  <link rel="alternate" hreflang="en" href="{{ app_url }}{{ alt.en }}">
+  <link rel="alternate" hreflang="x-default" href="{{ app_url }}{{ alt.fr }}">
+  <link rel="canonical" href="{{ app_url }}{{ en ? alt.en : alt.fr }}">
+{% endblock %}
 
 {% block body_class %}site{% endblock %}
 
@@ -9,8 +17,8 @@
   <div class="masthead__bar wrap">
     <span class="masthead__date">{{ 'now'|date(en ? 'l, F j, Y' : 'd/m/Y', 'Africa/Douala') }}</span>
     <nav class="masthead__lang" aria-label="{{ en ? 'Language' : 'Langue' }}">
-      <a href="/" {% if not en %}aria-current="true"{% endif %} hreflang="fr" lang="fr">FR</a>
-      <a href="/en/" {% if en %}aria-current="true"{% endif %} hreflang="en" lang="en">EN</a>
+      <a href="{{ alt.fr }}" hreflang="fr" lang="fr" {% if not en %}aria-current="true"{% endif %}>FR</a>
+      <a href="{{ alt.en }}" hreflang="en" lang="en" {% if en %}aria-current="true"{% endif %}>EN</a>
     </nav>
   </div>
   <div class="masthead__title wrap">

@@ -49,7 +49,7 @@ return static function (App $app, Container $c): void {
     );
     $invitation = fn () => new InvitationController($c->get(BackOfficeView::class), $c->get(RoleAssignment::class), $c->get(Session::class));
     $installation = fn () => new InstallationController($c->get(BackOfficeView::class), $c->get(Installation::class));
-    $dashboard = fn () => new DashboardController($c->get(BackOfficeView::class));
+    $dashboard = fn () => new DashboardController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Articles\Articles::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(PDO::class), $c->get(\App\Common\Clock::class));
     $monetisation = fn () => new MonetisationController($c->get(BackOfficeView::class));
     $users = fn () => new UsersController($c->get(BackOfficeView::class), $c->get(Users::class), $c->get(RoleAssignment::class), $c->get(Session::class), $c->get(PDO::class));
     $audit = fn () => new AuditController($c->get(BackOfficeView::class), $c->get(AuditLog::class));
