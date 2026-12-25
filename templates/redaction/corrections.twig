@@ -1,0 +1,37 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Corrections · {{ article.title }}{% endblock %}
+
+{% block content %}
+<p><a href="/redaction/articles/{{ article.id }}">← Retour à l’article</a></p>
+<h1>Corrections et mises à jour</h1>
+<p class="hint">{{ article.title }} — une mention publiée reste datée sous l’article ; elle ne se modifie ni ne se supprime (constitution II). Pour la corriger, ajoutez-en une autre.</p>
+
+{% if corrections_fr %}
+<table class="table">
+  <thead><tr><th>Date</th><th>Type</th><th>Français</th><th>Anglais</th></tr></thead>
+  <tbody>
+  {% for c in corrections_fr %}
+    <tr><td>{{ c.date }}</td><td>{{ c.label }}</td><td>{{ c.text }}</td><td lang="en">{{ corrections_en[loop.index0].text }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">Aucune mention pour cet article.</p>
+{% endif %}
+
+{% if can_add %}
+<form method="post" action="/redaction/articles/{{ article.id }}/corrections" class="card">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <h2>Ajouter une mention</h2>
+  <label class="field"><span>Type</span>
+    <select name="kind">{% for k, labels in kinds %}<option value="{{ k }}">{{ labels[0] }}</option>{% endfor %}</select>
+  </label>
+  <label class="field"><span>Texte en français</span><textarea name="text_fr" rows="3" maxlength="{{ max }}" required></textarea></label>
+  <label class="field"><span>Texte en anglais{% if not bilingual %} (facultatif : article en français seulement){% endif %}</span><textarea name="text_en" rows="3" maxlength="{{ max }}" {% if bilingual %}required{% endif %}></textarea></label>
+  <button class="btn" type="submit">Publier la mention</button>
+</form>
+{% elseif article.status != 'publie' %}
+<p class="hint">Les mentions ne concernent que les articles publiés : avant publication, corrigez directement le texte.</p>
+{% endif %}
+{% endblock %}

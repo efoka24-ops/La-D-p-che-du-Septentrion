@@ -313,3 +313,14 @@ legend { font-weight: 700; padding: 0 4px; }
 .pub--pied { max-width: 320px; }
 .cards__pub { list-style: none; }
 .kicker .sponsored { display: inline-block; padding: 0 .35em; border: 1px solid currentColor; border-radius: 3px; font-size: .75em; }
+
+/* Corrections, errata et droit de réponse (US9) */
+.corrections, .reply { margin: 2rem 0 0; padding: 1rem 1.25rem; border-left: 4px solid var(--red, #b42318); background: var(--paper-2, #f6f3ee); }
+.corrections__list { margin: 0; padding: 0; list-style: none; }
+.corrections__item + .corrections__item { margin-top: .75rem; }
+.corrections__item p { margin: 0; }
+.reply__meta { font-size: .875rem; color: var(--muted, #6b7280); }
+.reply__body { white-space: normal; overflow-wrap: anywhere; }
+.wire__notice { font-style: italic; color: var(--muted, #6b7280); }
+.wire__correction { margin: .25rem 0 0; font-size: .875rem; }
+.pot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

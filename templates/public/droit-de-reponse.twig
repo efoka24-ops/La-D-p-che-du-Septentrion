@@ -1,0 +1,33 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% set no_ads = true %}
+
+{% block title %}{{ en ? 'Right of reply' : 'Droit de réponse' }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<section class="account">
+  <p class="kicker">{{ en ? 'Newsroom' : 'La rédaction' }}</p>
+  <h1 class="headline">{{ en ? 'Right of reply' : 'Droit de réponse' }}</h1>
+  {% if sent %}
+    <p class="lede" role="status">{{ en ? 'Your request has been recorded. The editor-in-chief and the publication director will process it' : 'Votre demande est enregistrée. Le rédacteur en chef et le directeur de la publication la traiteront' }}{% if due %} {{ en ? 'by' : 'avant le' }} {{ due }}{% endif %}.</p>
+    <p><a href="{{ en ? '/en/' : '/' }}">{{ en ? 'Back to the front page' : 'Retour à l’accueil' }}</a></p>
+  {% else %}
+    <p>{{ en
+      ? 'If you are named or referred to in one of our articles, you may ask us to publish your reply. Your text is published as received, as plain text: formatting and links are not kept as such.'
+      : 'Si vous êtes nommé ou désigné dans l’un de nos articles, vous pouvez nous demander de publier votre réponse. Votre texte est publié tel que reçu, en texte brut : mise en forme et liens ne sont pas repris.' }}</p>
+    {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{{ en ? '/en/right-of-reply' : '/droit-de-reponse' }}" class="account__form">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label>{{ en ? 'Name or organisation' : 'Nom ou organisation' }}<input name="name" required maxlength="120" value="{{ values.name|default('') }}"></label>
+      <label>{{ en ? 'E-mail' : 'E-mail' }}<input type="email" name="email" required maxlength="190" value="{{ values.email|default('') }}"></label>
+      <label>{{ en ? 'Phone (optional)' : 'Téléphone (facultatif)' }}<input name="phone" maxlength="32" value="{{ values.phone|default('') }}"></label>
+      <label>{{ en ? 'Address of the article concerned' : 'Adresse de l’article concerné' }}<input name="article_url" maxlength="500" value="{{ values.article_url|default('') }}"></label>
+      <label>{{ en ? 'Your reply (5,000 characters at most)' : 'Votre réponse (5 000 caractères au plus)' }}<textarea name="body" rows="12" required maxlength="{{ max }}">{{ values.body|default('') }}</textarea></label>
+      <label class="pot" aria-hidden="true">Site<input name="site" tabindex="-1" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" name="consent" value="1" required> {{ en ? 'I agree that La Dépêche du Septentrion processes my request and my contact details to handle it.' : 'J’accepte que La Dépêche du Septentrion traite ma demande et mes coordonnées pour y donner suite.' }}</label>
+      <button class="btn" type="submit">{{ en ? 'Send my reply' : 'Envoyer ma réponse' }}</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

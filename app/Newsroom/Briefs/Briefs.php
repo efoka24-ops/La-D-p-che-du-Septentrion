@@ -24,7 +24,7 @@ final class Briefs
     /** @var list<callable(string, int): void> */
     private array $listeners = [];
 
-    public function __construct(private PDO $pdo, private Clock $clock, private AuditLog $audit, private HtmlCleaner $cleaner)
+    public function __construct(private PDO $pdo, private Clock $clock, private AuditLog $audit, private HtmlCleaner $cleaner, private ?\App\Newsroom\Corrections\Corrections $corrections = null)
     {
     }
 
@@ -165,21 +165,35 @@ final class Briefs
         ], $rows);
     }
 
-    /** @return list<array{id: int, text: string, source: string, published_at: string, time: string, date: string}> */
+    /**
+     * Brèves du fil, avec leurs mentions de correction. Une brève retirée garde sa place avec un avis daté,
+     * sans son texte ni le motif interne : un retrait n'est jamais silencieux (constitution II, US9).
+     *
+     * @return list<array{id: int, text: string, source: string, published_at: string, time: string, date: string, withdrawn: bool, withdrawn_date: string, withdrawn_time: string, corrections: list<array<string, mixed>>}>
+     */
     public function published(string $lang, int $limit = 10, int $offset = 0): array
     {
         $column = $lang === 'en' ? 'text_en' : 'text_fr';
-        $rows = $this->pdo->query("SELECT id, $column AS text, source, published_at, corrected_at FROM briefs WHERE status = 'publie' ORDER BY published_at DESC, id DESC LIMIT " . max(1, $limit) . ' OFFSET ' . max(0, $offset))->fetchAll();
+        $rows = $this->pdo->query("SELECT id, $column AS text, source, status, published_at, corrected_at, unpublished_at FROM briefs WHERE status IN ('publie', 'depublie') AND published_at IS NOT NULL ORDER BY published_at DESC, id DESC LIMIT " . max(1, $limit) . ' OFFSET ' . max(0, $offset))->fetchAll();
+        $corrections = $this->corrections?->forSubjects('brief', array_map(fn ($r) => (int) $r['id'], $rows), $lang) ?? [];
 
-        return array_map(fn ($r) => [
-            'id' => (int) $r['id'],
-            'text' => (string) $r['text'],
-            'source' => (string) $r['source'],
-            'published_at' => (string) $r['published_at'],
-            'corrected' => $r['corrected_at'] !== null,
-            'time' => Time::local($r['published_at'], 'H:i'),
-            'date' => Time::local($r['published_at'], 'd/m/Y'),
-        ], $rows);
+        return array_map(function ($r) use ($corrections) {
+            $withdrawn = $r['status'] === 'depublie';
+
+            return [
+                'id' => (int) $r['id'],
+                'text' => $withdrawn ? '' : (string) $r['text'],
+                'source' => $withdrawn ? '' : (string) $r['source'],
+                'published_at' => (string) $r['published_at'],
+                'corrected' => !$withdrawn && $r['corrected_at'] !== null,
+                'time' => Time::local($r['published_at'], 'H:i'),
+                'date' => Time::local($r['published_at'], 'd/m/Y'),
+                'withdrawn' => $withdrawn,
+                'withdrawn_date' => $withdrawn ? Time::local($r['unpublished_at'], 'd/m/Y') : '',
+                'withdrawn_time' => $withdrawn ? Time::local($r['unpublished_at'], 'H:i') : '',
+                'corrections' => $withdrawn ? [] : ($corrections[(int) $r['id']] ?? []),
+            ];
+        }, $rows);
     }
 
     /** L'accueil vient d'être servi : date la première parution des brèves publiées (SC-009). */

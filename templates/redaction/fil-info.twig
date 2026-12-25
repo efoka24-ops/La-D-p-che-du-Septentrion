@@ -43,6 +43,18 @@
     {% if b.status in ['brouillon', 'propose'] and b.can_edit %}
       <form method="post" action="/redaction/fil-info/{{ b.id }}/supprimer"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn--ghost btn--small">Supprimer</button></form>
     {% endif %}
+    {% if b.status == 'publie' and current_user.can('editorial.review') %}
+      <details class="brief__correction">
+        <summary>Ajouter une mention datée (correction, erratum, mise à jour)</summary>
+        <form method="post" action="/redaction/fil-info/{{ b.id }}/correction">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <select name="kind"><option value="correction">Correction</option><option value="erratum">Erratum</option><option value="mise_a_jour">Mise à jour</option></select>
+          <label class="field"><span>Français</span><textarea name="text_fr" rows="2" maxlength="1000" required></textarea></label>
+          <label class="field"><span>Anglais</span><textarea name="text_en" rows="2" maxlength="1000" required></textarea></label>
+          <button class="btn btn--ghost btn--small">Publier la mention</button>
+        </form>
+      </details>
+    {% endif %}
     {% if b.status == 'publie' and can_publish %}
       <form method="post" action="/redaction/fil-info/{{ b.id }}/retirer" class="inline">
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">

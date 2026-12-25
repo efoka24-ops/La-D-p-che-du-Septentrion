@@ -41,7 +41,7 @@ return static function (App $app, Container $c): void {
     $to = fn (Closure $make, string $method) => fn ($rq, $rs, array $args = []) => $make()->$method($rq, $rs, $args);
 
     $home = fn () => new HomeController($c->get(Twig::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\FrontPage::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(\App\Public\Metrics\Audience::class));
-    $sectionPages = fn () => new \App\Public\SectionController($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Public\ArticlePage::class), $c->get(\App\Public\ArticleUrls::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class), $c->get(\App\Public\Seo::class));
+    $sectionPages = fn () => new \App\Public\SectionController($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Public\ArticlePage::class), $c->get(\App\Public\ArticleUrls::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class), $c->get(\App\Public\Seo::class), $c->get(\App\Newsroom\Corrections\Corrections::class), $c->get(\App\Newsroom\Corrections\RightOfReply::class));
     $briefs = fn () => new \App\Newsroom\Http\BriefsController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(\App\Common\Features::class), $c->get(Session::class));
     $pages = fn () => new \App\Public\TaxonomyPages($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\Taxonomy\Authors::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class));
     $login = fn () => new LoginController(
@@ -51,6 +51,9 @@ return static function (App $app, Container $c): void {
     $invitation = fn () => new InvitationController($c->get(BackOfficeView::class), $c->get(RoleAssignment::class), $c->get(Session::class));
     $installation = fn () => new InstallationController($c->get(BackOfficeView::class), $c->get(Installation::class));
     $dashboard = fn () => new DashboardController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Articles\Articles::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(PDO::class), $c->get(\App\Common\Clock::class), $c->get(\App\Import\Reprise::class));
+    // US9 : corrections et registre des droits de réponse
+    $corrections = fn () => new \App\Newsroom\Http\CorrectionsController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Corrections\Corrections::class), $c->get(PDO::class), $c->get(Session::class));
+    $replies = fn () => new \App\Newsroom\Http\RepliesController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Corrections\RightOfReply::class), $c->get(Session::class));
     $reprise = fn () => new \App\Import\Http\RepriseController($c->get(BackOfficeView::class), $c->get(\App\Import\Reprise::class), $c->get(PDO::class), $c->get(Session::class));
     $monetisation = fn () => new MonetisationController($c->get(BackOfficeView::class));
     $ads = fn () => new \App\Ads\Http\CampaignsController($c->get(BackOfficeView::class), $c->get(\App\Ads\Campaigns::class), $c->get(\App\Ads\AdStats::class), $c->get(Session::class));
@@ -113,6 +116,15 @@ return static function (App $app, Container $c): void {
         }
     }
 
+    // Formulaire public de droit de réponse (US9, V2) : avant les rubriques et articles (FastRoute), jamais en cache
+    if ($c->get(\App\Common\Features::class)->enabled(\App\Common\Features::V2)) {
+        $replyForm = fn () => new \App\Public\RightOfReplyController($c->get(Twig::class), $c->get(\App\Newsroom\Corrections\RightOfReply::class), $c->get(\App\Public\Listings::class));
+        foreach (\App\Public\RightOfReplyController::PATHS as $lang => $path) {
+            $app->get($path, fn ($rq, $rs) => $replyForm()->form($rq, $rs, $lang));
+            $app->post($path, fn ($rq, $rs) => $replyForm()->submit($rq, $rs, $lang));
+        }
+    }
+
     // Plans de site, flux RSS et robots.txt (US8)
     $feeds = fn () => $c->get(\App\Public\FeedsController::class);
     $app->get('/robots.txt', fn ($rq, $rs) => $feeds()->robots($rq, $rs));
@@ -145,7 +157,7 @@ return static function (App $app, Container $c): void {
     $app->post('/redaction/invitation/{jeton}', $to($invitation, 'accept'));
 
     // Back-office : compte connecté, droits vérifiés route par route
-    $app->group('/redaction', function (Group $bo) use ($to, $can, $login, $dashboard, $monetisation, $ads, $users, $audit, $articles, $editor, $workflow, $media, $sections, $curation, $briefs, $reprise) {
+    $app->group('/redaction', function (Group $bo) use ($to, $can, $login, $dashboard, $monetisation, $ads, $users, $audit, $articles, $editor, $workflow, $media, $sections, $curation, $briefs, $reprise, $corrections, $replies) {
         $bo->get('', $to($login, 'home'));
         $bo->get('/tableau-de-bord', $to($dashboard, 'index'))->add($can('editorial.read'));
         $bo->get('/monetisation', $to($monetisation, 'index'))->add($can('monetisation.read'));
@@ -201,6 +213,15 @@ return static function (App $app, Container $c): void {
         $bo->post('/fil-info', $to($briefs, 'store'))->add($can('editorial.write'));
         $bo->post('/fil-info/{id:[0-9]+}', $to($briefs, 'update'))->add($can('editorial.write'));
         $bo->post('/fil-info/{id:[0-9]+}/{action:proposer|publier|retirer|supprimer}', $to($briefs, 'act'))->add($can('editorial.write'));
+
+        // Corrections et droits de réponse (US9)
+        $bo->get('/articles/{id:[0-9]+}/corrections', $to($corrections, 'article'))->add($can('editorial.read'));
+        $bo->post('/articles/{id:[0-9]+}/corrections', $to($corrections, 'addToArticle'))->add($can('editorial.review'));
+        $bo->post('/fil-info/{id:[0-9]+}/correction', $to($corrections, 'addToBrief'))->add($can('editorial.review'));
+        $bo->get('/droits-de-reponse', $to($replies, 'index'))->add($can('replies.manage'));
+        $bo->post('/droits-de-reponse', $to($replies, 'store'))->add($can('replies.manage'));
+        $bo->get('/droits-de-reponse/{id:[0-9]+}', $to($replies, 'show'))->add($can('replies.manage'));
+        $bo->post('/droits-de-reponse/{id:[0-9]+}/{action:examiner|publier|refuser|rattacher}', $to($replies, 'act'))->add($can('replies.manage'));
 
         // Reprise des contenus (US18) : suivi (DP, RC), vérification (SR, RC), lancement et mise en ligne (RC)
         $bo->get('/reprise', $to($reprise, 'index'))->add($can('editorial.read'));

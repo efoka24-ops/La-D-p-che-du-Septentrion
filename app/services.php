@@ -178,7 +178,7 @@ return static function (Container $c, Config $config): void {
     $c->factory(\App\Newsroom\Taxonomy\Dossiers::class, fn (Container $c) => new \App\Newsroom\Taxonomy\Dossiers($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class)));
     $c->factory(\App\Newsroom\Articles\ArticleLinks::class, fn (Container $c) => new \App\Newsroom\Articles\ArticleLinks($c->get(Articles::class), $c->get(Tags::class), $c->get(\App\Newsroom\Taxonomy\Authors::class), $c->get(AuditLog::class)));
     $c->factory(\App\Newsroom\Briefs\Briefs::class, function (Container $c) {
-        $briefs = new \App\Newsroom\Briefs\Briefs($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(HtmlCleaner::class));
+        $briefs = new \App\Newsroom\Briefs\Briefs($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(HtmlCleaner::class), $c->get(\App\Newsroom\Corrections\Corrections::class));
         $briefs->onChange(fn () => $c->get(\App\Common\Cache\CacheInvalidator::class)->wire());
 
         return $briefs;
@@ -187,6 +187,22 @@ return static function (Container $c, Config $config): void {
         (string) $config->get('PAGE_CACHE_DIR', $config->get('APP_ENV') === 'test' ? '' : Kernel::ROOT . '/public/cache'),
     ));
     $c->factory(\App\Common\Cache\CacheMiddleware::class, fn (Container $c) => new \App\Common\Cache\CacheMiddleware($c->get(\App\Common\Cache\PageCache::class), $c->get(Session::class)));
+    // US9 : mentions de correction et droits de réponse ; une mention ou une réponse publiée refait la page
+    $c->factory(\App\Newsroom\Corrections\Corrections::class, function (Container $c) {
+        $corrections = new \App\Newsroom\Corrections\Corrections($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class));
+        $corrections->onChange(function (string $type, int $id) use ($c) {
+            $cache = $c->get(\App\Common\Cache\CacheInvalidator::class);
+            $type === 'brief' ? $cache->wire() : $cache->article($id);
+        });
+
+        return $corrections;
+    });
+    $c->factory(\App\Newsroom\Corrections\RightOfReply::class, function (Container $c) use ($config) {
+        $replies = new \App\Newsroom\Corrections\RightOfReply($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Mailer::class), (string) $config->get('APP_URL'), $config->int('REPLY_DELAY_DAYS', 3));
+        $replies->onChange(fn (int $articleId) => $c->get(\App\Common\Cache\CacheInvalidator::class)->article($articleId));
+
+        return $replies;
+    });
     $c->factory(\App\Common\Cache\CacheInvalidator::class, fn (Container $c) => new \App\Common\Cache\CacheInvalidator($c->get(\App\Common\Cache\PageCache::class), $c->get(ArticleUrls::class), $c->get(PDO::class)));
     $c->factory(\App\Public\Metrics\Audience::class, function (Container $c) use ($config) {
         $audience = new \App\Public\Metrics\Audience($c->get(PDO::class), $c->get(Clock::class), $c->get(\App\Public\Listings::class), (string) $config->get('METRICS_DIR', Kernel::ROOT . '/storage/metrics'));

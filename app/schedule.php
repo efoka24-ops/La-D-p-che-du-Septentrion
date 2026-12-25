@@ -23,6 +23,8 @@ return static function (Container $c): array {
         // US13 : campagnes en cours (fichier statique lu par le site) et statistiques par jour
         ['name' => 'pub_actives', 'every' => 300, 'run' => fn () => $c->get(\App\Ads\Campaigns::class)->publishActive()],
         ['name' => 'pub_stats', 'every' => 300, 'run' => fn () => $c->get(\App\Ads\AdStats::class)->import()],
+        // US9 : rappel la veille de l'échéance d'un droit de réponse
+        ['name' => 'droits_de_reponse_rappel', 'every' => 3600, 'run' => fn () => $c->get(\App\Newsroom\Corrections\RightOfReply::class)->remindDue()],
         ['name' => 'audience_nuit', 'at' => '03:00', 'run' => fn () => $c->get(\App\Public\Metrics\Audience::class)->nightly()],
     ];
 };
