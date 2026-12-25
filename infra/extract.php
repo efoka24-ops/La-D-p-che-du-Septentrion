@@ -57,6 +57,18 @@ foreach ($names as $name) {
 }
 $zip->close();
 @unlink($archive);
+
+// Gabarits compilés (Twig ne relit pas les fichiers en production) et pages en cache : à refaire avec le nouveau code
+$clear = function (string $dir) use (&$clear): void {
+    foreach (glob($dir . '/{,.}[!.]*', GLOB_BRACE) ?: [] as $path) {
+        if (basename($path) === '.gitkeep') {
+            continue;
+        }
+        is_dir($path) && !is_link($path) ? ($clear($path) || @rmdir($path)) : @unlink($path);
+    }
+};
+$clear($root . '/storage/cache/twig');
+$clear($root . '/public/cache');
 if (function_exists('opcache_reset')) {
     @opcache_reset();
 }

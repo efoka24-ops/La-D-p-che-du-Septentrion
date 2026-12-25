@@ -16,7 +16,8 @@ use Slim\Exception\HttpNotFoundException;
  */
 final class DeployController
 {
-    public function __construct(private Config $config, private Migrator $migrator)
+    /** @param list<string> $cacheDirs dossiers vidés après les migrations (gabarits compilés, pages en cache) */
+    public function __construct(private Config $config, private Migrator $migrator, private array $cacheDirs = [])
     {
     }
 
@@ -36,7 +37,26 @@ final class DeployController
             return $this->json($response->withStatus(500), ['error' => $e->getMessage()]);
         }
 
+        foreach ($this->cacheDirs as $dir) {
+            self::clear($dir);
+        }
+
         return $this->json($response, ['applied' => $applied]);
+    }
+
+    /** Vide un dossier sans le supprimer (garde .gitkeep). */
+    public static function clear(string $dir): void
+    {
+        if ($dir === '' || !is_dir($dir)) {
+            return;
+        }
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($it as $file) {
+            if ($file->getFilename() === '.gitkeep') {
+                continue;
+            }
+            $file->isDir() && !$file->isLink() ? @rmdir($file->getPathname()) : @unlink($file->getPathname());
+        }
     }
 
     /** @param array<string, mixed> $data */

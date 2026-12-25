@@ -131,7 +131,7 @@ return static function (App $app, Container $c): void {
     });
 
     // Déploiement et installation sans SSH
-    $app->post('/_deploy/migrate', fn ($rq, $rs) => (new DeployController($c->get(Config::class), $c->get(Migrator::class)))->migrate($rq, $rs));
+    $app->post('/_deploy/migrate', fn ($rq, $rs) => (new DeployController($c->get(Config::class), $c->get(Migrator::class), [\App\Kernel::ROOT . '/storage/cache/twig', (string) $c->get(Config::class)->get('PAGE_CACHE_DIR')]))->migrate($rq, $rs));
     $app->get('/installation/{jeton}', $to($installation, 'show'));
     $app->post('/installation/{jeton}', $to($installation, 'install'));
 

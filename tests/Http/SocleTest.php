@@ -74,6 +74,22 @@ final class SocleTest extends AppTestCase
         self::assertSame(['applied' => []], json_decode($this->body($ok), true), 'déjà à jour');
     }
 
+    public function testDeployEmptiesPageCacheSoNewTemplatesShow(): void
+    {
+        $dir = sys_get_temp_dir() . '/dds-cache-' . bin2hex(random_bytes(4));
+        mkdir($dir . '/economie/article', 0777, true);
+        file_put_contents($dir . '/index.html', 'ancienne page');
+        file_put_contents($dir . '/economie/article/index.html', 'ancienne page');
+        file_put_contents($dir . '/.gitkeep', '');
+        $this->configure(['DEPLOY_TOKEN' => 'jeton-de-deploiement', 'PAGE_CACHE_DIR' => $dir]);
+
+        $this->request('POST', '/_deploy/migrate', [], ['X-Deploy-Token' => 'jeton-de-deploiement']);
+
+        self::assertSame(['.gitkeep'], array_values(array_diff(scandir($dir), ['.', '..'])), 'pages en cache effacées après un déploiement');
+        unlink($dir . '/.gitkeep');
+        rmdir($dir);
+    }
+
     public function testHealthCheck(): void
     {
         self::assertSame('ok', $this->body($this->request('GET', '/sante')));
