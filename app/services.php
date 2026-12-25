@@ -208,6 +208,9 @@ return static function (Container $c, Config $config): void {
         return $replies;
     });
     $c->factory(\App\Common\Cache\CacheInvalidator::class, fn (Container $c) => new \App\Common\Cache\CacheInvalidator($c->get(\App\Common\Cache\PageCache::class), $c->get(ArticleUrls::class), $c->get(PDO::class)));
+    // Statistiques d'audience (US15) ; la conversion du paywall arrivera avec l'abonnement (ConversionSource)
+    $c->factory(\App\Public\Metrics\AudienceReport::class, fn (Container $c) => new \App\Public\Metrics\AudienceReport($c->get(PDO::class), $c->get(Clock::class), $c->has(\App\Public\Metrics\ConversionSource::class) ? $c->get(\App\Public\Metrics\ConversionSource::class) : null));
+    $c->factory(\App\Public\Metrics\Http\AudienceController::class, fn (Container $c) => new \App\Public\Metrics\Http\AudienceController($c->get(BackOfficeView::class), $c->get(\App\Public\Metrics\AudienceReport::class), $c->get(\App\Common\Features::class), $c->get(PDO::class)));
     $c->factory(\App\Public\Metrics\Audience::class, function (Container $c) use ($config) {
         $audience = new \App\Public\Metrics\Audience($c->get(PDO::class), $c->get(Clock::class), $c->get(\App\Public\Listings::class), (string) $config->get('METRICS_DIR', Kernel::ROOT . '/storage/metrics'));
         $audience->onMostReadChange(fn () => $c->get(\App\Common\Cache\CacheInvalidator::class)->home());

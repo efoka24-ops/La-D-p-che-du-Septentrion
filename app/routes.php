@@ -170,6 +170,13 @@ return static function (App $app, Container $c): void {
         })->add(fn ($rq, $handler) => $c->get(RequireLogin::class)->process($rq, $handler));
     }
 
+    // Audience (US15, V3) : rédaction seule ; 404 tant que la V3 n'est pas livrée
+    $audience = fn () => $c->get(\App\Public\Metrics\Http\AudienceController::class);
+    $app->group('/redaction/audience', function (Group $bo) use ($to, $can, $audience) {
+        $bo->get('', $to($audience, 'index'))->add($can('audience.read'));
+        $bo->get('/export.csv', $to($audience, 'export'))->add($can('audience.read'));
+    })->add(fn ($rq, $handler) => $c->get(RequireLogin::class)->process($rq, $handler));
+
     // Plans de site, flux RSS et robots.txt (US8)
     $feeds = fn () => $c->get(\App\Public\FeedsController::class);
     $app->get('/robots.txt', fn ($rq, $rs) => $feeds()->robots($rq, $rs));

@@ -1,0 +1,90 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Audience{% endblock %}
+
+{% block content %}
+<h1>Audience</h1>
+<p class="hint">Mesure sans cookie ni donnée personnelle : seulement des comptes de lectures par article. Du {{ r.from|date('d/m/Y') }} au {{ r.to|date('d/m/Y') }}{% if article_title %}, article « {{ article_title }} »{% endif %}.</p>
+
+<form method="get" action="/redaction/audience" class="audience__filters">
+  <label>Période
+    <select name="periode">
+      {% for p in periods %}<option value="{{ p }}" {% if p == days %}selected{% endif %}>{{ p }} jours</option>{% endfor %}
+    </select>
+  </label>
+  <label>Rubrique
+    <select name="rubrique">
+      <option value="">Toutes</option>
+      {% for s in sections %}<option value="{{ s.id }}" {% if s.id == section %}selected{% endif %}>{{ s.name_fr }}</option>{% endfor %}
+    </select>
+  </label>
+  {% if article %}<input type="hidden" name="article" value="{{ article }}">{% endif %}
+  <button type="submit" class="btn">Afficher</button>
+  {% if article or section %}<a href="/redaction/audience?periode={{ days }}">Tout le site</a>{% endif %}
+  <a href="/redaction/audience/export.csv?{{ query }}">Exporter en CSV</a>
+</form>
+
+<div class="grid">
+  <section class="card"><h2>Lectures</h2><p class="kpi">{{ r.totals.views|number_format(0, ',', ' ') }}</p></section>
+  <section class="card"><h2>Lectures complètes</h2><p class="kpi">{{ r.totals.completes|number_format(0, ',', ' ') }}</p><p class="hint">{{ r.totals.completion_rate }} % des lectures vont jusqu’à la fin de l’article</p></section>
+  <section class="card"><h2>Part mobile</h2><p class="kpi">{{ r.totals.mobile_share }} %</p></section>
+  <section class="card"><h2>Conversion du paywall</h2>
+    {% if r.conversion %}
+      <p class="kpi">{{ r.conversion.rate|number_format(1, ',', ' ') }} %</p>
+      <p class="hint">{{ r.conversion.subscriptions }} souscription(s) pour {{ r.conversion.paywall_views }} affichage(s) du paywall</p>
+    {% else %}
+      <p class="hint">Mesurée dès la mise en service de l’abonnement.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card audience__chart">
+  <h2>Lectures par jour</h2>
+  <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Lectures par jour, maximum {{ r.chart_max }}" class="chart">
+    {% for d in r.chart %}
+      <rect x="{{ d.x }}" y="{{ 40 - d.h * 0.4 }}" width="{{ d.w }}" height="{{ d.h * 0.4 }}" class="chart__views"><title>{{ d.day|date('d/m') }} : {{ d.views }} lectures, {{ d.completes }} complètes</title></rect>
+      <rect x="{{ d.x }}" y="{{ 40 - d.hc * 0.4 }}" width="{{ d.w }}" height="{{ d.hc * 0.4 }}" class="chart__completes"></rect>
+    {% endfor %}
+  </svg>
+  <p class="chart__legend"><span class="chart__key chart__key--views"></span> Lectures <span class="chart__key chart__key--completes"></span> Lectures complètes · maximum {{ r.chart_max }} par jour</p>
+  <table class="table table--compact">
+    <thead><tr><th>Jour</th><th>Lectures</th><th>Complètes</th></tr></thead>
+    <tbody>{% for d in r.days|reverse %}<tr><td>{{ d.day|date('d/m/Y') }}</td><td>{{ d.views }}</td><td>{{ d.completes }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2>Sources</h2>
+    <ul class="bars">
+      {% for s in r.sources %}
+      <li><span class="bars__label">{{ s.label }}</span><span class="bars__bar"><span style="width: {{ s.share }}%"></span></span><span class="bars__value">{{ s.views }} · {{ s.share }} %</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <h2>Rubriques</h2>
+    {% if r.sections %}
+    <ul class="bars">
+      {% for s in r.sections %}
+      <li><a class="bars__label" href="/redaction/audience?periode={{ days }}&amp;rubrique={{ s.id }}">{{ s.name }}</a><span class="bars__bar"><span style="width: {{ s.share }}%"></span></span><span class="bars__value">{{ s.views }} · {{ s.share }} %</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="hint">Aucune lecture sur la période.</p>{% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Articles les plus lus</h2>
+  {% if r.articles %}
+  <table class="table">
+    <thead><tr><th>Article</th><th>Rubrique</th><th>Lectures</th><th>Complètes</th><th>Taux</th></tr></thead>
+    <tbody>
+      {% for a in r.articles %}
+      <tr><td><a href="/redaction/audience?periode={{ days }}&amp;article={{ a.id }}">{{ a.title }}</a></td><td>{{ a.section }}</td><td>{{ a.views }}</td><td>{{ a.completes }}</td><td>{{ a.completion_rate }} %</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="hint">Aucune lecture sur la période.</p>{% endif %}
+</section>
+{% endblock %}
