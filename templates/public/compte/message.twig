@@ -1,0 +1,12 @@
+{% extends 'layouts/public.twig' %}
+{% block title %}{{ title }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="account">
+  <h1 class="headline">{{ title }}</h1>
+  {% include 'public/compte/_messages.twig' %}
+  <p>{{ message }}</p>
+  <p><a href="{{ urls.login }}">{{ lang == 'en' ? 'Sign in' : 'Se connecter' }}</a></p>
+</section>
+{% endblock %}

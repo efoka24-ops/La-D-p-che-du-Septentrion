@@ -1,0 +1,59 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% set titles = {
+  signup: en ? 'Create an account' : 'Créer un compte',
+  login: en ? 'Sign in' : 'Se connecter',
+  forgot: en ? 'Forgotten password' : 'Mot de passe oublié',
+  reset: en ? 'Choose a new password' : 'Choisir un nouveau mot de passe'
+} %}
+
+{% block title %}{{ titles[mode] }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="account">
+  <h1 class="headline">{{ titles[mode] }}</h1>
+  {% include 'public/compte/_messages.twig' %}
+
+  {% if mode == 'signup' %}
+  <form method="post" action="{{ urls.signup }}" class="account__form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>{{ en ? 'Name' : 'Nom' }} <input name="name" required maxlength="80" autocomplete="name" value="{{ old.name|default('') }}"></label>
+    <label>{{ en ? 'E-mail' : 'E-mail' }} <input type="email" name="email" required maxlength="190" autocomplete="email" value="{{ old.email|default('') }}"></label>
+    <label>{{ en ? 'Mobile number' : 'Numéro de téléphone' }} <input type="tel" name="phone" required autocomplete="tel" placeholder="699 00 11 22" value="{{ old.phone|default('') }}">
+      <span class="hint">{{ en ? 'A code will be sent by text message to verify it.' : 'Un code vous sera envoyé par SMS pour le vérifier.' }}</span></label>
+    <label>{{ en ? 'Password (12 characters at least)' : 'Mot de passe (12 caractères au moins)' }} <input type="password" name="password" required minlength="12" autocomplete="new-password"></label>
+    <label>{{ en ? 'Confirm the password' : 'Confirmez le mot de passe' }} <input type="password" name="password_confirm" required minlength="12" autocomplete="new-password"></label>
+    <label class="check"><input type="checkbox" name="consent" value="1" required>
+      {{ en ? 'I accept that La Dépêche du Septentrion keeps my name, e-mail and number to manage my account (law no. 2024/017). I can delete my account at any time.'
+            : 'J’accepte que La Dépêche du Septentrion garde mon nom, mon e-mail et mon numéro pour gérer mon compte (loi n° 2024/017). Je peux supprimer mon compte à tout moment.' }}</label>
+    <button type="submit" class="btn">{{ en ? 'Create my account' : 'Créer mon compte' }}</button>
+  </form>
+  <p>{{ en ? 'Already have an account?' : 'Déjà un compte ?' }} <a href="{{ urls.login }}">{{ titles.login }}</a></p>
+
+  {% elseif mode == 'login' %}
+  <form method="post" action="{{ urls.login }}" class="account__form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>E-mail <input type="email" name="email" required autocomplete="email" value="{{ old.email|default('') }}"></label>
+    <label>{{ en ? 'Password' : 'Mot de passe' }} <input type="password" name="password" required autocomplete="current-password"></label>
+    <button type="submit" class="btn">{{ titles.login }}</button>
+  </form>
+  <p><a href="{{ urls.forgot }}">{{ titles.forgot }}</a> · <a href="{{ urls.signup }}">{{ titles.signup }}</a></p>
+
+  {% elseif mode == 'forgot' %}
+  <form method="post" action="{{ urls.forgot }}" class="account__form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>E-mail <input type="email" name="email" required autocomplete="email"></label>
+    <button type="submit" class="btn">{{ en ? 'Send me a link' : 'Recevoir un lien' }}</button>
+  </form>
+
+  {% else %}
+  <form method="post" action="{{ urls.forgot }}/{{ token }}" class="account__form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>{{ en ? 'New password (12 characters at least)' : 'Nouveau mot de passe (12 caractères au moins)' }} <input type="password" name="password" required minlength="12" autocomplete="new-password"></label>
+    <label>{{ en ? 'Confirm the password' : 'Confirmez le mot de passe' }} <input type="password" name="password_confirm" required minlength="12" autocomplete="new-password"></label>
+    <button type="submit" class="btn">{{ en ? 'Save' : 'Enregistrer' }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

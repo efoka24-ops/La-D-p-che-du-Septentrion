@@ -10,7 +10,10 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-/** Écrit dans le cache les pages publiques servies à un visiteur anonyme, sans paramètres. */
+/**
+ * Écrit dans le cache les pages publiques servies à un visiteur anonyme, sans paramètres :
+ * ni compte du back-office (user_id) ni lecteur connecté (reader_id).
+ */
 final class CacheMiddleware implements MiddlewareInterface
 {
     public function __construct(private PageCache $cache, private Session $session)
@@ -30,6 +33,7 @@ final class CacheMiddleware implements MiddlewareInterface
             && !str_contains($response->getHeaderLine('Cache-Control'), 'no-store')
             && !isset($request->getCookieParams()[Session::COOKIE])
             && $this->session->get('user_id') === null
+            && $this->session->get('reader_id') === null // lecteur connecté : page personnelle, jamais partagée
         ) {
             $this->cache->store($request->getUri()->getPath(), (string) $response->getBody());
         }

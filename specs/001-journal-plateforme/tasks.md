@@ -106,8 +106,8 @@
 - [ ] T072 Deux semaines d'usage réel par la rédaction en préproduction, puis décision d'ouverture
 
 ## Phase 15 : Comptes lecteurs (commun à la V2)
-- [ ] T073 **[TDD]** Tests : inscription, connexion, vérification du numéro par SMS (teeeotp) et de l'e-mail, un numéro par compte, champs saisis nettoyés (FR-022)
-- [ ] T074 Comptes lecteurs et espace lecteur dans `app/Readers/Accounts/` ; prérequis de US10, US11 (préférences) et US12 (FR-022)
+- [X] T073 **[TDD]** Tests : inscription, connexion, vérification du numéro par SMS (teeeotp) et de l'e-mail, un numéro par compte, champs saisis nettoyés (FR-022)
+- [X] T074 Comptes lecteurs et espace lecteur dans `app/Readers/Accounts/` ; prérequis de US10, US11 (préférences) et US12 (FR-022)
 
 ## Phase 16 : US9 Corrections et droit de réponse (P2)
 - [ ] T075 **[TDD]** [US9] Tests : mention datée visible, dépublication jamais silencieuse, y compris pour les brèves ; texte du droit de réponse en texte brut, 5 000 caractères au plus (FR-009, FR-022)

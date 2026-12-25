@@ -1,0 +1,44 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% block title %}{{ en ? 'My account' : 'Mon compte' }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="account">
+  <h1 class="headline">{{ en ? 'My account' : 'Mon compte' }}</h1>
+  {% include 'public/compte/_messages.twig' %}
+  <dl class="account__status">
+    <dt>{{ en ? 'Name' : 'Nom' }}</dt><dd>{{ reader.name }}</dd>
+    <dt>E-mail</dt><dd>{{ reader.email }} · {{ reader.email_verified_at ? (en ? 'verified' : 'vérifié') : (en ? 'not verified' : 'non vérifié') }}</dd>
+    <dt>{{ en ? 'Number' : 'Numéro' }}</dt><dd>{{ reader.phone }} · {{ reader.phone_verified_at ? (en ? 'verified' : 'vérifié') : (en ? 'not verified' : 'non vérifié') }}</dd>
+  </dl>
+  {% if not reader.email_verified_at or not reader.phone_verified_at %}
+    <p><a class="btn" href="{{ urls.verify }}">{{ en ? 'Finish the verification' : 'Terminer la vérification' }}</a></p>
+  {% endif %}
+
+  <h2 class="section-title">{{ en ? 'Profile' : 'Profil' }}</h2>
+  <form method="post" action="{{ urls.profile }}" class="account__form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>{{ en ? 'Name' : 'Nom' }} <input name="name" required maxlength="80" value="{{ reader.name }}"></label>
+    <label>{{ en ? 'Language of e-mails and text messages' : 'Langue des e-mails et des SMS' }}
+      <select name="lang">
+        <option value="fr" {% if reader.lang == 'fr' %}selected{% endif %}>Français</option>
+        <option value="en" {% if reader.lang == 'en' %}selected{% endif %}>English</option>
+      </select></label>
+    <button type="submit" class="btn">{{ en ? 'Save' : 'Enregistrer' }}</button>
+  </form>
+
+  <form method="post" action="{{ urls.logout }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn--ghost">{{ en ? 'Sign out' : 'Se déconnecter' }}</button>
+  </form>
+
+  <h2 class="section-title">{{ en ? 'Delete my account' : 'Supprimer mon compte' }}</h2>
+  <p class="hint">{{ en ? 'Your account and all your personal data are erased. This cannot be undone.' : 'Votre compte et toutes vos données personnelles sont effacés. C’est définitif.' }}</p>
+  <form method="post" action="{{ urls.delete }}" class="account__form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>{{ en ? 'Password' : 'Mot de passe' }} <input type="password" name="password" required autocomplete="current-password"></label>
+    <button type="submit" class="btn btn--danger">{{ en ? 'Delete my account' : 'Supprimer mon compte' }}</button>
+  </form>
+</section>
+{% endblock %}
