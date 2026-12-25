@@ -1,0 +1,30 @@
+{# Saisie rapide d'une brève (écrans BO-FilInfo et BO-Mobile). Variables : max, retour, can_publish, show_notify. #}
+<form method="post" action="/redaction/fil-info" class="card brief-form" data-brief-form>
+  <h2>{{ retour == 'mobile' ? 'Brève express' : 'Nouvelle brève' }}</h2>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% if retour %}<input type="hidden" name="retour" value="{{ retour }}">{% endif %}
+  <label class="field"><span>Texte en français <span class="counter" data-counter>0 / {{ max }}</span></span>
+    <textarea name="text_fr" rows="3" maxlength="{{ max }}" data-limit="{{ max }}" required></textarea></label>
+  <label class="field"><span>Texte en anglais <span class="counter" data-counter>0 / {{ max }}</span></span>
+    <textarea name="text_en" rows="3" maxlength="{{ max }}" data-limit="{{ max }}"></textarea></label>
+  <label class="field"><span>Source</span><input name="source" maxlength="200" placeholder="Préfecture, communiqué, correspondant…" required></label>
+  {% if show_notify %}
+  <label class="check"><input type="checkbox" name="notify" value="1"> Envoyer une notification</label>
+  {% endif %}
+  <div class="brief-form__actions">
+    {% if can_publish %}
+      <button class="btn" type="submit" name="action" value="publier">Publier</button>
+    {% else %}
+      <button class="btn" type="submit" name="action" value="proposer">Proposer</button>
+    {% endif %}
+    <button class="btn btn--ghost" type="submit" name="action" value="brouillon" formnovalidate>Brouillon</button>
+  </div>
+  <p class="hint">{{ max }} caractères au plus par langue. Les deux textes et la source sont exigés pour publier.</p>
+</form>
+<script>
+document.querySelectorAll('[data-brief-form] textarea[data-limit]').forEach(function (t) {
+  var c = t.closest('label').querySelector('[data-counter]');
+  var update = function () { c.textContent = t.value.length + ' / ' + t.dataset.limit; };
+  t.addEventListener('input', update); update();
+});
+</script>

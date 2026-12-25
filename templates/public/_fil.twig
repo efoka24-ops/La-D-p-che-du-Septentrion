@@ -1,0 +1,11 @@
+{# Brèves publiées, toujours gratuites (US16, scénario 4). Variables : briefs, lang. #}
+<ol class="wire__list">
+  {% for b in briefs %}
+  <li class="wire__item">
+    <time datetime="{{ b.published_at }}" title="{{ b.date }}">{{ b.time }}</time>
+    <p>{{ b.text }} <span class="wire__source">{{ lang == 'en' ? 'Source:' : 'Source :' }} {{ b.source }}</span>{% if b.corrected %} <span class="wire__corrected">{{ lang == 'en' ? 'Updated' : 'Mise à jour' }}</span>{% endif %}</p>
+  </li>
+  {% else %}
+  <li class="muted">{{ lang == 'en' ? 'No news yet.' : 'Aucune brève pour le moment.' }}</li>
+  {% endfor %}
+</ol>

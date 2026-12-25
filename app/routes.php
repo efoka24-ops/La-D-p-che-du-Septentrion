@@ -40,7 +40,8 @@ return static function (App $app, Container $c): void {
     /** Appelle $method du contrôleur fabriqué par $make. */
     $to = fn (Closure $make, string $method) => fn ($rq, $rs, array $args = []) => $make()->$method($rq, $rs, $args);
 
-    $home = fn () => new HomeController($c->get(Twig::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\FrontPage::class));
+    $home = fn () => new HomeController($c->get(Twig::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\FrontPage::class), $c->get(\App\Newsroom\Briefs\Briefs::class));
+    $briefs = fn () => new \App\Newsroom\Http\BriefsController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(\App\Common\Features::class), $c->get(Session::class));
     $pages = fn () => new \App\Public\TaxonomyPages($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\Taxonomy\Authors::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class));
     $login = fn () => new LoginController(
         $c->get(BackOfficeView::class), $c->get(Session::class), $c->get(Authenticator::class), $c->get(SmsCode::class),
@@ -73,6 +74,7 @@ return static function (App $app, Container $c): void {
     $app->get('/en/', fn ($rq, $rs) => $home()->index($rq, $rs, 'en'));
     $app->redirect('/en', '/en/', 301);
     foreach (['fr', 'en'] as $lang) {
+        $app->get(\App\Public\Urls::page($lang, 'fil-info'), fn ($rq, $rs) => $home()->wire($rq, $rs, $lang));
         $app->get(\App\Public\Urls::page($lang, 'auteur') . '/{slug}', fn ($rq, $rs, $a) => $pages()->author($rq, $rs, $a, $lang));
         $app->get(\App\Public\Urls::page($lang, 'tag') . '/{slug}', fn ($rq, $rs, $a) => $pages()->tag($rq, $rs, $a, $lang));
         $app->get(\App\Public\Urls::page($lang, 'dossier') . '/{slug}', fn ($rq, $rs, $a) => $pages()->dossier($rq, $rs, $a, $lang));
@@ -100,7 +102,7 @@ return static function (App $app, Container $c): void {
     $app->post('/redaction/invitation/{jeton}', $to($invitation, 'accept'));
 
     // Back-office : compte connecté, droits vérifiés route par route
-    $app->group('/redaction', function (Group $bo) use ($to, $can, $login, $dashboard, $monetisation, $users, $audit, $articles, $editor, $workflow, $media, $sections, $curation) {
+    $app->group('/redaction', function (Group $bo) use ($to, $can, $login, $dashboard, $monetisation, $users, $audit, $articles, $editor, $workflow, $media, $sections, $curation, $briefs) {
         $bo->get('', $to($login, 'home'));
         $bo->get('/tableau-de-bord', $to($dashboard, 'index'))->add($can('editorial.read'));
         $bo->get('/monetisation', $to($monetisation, 'index'))->add($can('monetisation.read'));
@@ -142,6 +144,12 @@ return static function (App $app, Container $c): void {
         $bo->post('/rubriques/{id:[0-9]+}', $to($sections, 'update'))->add($can('sections.manage'));
         $bo->post('/mots-cles/fusion', $to($sections, 'mergeTags'))->add($can('sections.manage'));
         $bo->post('/mots-cles/{id:[0-9]+}', $to($sections, 'renameTag'))->add($can('sections.manage'));
+
+        // Fil info (US16)
+        $bo->get('/fil-info', $to($briefs, 'index'))->add($can('editorial.write'));
+        $bo->post('/fil-info', $to($briefs, 'store'))->add($can('editorial.write'));
+        $bo->post('/fil-info/{id:[0-9]+}', $to($briefs, 'update'))->add($can('editorial.write'));
+        $bo->post('/fil-info/{id:[0-9]+}/{action:proposer|publier|retirer|supprimer}', $to($briefs, 'act'))->add($can('editorial.write'));
 
         // Une, dossiers, auteurs (US4)
         $bo->get('/une', $to($curation, 'front'))->add($can('editorial.frontpage'));

@@ -60,10 +60,10 @@
 - [X] T042 [US4] Composition de la une par glisser-déposer
 
 ## Phase 7 : US16 Fil info (P1)
-- [ ] T043 [P] [US16] Migration `briefs`
-- [ ] T044 **[TDD]** [US16] Tests : 300 caractères, source obligatoire, nettoyage du texte saisi, journaliste ne peut que proposer, parution sur l'accueil en moins de 1 min (FR-017, SC-009)
-- [ ] T045 [US16] Liste « Fil info » et saisie rapide des brèves dans le back-office, distinctes de la liste des articles, avec le délai moyen de mise en ligne et la case de notification (écran BO-FilInfo) ; bloc « Brève express » et onglet Fil info du back-office mobile (écran BO-Mobile)
-- [ ] T046 [US16] Bloc « Le fil info » de l'accueil et page `/fil-info`, toujours gratuits
+- [X] T043 [P] [US16] Migration `briefs`
+- [X] T044 **[TDD]** [US16] Tests : 300 caractères, source obligatoire, nettoyage du texte saisi, journaliste ne peut que proposer, parution sur l'accueil en moins de 1 min (FR-017, SC-009)
+- [X] T045 [US16] Liste « Fil info » et saisie rapide des brèves dans le back-office, distinctes de la liste des articles, avec le délai moyen de mise en ligne et la case de notification (écran BO-FilInfo) ; bloc « Brève express » et onglet Fil info du back-office mobile (écran BO-Mobile)
+- [X] T046 [US16] Bloc « Le fil info » de l'accueil et page `/fil-info`, toujours gratuits
 
 ## Phase 8 : US17 Français et anglais (P1)
 - [ ] T047 [P] [US17] Migrations `article_translations`, textes anglais des brèves, noms et slugs anglais des rubriques, mots-clés, auteurs et dossiers, légende et texte alternatif des médias, mentions de correction et entrées de direct dans les deux langues, langue des lecteurs, des inscrits aux lettres et des abonnés aux alertes

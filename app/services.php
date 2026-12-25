@@ -144,5 +144,6 @@ return static function (Container $c, Config $config): void {
     $c->factory(\App\Newsroom\Taxonomy\Authors::class, fn (Container $c) => new \App\Newsroom\Taxonomy\Authors($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class)));
     $c->factory(\App\Newsroom\Taxonomy\Dossiers::class, fn (Container $c) => new \App\Newsroom\Taxonomy\Dossiers($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class)));
     $c->factory(\App\Newsroom\Articles\ArticleLinks::class, fn (Container $c) => new \App\Newsroom\Articles\ArticleLinks($c->get(Articles::class), $c->get(Tags::class), $c->get(\App\Newsroom\Taxonomy\Authors::class), $c->get(AuditLog::class)));
+    $c->factory(\App\Newsroom\Briefs\Briefs::class, fn (Container $c) => new \App\Newsroom\Briefs\Briefs($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(HtmlCleaner::class)));
     $c->factory(Tags::class, fn (Container $c) => new Tags($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class)));
 };

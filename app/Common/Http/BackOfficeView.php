@@ -19,6 +19,7 @@ final class BackOfficeView
     private const MENU = [
         ['editorial.read', '/redaction/tableau-de-bord', 'Tableau de bord'],
         ['editorial.read', '/redaction/articles', 'Articles'],
+        ['editorial.write', '/redaction/fil-info', 'Fil info'],
         ['editorial.write', '/redaction/medias', 'Médiathèque'],
         ['editorial.review', '/redaction/mobile', 'À valider (téléphone)'],
         ['editorial.frontpage', '/redaction/une', 'La une'],

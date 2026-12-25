@@ -1,0 +1,58 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Fil info{% endblock %}
+
+{% block content %}
+<h1>Fil info</h1>
+<p class="hint">
+  Délai moyen entre la publication et l’apparition sur l’accueil (30 jours) :
+  <strong>{{ delay is null ? 'pas encore mesuré' : (delay < 60 ? delay ~ ' s' : (delay // 60) ~ ' min ' ~ (delay % 60) ~ ' s') }}</strong>
+  <span class="muted">— objectif : moins de 1 min.</span>
+</p>
+
+{% include 'redaction/_breve_express.twig' with {max: max, retour: '', can_publish: can_publish, show_notify: show_notify} %}
+
+<nav class="tabs" aria-label="États">
+  <a href="/redaction/fil-info" {% if status == '' %}aria-current="page"{% endif %}>Toutes</a>
+  {% for k, label in labels %}<a href="/redaction/fil-info?statut={{ k }}" {% if status == k %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+
+{% for b in briefs %}
+<article class="card brief">
+  <p class="kicker"><span class="badge badge--{{ b.status }}">{{ labels[b.status] }}</span> · {{ b.when_local }} · {{ b.author_name }}{% if b.corrected_at %} · corrigée{% endif %}</p>
+  {% if b.can_edit %}
+  <form method="post" action="/redaction/fil-info/{{ b.id }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="field"><span>Français</span><textarea name="text_fr" rows="2" maxlength="{{ max }}">{{ b.text_fr }}</textarea></label>
+    <label class="field"><span>Anglais</span><textarea name="text_en" rows="2" maxlength="{{ max }}">{{ b.text_en }}</textarea></label>
+    <label class="field"><span>Source</span><input name="source" value="{{ b.source }}" maxlength="200"></label>
+    <button class="btn btn--ghost btn--small" type="submit">{{ b.status == 'publie' ? 'Corriger' : 'Enregistrer' }}</button>
+  </form>
+  {% else %}
+  <p>{{ b.text_fr }}</p>
+  <p class="muted" lang="en">{{ b.text_en }}</p>
+  <p class="hint">Source : {{ b.source ?: '—' }}{% if b.unpublish_reason %} · Retirée : {{ b.unpublish_reason }}{% endif %}</p>
+  {% endif %}
+  <div class="brief__actions">
+    {% if b.status == 'brouillon' and b.can_edit %}
+      <form method="post" action="/redaction/fil-info/{{ b.id }}/proposer"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn--ghost btn--small">Proposer</button></form>
+    {% endif %}
+    {% if b.status in ['brouillon', 'propose'] and can_publish %}
+      <form method="post" action="/redaction/fil-info/{{ b.id }}/publier"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn--small">Publier</button></form>
+    {% endif %}
+    {% if b.status in ['brouillon', 'propose'] and b.can_edit %}
+      <form method="post" action="/redaction/fil-info/{{ b.id }}/supprimer"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn--ghost btn--small">Supprimer</button></form>
+    {% endif %}
+    {% if b.status == 'publie' and can_publish %}
+      <form method="post" action="/redaction/fil-info/{{ b.id }}/retirer" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input name="reason" placeholder="Motif du retrait" minlength="5" required>
+        <button class="btn btn--ghost btn--small">Retirer</button>
+      </form>
+    {% endif %}
+  </div>
+</article>
+{% else %}
+<p class="muted">Aucune brève.</p>
+{% endfor %}
+{% endblock %}

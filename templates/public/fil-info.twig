@@ -1,0 +1,18 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+
+{% block title %}{{ en ? 'News wire' : 'Le fil info' }} · La Dépêche du Septentrion{% endblock %}
+
+{% block meta %}
+  <meta name="description" content="{{ en ? 'Short news from Northern Cameroon, as it happens.' : 'Les brèves du Grand Nord, en continu.' }}">
+  <link rel="alternate" hreflang="fr" href="{{ app_url }}/fil-info">
+  <link rel="alternate" hreflang="en" href="{{ app_url }}/en/news-wire">
+{% endblock %}
+
+{% block content %}
+<section class="wire wire--page">
+  <h1 class="headline">{{ en ? 'News wire' : 'Le fil info' }}</h1>
+  {% include 'public/_fil.twig' %}
+  {% if next_page %}<p><a href="?page={{ next_page }}">{{ en ? 'Earlier' : 'Plus anciennes' }}</a></p>{% endif %}
+</section>
+{% endblock %}

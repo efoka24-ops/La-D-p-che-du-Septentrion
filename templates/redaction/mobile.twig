@@ -5,7 +5,7 @@
 {% block content %}
 <div class="mobile">
   {% if can_brief %}
-    {% include 'redaction/_breve_express.twig' ignore missing %}
+    {% include 'redaction/_breve_express.twig' with {max: 300, retour: 'mobile', can_publish: true, show_notify: false} %}
   {% endif %}
 
   <h1>À valider</h1>
