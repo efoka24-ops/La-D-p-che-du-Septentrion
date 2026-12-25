@@ -290,3 +290,14 @@ legend { font-weight: 700; padding: 0 4px; }
 .most-read__list li { padding: .5rem 0; border-bottom: 1px solid var(--line, #ddd); font-weight: 600; }
 .most-read__list a { color: inherit; text-decoration: none; }
 .embed__frame { width: 100%; aspect-ratio: 16 / 9; border: 0; }
+
+/* Espace lecteur (phase 15) */
+.masthead__account { margin-left: 12px; }
+.account { max-width: 560px; margin: 24px auto; }
+.account__form { display: grid; gap: 12px; margin: 0 0 20px; }
+.account__form label { display: grid; gap: 4px; }
+.account__form label.check { display: flex; gap: 8px; align-items: flex-start; }
+.account__form input:not([type=checkbox]), .account__form select { padding: 10px; border: 1px solid var(--line); font: inherit; }
+.account__status { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0 0 20px; }
+.account__status dt { font-weight: 600; }
+.btn--danger { background: var(--red-dark); }

@@ -1,0 +1,36 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% block title %}{{ en ? 'Verify your account' : 'Vérifier votre compte' }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="account">
+  <h1 class="headline">{{ en ? 'Verify your account' : 'Vérifier votre compte' }}</h1>
+  {% include 'public/compte/_messages.twig' %}
+  {% if reader.phone_verified_at %}
+    <p>{{ en ? 'Your number is verified.' : 'Votre numéro est vérifié.' }}</p>
+  {% else %}
+  <form method="post" action="{{ urls.verify }}" class="account__form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>{{ en ? 'Code received by text message at' : 'Code reçu par SMS au' }} {{ reader.phone }}
+      <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required></label>
+    <button type="submit" class="btn">{{ en ? 'Verify' : 'Vérifier' }}</button>
+  </form>
+  <form method="post" action="{{ urls.resend }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn--ghost">{{ en ? 'Send a new code' : 'Recevoir un nouveau code' }}</button>
+  </form>
+  {% endif %}
+  {% if reader.email_verified_at %}
+    <p>{{ en ? 'Your e-mail address is confirmed.' : 'Votre adresse e-mail est confirmée.' }}</p>
+  {% else %}
+    <p>{{ en ? 'A confirmation link has been sent to' : 'Un lien de confirmation est parti à' }} {{ reader.email }}.</p>
+    <form method="post" action="{{ urls.resend }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="email" value="1">
+      <button type="submit" class="btn btn--ghost">{{ en ? 'Send the link again' : 'Renvoyer le lien' }}</button>
+    </form>
+  {% endif %}
+  <p><a href="{{ urls.home }}">{{ en ? 'My account' : 'Mon compte' }}</a></p>
+</section>
+{% endblock %}

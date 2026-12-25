@@ -86,6 +86,31 @@ return static function (App $app, Container $c): void {
         }
     })->add($cache);
 
+    // Espace lecteur (phase 15, FR-022) : seulement à partir de la V2 ; avant, ces adresses répondent 404.
+    // Déclaré avant les rubriques et articles (FastRoute) ; pages personnelles en no-store, hors cache.
+    if ($c->get(\App\Common\Features::class)->enabled(\App\Common\Features::V2)) {
+        $account = fn () => $c->get(\App\Readers\Accounts\Http\AccountController::class);
+        foreach (['fr', 'en'] as $lang) {
+            $u = \App\Readers\Accounts\ReaderUrls::all($lang);
+            $app->get($u['home'], fn ($rq, $rs) => $account()->home($rq, $rs, $lang));
+            $app->get($u['signup'], fn ($rq, $rs) => $account()->signupForm($rq, $rs, $lang));
+            $app->post($u['signup'], fn ($rq, $rs) => $account()->signup($rq, $rs, $lang));
+            $app->get($u['login'], fn ($rq, $rs) => $account()->loginForm($rq, $rs, $lang));
+            $app->post($u['login'], fn ($rq, $rs) => $account()->login($rq, $rs, $lang));
+            $app->post($u['logout'], fn ($rq, $rs) => $account()->logout($rq, $rs, $lang));
+            $app->get($u['verify'], fn ($rq, $rs) => $account()->verifyForm($rq, $rs, $lang));
+            $app->post($u['verify'], fn ($rq, $rs) => $account()->verify($rq, $rs, $lang));
+            $app->post($u['resend'], fn ($rq, $rs) => $account()->resend($rq, $rs, $lang));
+            $app->get($u['email'] . '/{token:[a-f0-9]{64}}', fn ($rq, $rs, $a) => $account()->confirmEmail($rq, $rs, $a, $lang));
+            $app->get($u['forgot'], fn ($rq, $rs) => $account()->forgotForm($rq, $rs, $lang));
+            $app->post($u['forgot'], fn ($rq, $rs) => $account()->forgot($rq, $rs, $lang));
+            $app->get($u['forgot'] . '/{token:[a-f0-9]{64}}', fn ($rq, $rs, $a) => $account()->resetForm($rq, $rs, $a, $lang));
+            $app->post($u['forgot'] . '/{token:[a-f0-9]{64}}', fn ($rq, $rs, $a) => $account()->reset($rq, $rs, $a, $lang));
+            $app->post($u['profile'], fn ($rq, $rs) => $account()->profile($rq, $rs, $lang));
+            $app->post($u['delete'], fn ($rq, $rs) => $account()->delete($rq, $rs, $lang));
+        }
+    }
+
     // Plans de site, flux RSS et robots.txt (US8)
     $feeds = fn () => $c->get(\App\Public\FeedsController::class);
     $app->get('/robots.txt', fn ($rq, $rs) => $feeds()->robots($rq, $rs));
