@@ -88,7 +88,7 @@ return static function (Container $c, Config $config): void {
         $c->get(RoleAssignment::class),
         fn () => $c->get(Sections::class)->seed(),
     ));
-    $c->factory(BackOfficeView::class, fn (Container $c) => new BackOfficeView($c->get(Twig::class)));
+    $c->factory(BackOfficeView::class, fn (Container $c) => new BackOfficeView($c->get(Twig::class), $c->get(\App\Common\Features::class)));
 
     // Rédaction : contenu, articles, notes internes (US2)
     $c->factory(HtmlCleaner::class, fn () => new HtmlCleaner());
@@ -201,6 +201,9 @@ return static function (Container $c, Config $config): void {
     $c->factory(\App\Public\FeedsController::class, fn (Container $c) => new \App\Public\FeedsController($c->get(PDO::class), $c->get(Clock::class), $c->get(\App\Public\Listings::class), $c->get(\App\Public\ArticleUrls::class), (string) $config->get('APP_URL')));
     // Comptes lecteurs (phase 15)
     $c->factory(\App\Readers\Accounts\Readers::class, fn (Container $c) => new \App\Readers\Accounts\Readers($c->get(PDO::class), $c->get(Clock::class), $c->get(Passwords::class), $c->get(OtpProvider::class), $c->get(Mailer::class), (string) $config->get('APP_URL')));
+    $c->factory(\App\Readers\Comments\Comments::class, fn (Container $c) => new \App\Readers\Comments\Comments($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), (string) $config->get('APP_KEY')));
+    $c->factory(\App\Readers\Comments\Http\CommentsController::class, fn (Container $c) => new \App\Readers\Comments\Http\CommentsController($c->get(\Slim\Views\Twig::class), $c->get(\App\Readers\Comments\Comments::class), $c->get(Session::class), $c->get(PDO::class), $c->get(\App\Public\ArticleUrls::class)));
+    $c->factory(\App\Readers\Comments\Http\ModerationController::class, fn (Container $c) => new \App\Readers\Comments\Http\ModerationController($c->get(BackOfficeView::class), $c->get(\App\Readers\Comments\Comments::class), $c->get(Session::class)));
     $c->factory(\App\Readers\Accounts\Http\AccountController::class, fn (Container $c) => new \App\Readers\Accounts\Http\AccountController($c->get(\Slim\Views\Twig::class), $c->get(\App\Readers\Accounts\Readers::class), $c->get(Session::class), $c->get(\App\Public\Listings::class)));
     $c->factory(\App\Public\Search::class, fn (Container $c) => new \App\Public\Search($c->get(PDO::class), $c->get(\App\Public\Listings::class)));
     // US18 : reprise des contenus (T068)

@@ -120,3 +120,24 @@
     });
   }
 })();
+
+// 4. Commentaires (US10) : la page reste en cache ; la liste et le formulaire arrivent après le texte.
+(function () {
+  'use strict';
+  var box = document.querySelector('[data-comments]');
+  if (!box || !window.fetch) return;
+  var load = function () {
+    fetch(box.getAttribute('data-comments'), { credentials: 'same-origin', headers: { Accept: 'text/html' } })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (html) {
+        if (!html) return;
+        var div = document.createElement('div');
+        div.className = 'comments__content';
+        div.innerHTML = html; // fragment produit par le site, texte des lecteurs échappé côté serveur
+        box.appendChild(div);
+        if (location.hash === '#commentaires') box.scrollIntoView();
+      })
+      .catch(function () {});
+  };
+  if (document.readyState === 'complete') load(); else window.addEventListener('load', load);
+})();

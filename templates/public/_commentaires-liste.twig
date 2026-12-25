@@ -1,0 +1,38 @@
+{% set en = lang == 'en' %}
+{% for f in flash %}<p class="notice notice--{{ f.kind }}" role="status">{{ f.message }}</p>{% endfor %}
+{% if comments %}
+<ol class="comments__list">
+  {% for c in comments %}
+  <li class="comment" id="commentaire-{{ c.id }}">
+    <p class="comment__meta"><strong>{{ c.reader_name ?: (en ? 'Former reader' : 'Ancien lecteur') }}</strong> · <time datetime="{{ c.created_at }}">{{ c.created_local }}</time></p>
+    <p class="comment__body">{{ c.body|nl2br }}</p>
+    {% if reader %}
+    <form method="post" action="{{ report_url }}{{ c.id }}" class="comment__report">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button type="submit" class="link-button">{{ en ? 'Report' : 'Signaler' }}</button>
+    </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="muted">{{ en ? 'No comment yet.' : 'Aucun commentaire pour le moment.' }}</p>
+{% endif %}
+
+{% if not open %}
+<p class="comments__closed">{{ en ? 'Comments are closed for this article.' : 'Les commentaires sont fermés pour cet article.' }}</p>
+{% elseif not reader %}
+<p><a href="{{ reader_urls.login }}" rel="nofollow">{{ en ? 'Sign in' : 'Connectez-vous' }}</a> {{ en ? 'or' : 'ou' }} <a href="{{ reader_urls.signup }}" rel="nofollow">{{ en ? 'create an account' : 'créez un compte' }}</a> {{ en ? 'to comment.' : 'pour commenter.' }}</p>
+{% elseif not verified %}
+<p><a href="{{ reader_urls.verify }}" rel="nofollow">{{ en ? 'Verify your e-mail and phone number' : 'Vérifiez votre e-mail et votre numéro' }}</a> {{ en ? 'to comment.' : 'pour commenter.' }}</p>
+{% else %}
+<form method="post" action="{{ post_url }}" class="comments__form">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="t" value="{{ token }}">
+  <p class="comments__trap" aria-hidden="true"><label>{{ en ? 'Leave empty' : 'Laisser vide' }} <input name="site" tabindex="-1" autocomplete="off"></label></p>
+  <label for="comment-body">{{ en ? 'Your comment' : 'Votre commentaire' }} <span class="hint">({{ en ? 'plain text, ' ~ max ~ ' characters max' : 'texte brut, ' ~ max ~ ' caractères au plus' }})</span></label>
+  <textarea id="comment-body" name="body" rows="5" maxlength="{{ max }}" required>{{ draft }}</textarea>
+  <p class="hint">{{ mode == 'apres' ? (en ? 'Your comment appears right away; moderators may remove it.' : 'Votre commentaire paraît tout de suite ; la modération peut le retirer.') : (en ? 'Your comment will appear once a moderator has read it.' : 'Votre commentaire paraîtra après relecture par la modération.') }}</p>
+  <button type="submit" class="btn">{{ en ? 'Post' : 'Publier' }}</button>
+</form>
+{% endif %}

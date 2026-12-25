@@ -111,6 +111,23 @@ return static function (App $app, Container $c): void {
             $app->post($u['profile'], fn ($rq, $rs) => $account()->profile($rq, $rs, $lang));
             $app->post($u['delete'], fn ($rq, $rs) => $account()->delete($rq, $rs, $lang));
         }
+
+        // Commentaires (US10) : fragment chargé après le texte (no-store), la page article reste en cache
+        $comments = fn () => $c->get(\App\Readers\Comments\Http\CommentsController::class);
+        foreach (['fr' => ['/commentaires', '/signalement/'], 'en' => ['/en/comments', '/report/']] as $lang => [$base, $report]) {
+            $app->get($base . '/{id:[0-9]+}', fn ($rq, $rs, $a) => $comments()->fragment($rq, $rs, $a, $lang));
+            $app->post($base . '/{id:[0-9]+}', fn ($rq, $rs, $a) => $comments()->store($rq, $rs, $a, $lang));
+            $app->post($base . $report . '{id:[0-9]+}', fn ($rq, $rs, $a) => $comments()->report($rq, $rs, $a, $lang));
+        }
+
+        // File de modération (US10) : modérateur, secrétariat, rédacteur en chef ; le DP consulte
+        $moderation = fn () => $c->get(\App\Readers\Comments\Http\ModerationController::class);
+        $app->group('/redaction/commentaires', function (Group $bo) use ($to, $can, $moderation) {
+            $bo->get('', $to($moderation, 'index'))->add($can('comments.read'));
+            $bo->post('/reglage', $to($moderation, 'settings'))->add($can('editorial.publish'));
+            $bo->post('/article/{id:[0-9]+}', $to($moderation, 'article'))->add($can('editorial.publish'));
+            $bo->post('/{id:[0-9]+}/{action:publier|refuser}', $to($moderation, 'act'))->add($can('comments.moderate'));
+        })->add(fn ($rq, $handler) => $c->get(RequireLogin::class)->process($rq, $handler));
     }
 
     // Plans de site, flux RSS et robots.txt (US8)

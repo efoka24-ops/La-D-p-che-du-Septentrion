@@ -1,0 +1,7 @@
+{# Commentaires (US10) : la page reste en cache ; site.js charge la liste et le formulaire après le texte. #}
+{% if features.enabled('v2') and not preview|default(null) and page.id|default(null) %}
+<section id="commentaires" class="comments wrap-narrow" aria-labelledby="comments-title" data-comments="{{ lang == 'en' ? '/en/comments/' : '/commentaires/' }}{{ page.id }}">
+  <h2 id="comments-title" class="section-title">{{ lang == 'en' ? 'Comments' : 'Commentaires' }}</h2>
+  <noscript><p class="muted">{{ lang == 'en' ? 'Enable JavaScript to read and post comments.' : 'Activez JavaScript pour lire et publier des commentaires.' }}</p></noscript>
+</section>
+{% endif %}

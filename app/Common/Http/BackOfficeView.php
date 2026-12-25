@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Common\Http;
 
 use App\Common\Auth\CurrentUser;
+use App\Common\Features;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Slim\Views\Twig;
@@ -15,7 +16,7 @@ use Slim\Views\Twig;
  */
 final class BackOfficeView
 {
-    /** Entrées du menu : [droit requis (« a|b » : l'un ou l'autre), lien, libellé]. Complété au fil des modules. */
+    /** Entrées du menu : [droit requis (« a|b » : l'un ou l'autre), lien, libellé, jalon facultatif]. Complété au fil des modules. */
     private const MENU = [
         ['editorial.read', '/redaction/tableau-de-bord', 'Tableau de bord'],
         ['editorial.read', '/redaction/articles', 'Articles'],
@@ -27,13 +28,14 @@ final class BackOfficeView
         ['editorial.review', '/redaction/auteurs', 'Auteurs'],
         ['sections.manage', '/redaction/rubriques', 'Rubriques'],
         ['reprise.follow|reprise.verify', '/redaction/reprise', 'Reprise'],
+        ['comments.read', '/redaction/commentaires', 'Commentaires', Features::V2],
         ['monetisation.read', '/redaction/monetisation', 'Abonnements & publicité'],
         ['monetisation.read', '/redaction/publicite', 'Campagnes publicitaires'],
         ['users.manage', '/redaction/utilisateurs', 'Utilisateurs & rôles'],
         ['audit.read', '/redaction/audit', 'Journal d’audit'],
     ];
 
-    public function __construct(private Twig $twig)
+    public function __construct(private Twig $twig, private ?Features $features = null)
     {
     }
 
@@ -44,7 +46,11 @@ final class BackOfficeView
         $path = $request->getUri()->getPath();
         $menu = [];
         if ($user instanceof CurrentUser) {
-            foreach (self::MENU as [$permission, $href, $label]) {
+            foreach (self::MENU as $entry) {
+                [$permission, $href, $label] = $entry;
+                if (isset($entry[3]) && !($this->features?->enabled($entry[3]) ?? false)) {
+                    continue; // jalon pas encore livré : entrée masquée
+                }
                 if (array_filter(explode('|', $permission), fn (string $p) => $user->can($p)) !== []) {
                     $menu[] = ['href' => $href, 'label' => $label, 'current' => str_starts_with($path, $href)];
                 }

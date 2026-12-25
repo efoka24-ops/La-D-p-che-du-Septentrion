@@ -115,8 +115,8 @@
 - [ ] T077 [US9] Registre des droits de réponse avec échéance et rappel
 
 ## Phase 17 : US10 Commentaires (P2)
-- [ ] T078 **[TDD]** [US10] Tests : nettoyage du commentaire (balises et scripts neutralisés, liens non cliquables, 2 000 caractères au plus), modération avant ou après, masquage au seuil de signalements, fermeture (FR-010, FR-022)
-- [ ] T079 [US10] Commentaires, anti-robot, file de modération pour le rôle Modérateur
+- [X] T078 **[TDD]** [US10] Tests : nettoyage du commentaire (balises et scripts neutralisés, liens non cliquables, 2 000 caractères au plus), modération avant ou après, masquage au seuil de signalements, fermeture (FR-010, FR-022)
+- [X] T079 [US10] Commentaires, anti-robot, file de modération pour le rôle Modérateur
 
 ## Phase 18 : US11 Lettres et alertes (P2)
 - [ ] T080 **[TDD]** [US11] Tests : double confirmation, désabonnement immédiat, envoi à 7 h heure du Cameroun, inscription ouverte aux non-abonnés (FR-011)
