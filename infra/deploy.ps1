@@ -15,6 +15,10 @@
             public/app-root.php indique au site où se trouve le code (-ServerAppPath, chemin absolu côté serveur).
    - Single : tout le projet dans -RemoteWebDir ; le .htaccess racine renvoie vers public/ et bloque le reste.
 
+  -Archive (Single seulement) : envoie les fichiers modifiés dans une seule archive zip, décompressée sur le
+  serveur par un script à usage unique protégé par le jeton de déploiement. Bien plus rapide quand l'hébergeur
+  limite le débit fichier par fichier (Camoo : une dizaine de secondes par fichier).
+
   Variables d'environnement attendues : DDS_FTP_HOST, DDS_FTP_USER, DDS_FTP_PASSWORD, DDS_DEPLOY_TOKEN.
 
 .EXAMPLE
@@ -29,6 +33,7 @@ param(
     [string]$ServerAppPath = '',
     [switch]$Ftps,
     [switch]$DryRun,
+    [switch]$Archive,
     [switch]$SkipMigrate
 )
 
@@ -97,7 +102,41 @@ foreach ($remote in $plan.Keys) {
 }
 Write-Host ("2/3 Envoi FTP : {0} fichier(s) modifié(s) sur {1}" -f $changed.Count, $plan.Count)
 
-if (-not $DryRun -and $changed.Count -gt 0) {
+if ($Archive -and $Layout -ne 'Single') { throw '-Archive ne fonctionne qu''en disposition Single.' }
+if ($Archive -and -not $DryRun -and $changed.Count -gt 0) {
+    if (-not $env:DDS_DEPLOY_TOKEN) { throw "Variable d'environnement manquante : DDS_DEPLOY_TOKEN" }
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $suffix = -join ((48..57) + (97..122) | Get-Random -Count 24 | ForEach-Object { [char]$_ })
+    $zipName = "envoi-$suffix.zip"
+    $zipPath = Join-Path $work $zipName
+    if (Test-Path $zipPath) { Remove-Item -Force $zipPath }
+    $zip = [System.IO.Compression.ZipFile]::Open($zipPath, 'Create')
+    try {
+        foreach ($remote in $changed) {
+            $entry = $remote.Substring($RemoteWebDir.Length).TrimStart('/')  # barres obliques, pas de \ (PowerShell 5.1)
+            [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $plan[$remote], $entry, 'Optimal') | Out-Null
+        }
+    } finally { $zip.Dispose() }
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $tokenHash = -join ($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($env:DDS_DEPLOY_TOKEN)) | ForEach-Object { $_.ToString('x2') })
+    $extractor = Join-Path $work "_extract-$suffix.php"
+    $code = (Get-Content (Join-Path $PSScriptRoot 'extract.php') -Raw -Encoding utf8).Replace('__TOKEN_HASH__', $tokenHash).Replace('__ARCHIVE__', $zipName)
+    [IO.File]::WriteAllText($extractor, $code, (New-Object System.Text.UTF8Encoding $false))  # sans BOM : declare(strict_types) doit venir en premier
+    Write-Host ("   Archive : {0:N0} Ko" -f ((Get-Item $zipPath).Length / 1KB))
+    $netrc = Join-Path $work 'netrc.tmp'
+    Set-Content -Path $netrc -Encoding ascii -Value ("machine {0} login {1} password {2}" -f $env:DDS_FTP_HOST, $env:DDS_FTP_USER, $env:DDS_FTP_PASSWORD)
+    try {
+        foreach ($pair in @(@($zipPath, "$RemoteWebDir/storage/$zipName"), @($extractor, "$RemoteWebDir/public/_extract-$suffix.php"))) {
+            $ErrorActionPreference = 'Continue'
+            & curl.exe --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors --ftp-create-dirs --netrc-file $netrc -T $pair[0] ("ftp://{0}{1}" -f $env:DDS_FTP_HOST, $pair[1])
+            $ErrorActionPreference = 'Stop'
+            if ($LASTEXITCODE -ne 0) { throw "Échec de l'envoi de $($pair[1]) (curl $LASTEXITCODE)" }
+        }
+    } finally { Remove-Item -Force -ErrorAction SilentlyContinue $netrc, $extractor, $zipPath }
+    $result = Invoke-RestMethod -Method Post -Uri ($SiteUrl.TrimEnd('/') + "/_extract-$suffix.php") -Headers @{ 'X-Deploy-Token' = $env:DDS_DEPLOY_TOKEN } -TimeoutSec 300
+    Write-Host "   Fichiers écrits sur le serveur : $($result.written)"
+    $current | ConvertTo-Json | Set-Content -Path $manifestPath -Encoding utf8
+} elseif (-not $DryRun -and $changed.Count -gt 0) {
     # Identifiants dans un fichier netrc temporaire plutôt que sur la ligne de commande
     $netrc = Join-Path $work 'netrc.tmp'
     Set-Content -Path $netrc -Encoding ascii -Value ("machine {0} login {1} password {2}" -f $env:DDS_FTP_HOST, $env:DDS_FTP_USER, $env:DDS_FTP_PASSWORD)

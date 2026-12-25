@@ -1,7 +1,7 @@
 # Apache (Camoo) : fichiers servis directement, le reste passe par index.php.
-Options -Indexes
+# Camoo refuse Options, DirectoryIndex et Expires* dans .htaccess (erreur 500) : les dossiers passent donc
+# par index.php (pas de liste de fichiers) et la durée de cache se règle avec mod_headers.
 AddDefaultCharset utf-8
-DirectoryIndex index.php
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
@@ -17,7 +17,6 @@ DirectoryIndex index.php
     RewriteRule ^ cache/%1/index.html [L]
 
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^ index.php [QSA,L]
 </IfModule>
 
@@ -33,14 +32,13 @@ DirectoryIndex index.php
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
 
-<IfModule mod_expires.c>
-    ExpiresActive On
-    ExpiresByType text/html "access plus 0 seconds"
-    ExpiresByType text/css "access plus 30 days"
-    ExpiresByType application/javascript "access plus 30 days"
-    ExpiresByType image/webp "access plus 1 year"
-    ExpiresByType image/jpeg "access plus 1 year"
-    ExpiresByType font/woff2 "access plus 1 year"
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+    <FilesMatch "\.(webp|jpe?g|png|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
 </IfModule>
 
 <IfModule mod_deflate.c>

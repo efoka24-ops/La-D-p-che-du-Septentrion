@@ -1,6 +1,6 @@
 # Si Camoo impose de déposer tout le projet dans la racine web (disposition Single de infra/deploy.ps1),
 # ce fichier renvoie vers public/ et interdit l'accès au code, à .env et à storage/.
-Options -Indexes
+# Pas d'Options ici : Camoo le refuse dans .htaccess (erreur 500).
 AddDefaultCharset utf-8
 
 <IfModule mod_rewrite.c>
