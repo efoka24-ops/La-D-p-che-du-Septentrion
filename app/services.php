@@ -46,7 +46,19 @@ use Slim\Views\Twig;
 return static function (Container $c, Config $config): void {
     // Intégrations
     $c->factory(OtpProvider::class, fn () => new TeeeOtpClient($config->get('TEEEOTP_URL', 'https://trugroup.cm/teeeotp'), $config->get('TEEEOTP_API_KEY')));
-    $c->factory(Mailer::class, fn () => new LogMailer(Kernel::ROOT . '/storage/logs/mail.log', $config->get('MAIL_FROM', 'redaction@localhost')));
+    // E-mails : envoi SMTP quand MAIL_HOST est renseigné, sinon écrits dans storage/logs/mail.log
+    $c->factory(Mailer::class, fn () => $config->get('MAIL_HOST')
+        ? new \App\Common\Mail\SmtpMailer(
+            (string) $config->get('MAIL_HOST'),
+            (int) $config->get('MAIL_PORT', '465'),
+            (string) $config->get('MAIL_ENCRYPTION', 'ssl'),
+            (string) $config->get('MAIL_USERNAME', ''),
+            (string) $config->get('MAIL_PASSWORD', ''),
+            (string) $config->get('MAIL_FROM', 'noreply@localhost'),
+            (string) $config->get('MAIL_FROM_NAME', 'La Dépêche du Septentrion'),
+            Kernel::ROOT . '/storage/logs/mail-errors.log',
+        )
+        : new LogMailer(Kernel::ROOT . '/storage/logs/mail.log', $config->get('MAIL_FROM', 'redaction@localhost')));
 
     // Comptes, code SMS, audit (US6)
     $c->factory(Passwords::class, fn () => new Passwords());

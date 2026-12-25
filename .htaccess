@@ -1,8 +1,20 @@
-# Si Camoo impose de déposer tout le projet dans la racine web, ce fichier renvoie vers public/
-# et interdit l'accès au code, à .env et à storage/.
+# Si Camoo impose de déposer tout le projet dans la racine web (disposition Single de infra/deploy.ps1),
+# ce fichier renvoie vers public/ et interdit l'accès au code, à .env et à storage/.
+Options -Indexes
+AddDefaultCharset utf-8
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^(app|bin|database|infra|specs|storage|templates|tests|vendor|\.git)(/|$) - [F,L]
     RewriteRule ^(\.env.*|composer\.(json|lock)|phpunit\.xml)$ - [F,L]
+
+    # Pages mises en cache (T053) : servies sans lancer PHP aux visiteurs anonymes
+    RewriteCond %{REQUEST_METHOD} =GET
+    RewriteCond %{QUERY_STRING} ^$
+    RewriteCond %{HTTP_COOKIE} !dds_session
+    RewriteCond %{REQUEST_URI} ^/?(.*?)/?$
+    RewriteCond %{DOCUMENT_ROOT}/public/cache/%1/index.html -f
+    RewriteRule ^ public/cache/%1/index.html [L]
+
     RewriteRule ^(?!public/)(.*)$ public/$1 [L]
 </IfModule>
