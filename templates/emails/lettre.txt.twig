@@ -1,0 +1,14 @@
+{% autoescape false %}{% set en = lang == 'en' %}{{ title }}{% if day %} — {{ day }}{% endif %}
+
+{% if intro %}{{ intro }}
+
+{% endif %}{% for a in articles %}{{ a.kicker ?: a.section_name }}
+{{ a.title }}
+{% if a.lede %}{{ a.lede }}
+{% endif %}{{ a.absolute_url }}
+
+{% endfor %}--
+La Dépêche du Septentrion — {{ home_url }}
+{{ en ? 'You receive this free newsletter because you subscribed to it. Unsubscribe immediately:' : 'Vous recevez cette lettre gratuite parce que vous vous y êtes inscrit. Se désabonner immédiatement :' }}
+{{ unsubscribe_url }}
+{% endautoescape %}

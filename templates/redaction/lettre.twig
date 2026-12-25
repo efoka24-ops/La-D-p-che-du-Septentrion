@@ -1,0 +1,36 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Lettre n° {{ edition.id }}{% endblock %}
+
+{% block content %}
+<p><a href="/redaction/lettres">← Lettres</a></p>
+<h1>{{ edition.kind == 'matin' ? 'Lettre du matin' : 'Lettre de rubrique' }} n° {{ edition.id }}</h1>
+<p class="hint">{{ labels[edition.status] }}{% if edition.send_at %} · envoi le {{ edition.send_at|local }}{% endif %} · envoyés {{ edition.sent }} / {{ edition.total }}{% if edition.failed %} · échecs {{ edition.failed }}{% endif %}</p>
+
+{% if editable %}
+<section class="card">
+  <form method="post" action="/redaction/lettres/{{ edition.id }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="field"><span>Jour d’envoi (7 h, heure du Cameroun)</span><input type="date" name="date" value="{{ date }}" required></label>
+    <label class="field"><span>Chapeau en français</span><textarea name="intro_fr" rows="3" maxlength="600">{{ edition.intro_fr }}</textarea></label>
+    <label class="field"><span>Chapeau en anglais</span><textarea name="intro_en" rows="3" maxlength="600">{{ edition.intro_en }}</textarea></label>
+    <fieldset>
+      <legend>Articles publiés, 12 au plus</legend>
+      {% for a in candidates %}
+        <label class="check"><input type="checkbox" name="article_ids[]" value="{{ a.id }}" {% if a.id in selected %}checked{% endif %}> {{ a.title }} <span class="hint">({{ a.section_name }}, {{ a.published_local }})</span></label>
+      {% endfor %}
+    </fieldset>
+    <button class="btn btn--ghost" type="submit" name="action" value="enregistrer">Enregistrer</button>
+    <button class="btn" type="submit" name="action" value="programmer">Programmer à 7 h</button>
+    <button class="btn btn--ghost" type="submit" name="action" value="annuler" formnovalidate>Annuler la lettre</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Aperçu</h2>
+  <nav class="tabs" aria-label="Langue"><a href="?langue=fr" {% if preview_lang == 'fr' %}aria-current="page"{% endif %}>Français</a><a href="?langue=en" {% if preview_lang == 'en' %}aria-current="page"{% endif %}>Anglais</a></nav>
+  <p><strong>Objet :</strong> {{ preview.subject }}</p>
+  <iframe title="Aperçu de la lettre" sandbox="" style="width:100%;min-height:600px;border:1px solid #ddd" srcdoc="{{ preview.html }}"></iframe>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Lettres{% endblock %}
+
+{% block content %}
+<h1>Lettres d’information</h1>
+<p class="hint">Inscrits confirmés :
+  {% for l in lists %}{{ l.name }} <strong>{{ counts[l.code]|default(0) }}</strong>{% if not loop.last %} · {% endif %}{% endfor %}.
+  Les lettres de rubrique partent seules à 7 h quand la rubrique a publié depuis la veille.</p>
+
+<section class="card">
+  <h2>Nouvelle lettre du matin</h2>
+  <form method="post" action="/redaction/lettres">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="field"><span>Jour d’envoi (7 h, heure du Cameroun)</span><input type="date" name="date" value="{{ tomorrow }}" required></label>
+    <label class="field"><span>Chapeau en français</span><textarea name="intro_fr" rows="3" maxlength="600"></textarea></label>
+    <label class="field"><span>Chapeau en anglais</span><textarea name="intro_en" rows="3" maxlength="600"></textarea></label>
+    <fieldset>
+      <legend>Articles publiés (3 derniers jours), 12 au plus</legend>
+      {% for a in candidates %}
+        <label class="check"><input type="checkbox" name="article_ids[]" value="{{ a.id }}"> {{ a.title }} <span class="hint">({{ a.section_name }}, {{ a.published_local }})</span></label>
+      {% else %}
+        <p class="muted">Aucun article publié ces 3 derniers jours.</p>
+      {% endfor %}
+    </fieldset>
+    <button class="btn btn--ghost" type="submit" name="action" value="enregistrer">Enregistrer le brouillon</button>
+    <button class="btn" type="submit" name="action" value="programmer">Programmer à 7 h</button>
+  </form>
+</section>
+
+<table class="table">
+  <thead><tr><th>Lettre</th><th>Envoi</th><th>État</th><th>Envoyés</th><th>Échecs</th></tr></thead>
+  <tbody>
+  {% for e in editions %}
+    <tr>
+      <td><a href="/redaction/lettres/{{ e.id }}">{{ e.kind == 'matin' ? 'Lettre du matin' : 'Lettre de rubrique' }} n° {{ e.id }}</a></td>
+      <td>{{ e.send_at ? e.send_at|local : '—' }}</td>
+      <td>{{ labels[e.status] }}</td>
+      <td>{{ e.sent }} / {{ e.total }}</td>
+      <td>{{ e.failed }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">Aucune lettre pour le moment.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

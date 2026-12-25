@@ -1,0 +1,26 @@
+{% set en = lang == 'en' %}<!doctype html>
+<html lang="{{ lang }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ title }}</title></head>
+<body style="margin:0;padding:0;background:#f4f1ea;font-family:Georgia,'Times New Roman',serif;color:#1c2a3a">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ea"><tr><td align="center" style="padding:16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff">
+  <tr><td style="padding:20px 24px;border-bottom:3px solid #c88a2c">
+    <a href="{{ home_url }}" style="color:#1c2a3a;text-decoration:none;font-size:24px;font-weight:bold">La Dépêche <span style="font-weight:normal">du Septentrion</span></a>
+    <p style="margin:6px 0 0;font-family:Arial,sans-serif;font-size:13px;color:#5b6573">{{ title }}{% if day %} · {{ day }}{% endif %}</p>
+  </td></tr>
+  {% if intro %}<tr><td style="padding:20px 24px 0;font-size:16px;line-height:1.5">{{ intro|nl2br }}</td></tr>{% endif %}
+  {% for a in articles %}
+  <tr><td style="padding:20px 24px 0">
+    <p style="margin:0 0 4px;font-family:Arial,sans-serif;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#a0201c">{{ a.kicker ?: a.section_name }}{% if a.sponsored %} · {{ en ? 'Sponsored' : 'Sponsorisé' }}{% endif %}</p>
+    <h2 style="margin:0 0 6px;font-size:20px;line-height:1.25"><a href="{{ a.absolute_url }}" style="color:#1c2a3a;text-decoration:none">{{ a.title }}</a></h2>
+    {% if a.lede %}<p style="margin:0;font-size:15px;line-height:1.5;color:#333">{{ a.lede }}</p>{% endif %}
+  </td></tr>
+  {% endfor %}
+  <tr><td style="padding:24px;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#5b6573;border-top:1px solid #e5e0d5">
+    {{ en ? 'You receive this free newsletter because you subscribed to it.' : 'Vous recevez cette lettre gratuite parce que vous vous y êtes inscrit.' }}
+    <a href="{{ unsubscribe_url }}" style="color:#5b6573">{{ en ? 'Unsubscribe immediately' : 'Se désabonner immédiatement' }}</a>
+  </td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>

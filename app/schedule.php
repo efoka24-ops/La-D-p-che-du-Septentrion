@@ -26,5 +26,8 @@ return static function (Container $c): array {
         // US9 : rappel la veille de l'échéance d'un droit de réponse
         ['name' => 'droits_de_reponse_rappel', 'every' => 3600, 'run' => fn () => $c->get(\App\Newsroom\Corrections\RightOfReply::class)->remindDue()],
         ['name' => 'audience_nuit', 'at' => '03:00', 'run' => fn () => $c->get(\App\Public\Metrics\Audience::class)->nightly()],
+        // US11 : lettre du matin programmée (partie à 7 h, heure du Cameroun) et lettres de rubrique de 7 h ; rien avant la V2
+        ['name' => 'lettres', 'every' => 50, 'run' => fn () => $c->get(\App\Common\Features::class)->enabled('v2') ? $c->get(\App\Readers\Newsletters\Editions::class)->startDue() : 0],
+        ['name' => 'lettres_rubrique', 'at' => \App\Readers\Newsletters\Editions::SEND_HOUR, 'run' => fn () => $c->get(\App\Common\Features::class)->enabled('v2') ? $c->get(\App\Readers\Newsletters\Editions::class)->sectionLetters() : 0],
     ];
 };

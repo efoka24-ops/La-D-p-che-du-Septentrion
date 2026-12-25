@@ -132,6 +132,9 @@
         {% if show_paid %}
           <label class="check"><input type="checkbox" name="paid" value="1" {% if article.paid %}checked{% endif %} {% if not editable %}disabled{% endif %}> Article payant</label>
         {% endif %}
+        {% if show_notify|default(false) %}
+          <label class="check"><input type="checkbox" name="notify" value="1" {% if article.notify %}checked{% endif %} {% if not editable or article.notified_at %}disabled{% endif %}> Envoyer une notification <span class="hint">({{ article.notified_at ? 'envoyée le ' ~ article.notified_at|local : 'alerte aux lecteurs inscrits, à la publication' }})</span></label>
+        {% endif %}
         <p class="hint">Créé par {{ article.created_by_name }} le {{ article.created_at|local }}.</p>
       </section>
 

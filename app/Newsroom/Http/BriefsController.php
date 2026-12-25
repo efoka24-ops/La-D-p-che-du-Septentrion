@@ -44,7 +44,7 @@ final class BriefsController
     {
         return $this->attempt($request, $response, function (CurrentUser $user, array $body) {
             $action = (string) ($body['action'] ?? 'brouillon');
-            $id = $this->briefs->create($user, $this->fields($body));
+            $id = $this->briefs->create($user, $this->fields($body, $user));
             if ($action === 'proposer') {
                 $this->briefs->propose($user, $id);
 
@@ -69,7 +69,7 @@ final class BriefsController
     public function update(ServerRequestInterface $request, ResponseInterface $response, array $args): ResponseInterface
     {
         return $this->attempt($request, $response, function (CurrentUser $user, array $body) use ($args) {
-            $this->briefs->update($user, (int) $args['id'], $this->fields($body));
+            $this->briefs->update($user, (int) $args['id'], $this->fields($body, $user));
 
             return 'Brève enregistrée.';
         });
@@ -105,10 +105,11 @@ final class BriefsController
      * @param array<string, mixed> $body
      * @return array<string, mixed>
      */
-    private function fields(array $body): array
+    private function fields(array $body, ?CurrentUser $user = null): array
     {
         $fields = array_intersect_key($body, array_flip(['text_fr', 'text_en', 'source', 'section_id']));
-        if ($this->features->enabled(Features::V2)) {
+        // « Envoyer une notification » : rédacteur en chef seul, à partir de la V2 (US11, scénario 4)
+        if ($this->features->enabled(Features::V2) && $user?->can('editorial.publish')) {
             $fields['notify'] = $body['notify'] ?? '';
         }
 

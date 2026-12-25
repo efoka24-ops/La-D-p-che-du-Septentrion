@@ -119,10 +119,10 @@
 - [X] T079 [US10] Commentaires, anti-robot, file de modération pour le rôle Modérateur
 
 ## Phase 18 : US11 Lettres et alertes (P2)
-- [ ] T080 **[TDD]** [US11] Tests : double confirmation, désabonnement immédiat, envoi à 7 h heure du Cameroun, inscription ouverte aux non-abonnés (FR-011)
-- [ ] T081 [US11] Interface d'envoi en masse et premier prestataire dans `app/Integrations/Mail/`
-- [ ] T082 [US11] Lettre du matin composée par la rédaction et lettres de rubrique, envoyées dans la langue de chaque inscrit
-- [ ] T083 [US11] Alertes : notifications web pour un article ou une brève (case « Envoyer une notification » de l'éditeur et de l'écran Fil info, rédacteur en chef seul, masquée avant la V2)
+- [X] T080 **[TDD]** [US11] Tests : double confirmation, désabonnement immédiat, envoi à 7 h heure du Cameroun, inscription ouverte aux non-abonnés (FR-011)
+- [X] T081 [US11] Interface d'envoi en masse et premier prestataire dans `app/Integrations/Mail/`
+- [X] T082 [US11] Lettre du matin composée par la rédaction et lettres de rubrique, envoyées dans la langue de chaque inscrit — lettres de rubrique : chaque jour à 7 h si la rubrique a publié depuis la veille
+- [X] T083 [US11] Alertes : notifications web pour un article ou une brève (case « Envoyer une notification » de l'éditeur et de l'écran Fil info, rédacteur en chef seul, masquée avant la V2) — notification sans contenu chiffré (VAPID, aucune bibliothèque) : le service worker lit public/alertes/derniere.json
 
 ## Phase 19 : US12 Abonnement (P2)
 - [ ] T084 [P] [US12] Migrations plans, subscriptions, renewal_requests, subscription_members, payments (moyen, justificatif, annulation), plan_prices, daily_editions (par langue) ; `subscriptions.prix garanti jusqu'au`, `subscriptions.comptes max du contrat`
