@@ -215,7 +215,13 @@ return static function (App $app, Container $c): void {
     });
 
     // Déploiement et installation sans SSH
-    $app->post('/_deploy/migrate', fn ($rq, $rs) => (new DeployController($c->get(Config::class), $c->get(Migrator::class), [\App\Kernel::ROOT . '/storage/cache/twig', (string) $c->get(Config::class)->get('PAGE_CACHE_DIR')]))->migrate($rq, $rs));
+    $deploy = fn () => new DeployController($c->get(Config::class), $c->get(Migrator::class), [\App\Kernel::ROOT . '/storage/cache/twig', (string) $c->get(Config::class)->get('PAGE_CACHE_DIR')]);
+    $app->post('/_deploy/migrate', fn ($rq, $rs) => $deploy()->migrate($rq, $rs));
+    $app->post('/_deploy/demo', fn ($rq, $rs) => $deploy()->demo($rq, $rs, fn () => new \App\Common\Demo\DemoContent(
+        $c->get(PDO::class), $c->get(\App\Common\Auth\Users::class), $c->get(\App\Newsroom\Sections\Sections::class), $c->get(\App\Newsroom\Media\MediaLibrary::class),
+        $c->get(\App\Newsroom\Articles\Articles::class), $c->get(\App\Newsroom\Workflow::class), $c->get(\App\Newsroom\FrontPage::class), $c->get(\App\Newsroom\Briefs\Briefs::class),
+        \App\Kernel::ROOT . '/storage/cache',
+    )));
     $app->get('/installation/{jeton}', $to($installation, 'show'));
     $app->post('/installation/{jeton}', $to($installation, 'install'));
 

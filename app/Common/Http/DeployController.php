@@ -44,6 +44,37 @@ final class DeployController
         return $this->json($response, ['applied' => $applied]);
     }
 
+    /**
+     * Contenu de démonstration avant le lancement (POST /_deploy/demo, champ « step ») : voir
+     * App\Common\Demo\DemoContent. Même jeton que les migrations.
+     *
+     * @param \Closure(): \App\Common\Demo\DemoContent $demo
+     */
+    public function demo(ServerRequestInterface $request, ResponseInterface $response, \Closure $demo): ResponseInterface
+    {
+        $expected = $this->config->get('DEPLOY_TOKEN');
+        if ($expected === '') {
+            throw new HttpNotFoundException($request);
+        }
+        if (!hash_equals($expected, $request->getHeaderLine('X-Deploy-Token'))) {
+            return $this->json($response->withStatus(403), ['error' => 'jeton refusé']);
+        }
+        $step = (string) (((array) $request->getParsedBody())['step'] ?? '');
+        @set_time_limit(120);
+        try {
+            $result = $demo()->run($step);
+        } catch (\InvalidArgumentException $e) {
+            return $this->json($response->withStatus(400), ['error' => $e->getMessage(), 'steps' => \App\Common\Demo\DemoContent::steps()]);
+        } catch (\Throwable $e) {
+            return $this->json($response->withStatus(500), ['error' => $e->getMessage()]);
+        }
+        foreach ($this->cacheDirs as $dir) {
+            self::clear($dir);
+        }
+
+        return $this->json($response, ['step' => $step] + $result);
+    }
+
     /** Vide un dossier sans le supprimer (garde .gitkeep). */
     public static function clear(string $dir): void
     {
