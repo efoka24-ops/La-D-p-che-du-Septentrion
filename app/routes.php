@@ -41,6 +41,7 @@ return static function (App $app, Container $c): void {
     $to = fn (Closure $make, string $method) => fn ($rq, $rs, array $args = []) => $make()->$method($rq, $rs, $args);
 
     $home = fn () => new HomeController($c->get(Twig::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\FrontPage::class), $c->get(\App\Newsroom\Briefs\Briefs::class));
+    $sectionPages = fn () => new \App\Public\SectionController($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Public\ArticlePage::class), $c->get(\App\Public\ArticleUrls::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class));
     $briefs = fn () => new \App\Newsroom\Http\BriefsController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(\App\Common\Features::class), $c->get(Session::class));
     $pages = fn () => new \App\Public\TaxonomyPages($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\Taxonomy\Authors::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class));
     $login = fn () => new LoginController(
@@ -69,16 +70,19 @@ return static function (App $app, Container $c): void {
     );
     $sections = fn () => new \App\Newsroom\Http\SectionsController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Sections\Sections::class), $c->get(\App\Newsroom\Taxonomy\Tags::class), $c->get(PDO::class), $c->get(Session::class));
 
-    // Site public, français à la racine, anglais sous /en/
-    $app->get('/', fn ($rq, $rs) => $home()->index($rq, $rs, 'fr'));
-    $app->get('/en/', fn ($rq, $rs) => $home()->index($rq, $rs, 'en'));
+    // Site public, français à la racine, anglais sous /en/ ; pages mises en cache pour Apache (T053)
+    $cache = fn ($rq, $handler) => $c->get(\App\Common\Cache\CacheMiddleware::class)->process($rq, $handler);
     $app->redirect('/en', '/en/', 301);
-    foreach (['fr', 'en'] as $lang) {
-        $app->get(\App\Public\Urls::page($lang, 'fil-info'), fn ($rq, $rs) => $home()->wire($rq, $rs, $lang));
-        $app->get(\App\Public\Urls::page($lang, 'auteur') . '/{slug}', fn ($rq, $rs, $a) => $pages()->author($rq, $rs, $a, $lang));
-        $app->get(\App\Public\Urls::page($lang, 'tag') . '/{slug}', fn ($rq, $rs, $a) => $pages()->tag($rq, $rs, $a, $lang));
-        $app->get(\App\Public\Urls::page($lang, 'dossier') . '/{slug}', fn ($rq, $rs, $a) => $pages()->dossier($rq, $rs, $a, $lang));
-    }
+    $app->group('', function (Group $site) use ($home, $pages) {
+        $site->get('/', fn ($rq, $rs) => $home()->index($rq, $rs, 'fr'));
+        $site->get('/en/', fn ($rq, $rs) => $home()->index($rq, $rs, 'en'));
+        foreach (['fr', 'en'] as $lang) {
+            $site->get(\App\Public\Urls::page($lang, 'fil-info'), fn ($rq, $rs) => $home()->wire($rq, $rs, $lang));
+            $site->get(\App\Public\Urls::page($lang, 'auteur') . '/{slug}', fn ($rq, $rs, $a) => $pages()->author($rq, $rs, $a, $lang));
+            $site->get(\App\Public\Urls::page($lang, 'tag') . '/{slug}', fn ($rq, $rs, $a) => $pages()->tag($rq, $rs, $a, $lang));
+            $site->get(\App\Public\Urls::page($lang, 'dossier') . '/{slug}', fn ($rq, $rs, $a) => $pages()->dossier($rq, $rs, $a, $lang));
+        }
+    })->add($cache);
 
     // Supervision : répond sans toucher à la base
     $app->get('/sante', function ($rq, $rs) {
@@ -170,4 +174,13 @@ return static function (App $app, Container $c): void {
 
         $bo->get('/audit', $to($audit, 'index'))->add($can('audit.read'));
     })->add(fn ($rq, $handler) => $c->get(RequireLogin::class)->process($rq, $handler));
+
+    // Rubriques et articles en dernier : toute adresse fixe d'un ou deux segments doit être déclarée avant (FastRoute)
+    $app->group('', function (Group $site) use ($sectionPages) {
+        $slug = '{section:[a-z0-9-]+}';
+        $site->get('/en/' . $slug, fn ($rq, $rs, $a) => $sectionPages()->section($rq, $rs, $a, 'en'));
+        $site->get('/en/' . $slug . '/{slug:[a-z0-9-]+}', fn ($rq, $rs, $a) => $sectionPages()->child($rq, $rs, $a, 'en'));
+        $site->get('/' . $slug, fn ($rq, $rs, $a) => $sectionPages()->section($rq, $rs, $a, 'fr'));
+        $site->get('/' . $slug . '/{slug:[a-z0-9-]+}', fn ($rq, $rs, $a) => $sectionPages()->child($rq, $rs, $a, 'fr'));
+    })->add($cache);
 };

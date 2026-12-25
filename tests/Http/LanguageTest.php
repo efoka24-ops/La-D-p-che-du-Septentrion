@@ -86,7 +86,7 @@ final class LanguageTest extends AppTestCase
             self::assertMatchesRegularExpression('#<link rel="alternate" hreflang="en" href="[^"]*/en/"#', $html);
             self::assertStringContainsString('hreflang="x-default"', $html);
         }
-        self::assertStringContainsString('href="/en/economy/"', $this->body($en), 'menu anglais');
+        self::assertStringContainsString('href="/en/economy"', $this->body($en), 'menu anglais');
     }
 
     public function testNoLanguageCookie(): void

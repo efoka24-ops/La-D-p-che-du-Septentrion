@@ -18,12 +18,12 @@ final class SocleTest extends AppTestCase
         $fr = $this->request('GET', '/');
         self::assertSame(200, $fr->getStatusCode());
         self::assertStringContainsString('<html lang="fr">', $this->body($fr));
-        self::assertStringContainsString('href="/politique/"', $this->body($fr));
+        self::assertStringContainsString('href="/politique"', $this->body($fr));
 
         $en = $this->request('GET', '/en/');
         self::assertSame(200, $en->getStatusCode());
         self::assertStringContainsString('<html lang="en">', $this->body($en));
-        self::assertStringContainsString('href="/en/politics/"', $this->body($en));
+        self::assertStringContainsString('href="/en/politics"', $this->body($en));
     }
 
     public function testUnknownPageIsA404InTheVisitorLanguage(): void
@@ -52,9 +52,9 @@ final class SocleTest extends AppTestCase
 
     public function testMilestoneGateHidesRoutes(): void
     {
-        $this->app()->get('/abonnement', fn ($rq, $rs) => $rs)->add(new FeatureGate(new Features(), Features::V2));
+        $this->app()->get('/_abonnement', fn ($rq, $rs) => $rs)->add(new FeatureGate(new Features(), Features::V2));
 
-        self::assertSame(404, $this->request('GET', '/abonnement')->getStatusCode());
+        self::assertSame(404, $this->request('GET', '/_abonnement')->getStatusCode());
     }
 
     public function testDeployEndpointIsAbsentWithoutToken(): void

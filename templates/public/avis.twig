@@ -1,0 +1,14 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+
+{% block title %}{{ en ? 'Article withdrawn' : 'Article retiré' }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+<section class="notice-page">
+  <p class="kicker">{{ en ? 'Notice' : 'Avis de la rédaction' }}</p>
+  <h1 class="headline">{{ en ? 'Article withdrawn' : 'Article retiré' }}</h1>
+  <p class="lede">{{ notice }}</p>
+  <p><a href="{{ en ? '/en/' : '/' }}">{{ en ? 'Back to the front page' : 'Retour à l’accueil' }}</a></p>
+</section>
+{% endblock %}

@@ -44,7 +44,7 @@
 - [X] T030 **[TDD]** [US3] Tests : publication programmée à 1 minute près, cron manqué rattrapé (FR-004, SC-003)
 - [X] T031 [US3] Publication programmée par cron et vérification à la requête
 - [X] T032 [US3] Liste des articles (écran BO-Articles) : onglets par statut, filtres, actions en lot limitées, renvois motivés, articles « prioritaires » en tête de la file de relecture ; sans les brèves ; vue mobile « À valider » avec « Valider et publier » (écran BO-Mobile)
-- [ ] T033 [US3] Dépublication motivée, un article à la fois, avec page d'avis
+- [X] T033 [US3] Dépublication motivée, un article à la fois, avec page d'avis
 - [X] T034 [US3] Corbeille des brouillons : restauration sous 30 jours, purge par cron
 
 ## Phase 5 : US5 Médiathèque (P1)
@@ -71,10 +71,10 @@
 - [X] T049 [US17] Onglets Français et Anglais dans l'éditeur (écran BO-Editeur) avec état « relu » par langue et délai de traduction sur le tableau de bord ; deux champs dans la saisie des brèves (BO-FilInfo, Brève express)
 
 ## Phase 9 : US1 Site public (P1)
-- [ ] T050 [US1] Accueil, rubrique, article, page auteur et mot-clé (FR-001), d'après les écrans Main, Rubrique, Article, Mobile-Accueil, Mobile-Article, dans `app/Public/` et `templates/public/`
+- [X] T050 [US1] Accueil, rubrique, article, page auteur et mot-clé (FR-001), d'après les écrans Main, Rubrique, Article, Mobile-Accueil, Mobile-Article, dans `app/Public/` et `templates/public/`
 - [ ] T051 [US17] Traductions de l'interface publique (symfony/translation), routes `/en/`, sélecteur de langue vers la page équivalente, rubriques et pages fixes en anglais
-- [ ] T052 **[TDD]** [US1] Tests : non publié, programmé et dépublié invisibles ; invalidation du cache à chaque changement
-- [ ] T053 [US1] Cache HTML servi par Apache et invalidation ciblée dans `app/Common/Cache/`
+- [X] T052 **[TDD]** [US1] Tests : non publié, programmé et dépublié invisibles ; invalidation du cache à chaque changement
+- [X] T053 [US1] Cache HTML servi par Apache et invalidation ciblée dans `app/Common/Cache/`
 - [ ] T054 **[TDD]** [US1] Mesure sans cookie (lecture, lecture complète) : balise vers un fichier horaire sans base de données (ou journal d'accès d'Apache selon T006), import toutes les 5 min vers `page_views_hourly`, agrégat nocturne vers `page_views_daily`, bloc « Les plus lus » sur 24 h glissantes recalculé toutes les 15 min (FR-015) ; test : aucun cookie ni identifiant posé
 - [ ] T055 [US1] Images adaptées à l'écran, chargement différé, polices locales (SC-001)
 - [ ] T056 [US1] Test de charge : 500 lectures simultanées sur la préproduction, balise de mesure comprise (SC-005) dans `tests/load/`

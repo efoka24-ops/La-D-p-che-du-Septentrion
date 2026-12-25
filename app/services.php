@@ -100,6 +100,13 @@ return static function (Container $c, Config $config): void {
         });
         // Le circuit réagit à chaque modification du contenu (relecture, reprise, correction)
         $articles->onChange(fn (array $article, $user, array $fields) => $c->get(Workflow::class)->contentChanged($article, $user, $fields));
+        // Article publié corrigé : sa page se régénère dans les langues touchées (T053)
+        $articles->onChange(function (array $article, $user, array $fields) use ($c) {
+            if ($article['status'] === \App\Newsroom\Articles\Status::PUBLIE) {
+                $langs = array_values(array_unique(array_map(fn ($f) => str_contains($f, '.') ? substr($f, 0, 2) : 'all', $fields)));
+                $c->get(\App\Common\Cache\CacheInvalidator::class)->article((int) $article['id'], in_array('all', $langs, true) ? ['fr', 'en'] : $langs);
+            }
+        });
         // Adresse d'un article déjà publié modifiée (slug, rubrique) : l'ancienne redirige (FR-008)
         $articles->beforeChange(function (int $id) use ($c, $articles) {
             if (($articles->find($id)['first_published_at'] ?? null) === null) {
@@ -115,6 +122,10 @@ return static function (Container $c, Config $config): void {
     $c->factory(Workflow::class, function (Container $c) {
         $workflow = new Workflow($c->get(PDO::class), $c->get(Clock::class), $c->get(Articles::class), $c->get(AuditLog::class), $c->get(SectionAccess::class));
         $workflow->addCheck(fn (array $article, array $translations) => $c->get(MediaLibrary::class)->problemsFor($article, $translations));
+        foreach (['published', 'unpublished'] as $event) {
+            $workflow->on($event, fn (array $article) => $c->get(\App\Common\Cache\CacheInvalidator::class)->article((int) $article['id']));
+        }
+        $workflow->on('moved', fn (array $article) => $c->get(\App\Common\Cache\CacheInvalidator::class)->article((int) $article['id'], ['fr', 'en'], [(int) $article['previous_section_id']]));
         $workflow->on('moved', function (array $article) use ($c) {
             if ($article['first_published_at'] !== null) {
                 $urls = $c->get(ArticleUrls::class);
@@ -138,12 +149,32 @@ return static function (Container $c, Config $config): void {
     $c->factory(ArticlePage::class, fn (Container $c) => new ArticlePage($c->get(PDO::class), $c->get(BlockRenderer::class), $c->get(MediaLibrary::class)->resolver()));
     $c->factory(Redirects::class, fn (Container $c) => new Redirects($c->get(PDO::class), $c->get(Clock::class)));
     $c->factory(ArticleUrls::class, fn (Container $c) => new ArticleUrls($c->get(PDO::class)));
-    $c->factory(Sections::class, fn (Container $c) => new Sections($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class), $c->get(ArticleUrls::class)));
+    $c->factory(Sections::class, function (Container $c) {
+        $sections = new Sections($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class), $c->get(ArticleUrls::class));
+        $sections->onChange(fn () => $c->get(\App\Common\Cache\CacheInvalidator::class)->all()); // menu de toutes les pages
+
+        return $sections;
+    });
     $c->factory(\App\Public\Listings::class, fn (Container $c) => new \App\Public\Listings($c->get(PDO::class)));
-    $c->factory(\App\Newsroom\FrontPage::class, fn (Container $c) => new \App\Newsroom\FrontPage($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(\App\Public\Listings::class)));
+    $c->factory(\App\Newsroom\FrontPage::class, function (Container $c) {
+        $front = new \App\Newsroom\FrontPage($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(\App\Public\Listings::class));
+        $front->onChange(fn () => $c->get(\App\Common\Cache\CacheInvalidator::class)->home());
+
+        return $front;
+    });
     $c->factory(\App\Newsroom\Taxonomy\Authors::class, fn (Container $c) => new \App\Newsroom\Taxonomy\Authors($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class)));
     $c->factory(\App\Newsroom\Taxonomy\Dossiers::class, fn (Container $c) => new \App\Newsroom\Taxonomy\Dossiers($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class)));
     $c->factory(\App\Newsroom\Articles\ArticleLinks::class, fn (Container $c) => new \App\Newsroom\Articles\ArticleLinks($c->get(Articles::class), $c->get(Tags::class), $c->get(\App\Newsroom\Taxonomy\Authors::class), $c->get(AuditLog::class)));
-    $c->factory(\App\Newsroom\Briefs\Briefs::class, fn (Container $c) => new \App\Newsroom\Briefs\Briefs($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(HtmlCleaner::class)));
+    $c->factory(\App\Newsroom\Briefs\Briefs::class, function (Container $c) {
+        $briefs = new \App\Newsroom\Briefs\Briefs($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(HtmlCleaner::class));
+        $briefs->onChange(fn () => $c->get(\App\Common\Cache\CacheInvalidator::class)->wire());
+
+        return $briefs;
+    });
+    $c->factory(\App\Common\Cache\PageCache::class, fn () => new \App\Common\Cache\PageCache(
+        (string) $config->get('PAGE_CACHE_DIR', $config->get('APP_ENV') === 'test' ? '' : Kernel::ROOT . '/public/cache'),
+    ));
+    $c->factory(\App\Common\Cache\CacheMiddleware::class, fn (Container $c) => new \App\Common\Cache\CacheMiddleware($c->get(\App\Common\Cache\PageCache::class), $c->get(Session::class)));
+    $c->factory(\App\Common\Cache\CacheInvalidator::class, fn (Container $c) => new \App\Common\Cache\CacheInvalidator($c->get(\App\Common\Cache\PageCache::class), $c->get(ArticleUrls::class), $c->get(PDO::class)));
     $c->factory(Tags::class, fn (Container $c) => new Tags($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class)));
 };

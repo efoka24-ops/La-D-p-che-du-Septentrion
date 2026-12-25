@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Public;
+
+use App\Newsroom\Articles\Status;
+use App\Newsroom\Taxonomy\Dossiers;
+use PDO;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Slim\Exception\HttpNotFoundException;
+use Slim\Views\Twig;
+
+/**
+ * Pages de rubrique, de sous-rubrique et d'article (T050, US1). Un article vit sous sa rubrique
+ * de premier niveau ; /{rubrique}/{x} est une sous-rubrique si elle existe, sinon un article.
+ */
+final class SectionController
+{
+    public const PER_PAGE = 20;
+
+    public function __construct(
+        private Twig $view,
+        private PDO $pdo,
+        private Listings $listings,
+        private ArticlePage $page,
+        private ArticleUrls $urls,
+        private Dossiers $dossiers,
+    ) {
+    }
+
+    /** @param array<string, string> $args */
+    public function section(ServerRequestInterface $request, ResponseInterface $response, array $args, string $lang): ResponseInterface
+    {
+        $section = $this->findSection($args['section'], null, $lang) ?? throw new HttpNotFoundException($request);
+
+        return $this->listing($request, $response, $section, null, $lang);
+    }
+
+    /** @param array<string, string> $args */
+    public function child(ServerRequestInterface $request, ResponseInterface $response, array $args, string $lang): ResponseInterface
+    {
+        $top = $this->findSection($args['section'], null, $lang) ?? throw new HttpNotFoundException($request);
+        $sub = $this->findSection($args['slug'], (int) $top['id'], $lang);
+        if ($sub !== null) {
+            return $this->listing($request, $response, $top, $sub, $lang);
+        }
+
+        return $this->article($request, $response, $top, $args['slug'], $lang);
+    }
+
+    /**
+     * @param array<string, mixed> $top
+     * @param array<string, mixed>|null $sub
+     */
+    private function listing(ServerRequestInterface $request, ResponseInterface $response, array $top, ?array $sub, string $lang): ResponseInterface
+    {
+        $page = max(1, (int) ($request->getQueryParams()['page'] ?? 1));
+        $current = $sub ?? $top;
+        $ids = $sub ? [(int) $sub['id']] : [(int) $top['id'], ...array_map(fn ($c) => (int) $c['id'], $this->children((int) $top['id'], $lang))];
+        $items = $this->listings->cards($lang, '', 'a.section_id IN (' . implode(',', $ids) . ')', [], limit: self::PER_PAGE + 1, offset: ($page - 1) * self::PER_PAGE);
+        if ($page > 1 && $items === []) {
+            throw new HttpNotFoundException($request);
+        }
+        $base = $this->urls->sectionPath((int) $current['id'], $lang);
+        $other = $lang === 'en' ? 'fr' : 'en';
+
+        return $this->view->render($response, 'public/rubrique.twig', [
+            'lang' => $lang,
+            'sections' => $this->listings->menu($lang),
+            'section' => ['name' => $current["name_$lang"], 'description' => $current["description_$lang"] ?? '', 'url' => $base],
+            'parent' => $sub ? ['name' => $top["name_$lang"], 'url' => $this->urls->sectionPath((int) $top['id'], $lang)] : null,
+            'children' => array_map(fn ($c) => ['name' => $c["name_$lang"], 'url' => $this->urls->sectionPath((int) $c['id'], $lang), 'current' => $sub && (int) $sub['id'] === (int) $c['id']], $this->children((int) $top['id'], $lang)),
+            'items' => array_slice($items, 0, self::PER_PAGE),
+            'dossiers' => $page === 1 ? $this->dossiers->forSection((int) $current['id'], $lang) : [],
+            'page' => $page,
+            'previous_page' => $page > 1 ? $base . ($page > 2 ? '?page=' . ($page - 1) : '') : null,
+            'next_page' => count($items) > self::PER_PAGE ? $base . '?page=' . ($page + 1) : null,
+            'alternates' => [$lang => $base, $other => $this->urls->sectionPath((int) $current['id'], $other)],
+        ]);
+    }
+
+    /** @param array<string, mixed> $top */
+    private function article(ServerRequestInterface $request, ResponseInterface $response, array $top, string $slug, string $lang): ResponseInterface
+    {
+        $stmt = $this->pdo->prepare('SELECT a.*, t.id AS translation_id FROM article_translations t JOIN articles a ON a.id = t.article_id WHERE t.lang = ? AND t.slug = ?');
+        $stmt->execute([$lang, $slug]);
+        $article = $stmt->fetch() ?: throw new HttpNotFoundException($request);
+        $urls = $this->urls->forArticle((int) $article['id']);
+        $own = $urls["article:{$article['id']}:$lang"] ?? null;
+
+        if ($article['status'] === Status::DEPUBLIE) {
+            return $this->notice($response, $article, $lang, $urls);
+        }
+        if ($article['status'] !== Status::PUBLIE) {
+            throw new HttpNotFoundException($request);
+        }
+        if ($own !== null && $own !== $request->getUri()->getPath()) {
+            return $response->withStatus(301)->withHeader('Location', $own); // rubrique changée
+        }
+        $translation = $this->pdo->query('SELECT * FROM article_translations WHERE id = ' . (int) $article['translation_id'])->fetch();
+
+        return $this->view->render($response, 'public/article.twig', [
+            'lang' => $lang,
+            'sections' => $this->listings->menu($lang),
+            'page' => $this->page->build($article, $translation, $lang),
+            'alternates' => $this->alternates($article, $urls),
+        ]);
+    }
+
+    /**
+     * Article dépublié : l'adresse affiche l'avis de la rédaction (T033, US3 scénario 5).
+     *
+     * @param array<string, mixed> $article
+     * @param array<string, string> $urls
+     */
+    private function notice(ResponseInterface $response, array $article, string $lang, array $urls): ResponseInterface
+    {
+        $default = $lang === 'en' ? 'This article has been withdrawn by the newsroom.' : 'Cet article a été retiré par la rédaction.';
+
+        return $this->view->render($response->withStatus(410)->withHeader('X-Robots-Tag', 'noindex'), 'public/avis.twig', [
+            'lang' => $lang,
+            'sections' => $this->listings->menu($lang),
+            'notice' => $article["unpublish_notice_$lang"] ?: $default,
+            'alternates' => $this->alternates($article, $urls),
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $article
+     * @param array<string, string> $urls
+     * @return array{fr: string, en: string}
+     */
+    private function alternates(array $article, array $urls): array
+    {
+        return ['fr' => $urls["article:{$article['id']}:fr"] ?? '/', 'en' => $urls["article:{$article['id']}:en"] ?? '/en/'];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function findSection(string $slug, ?int $parent, string $lang): ?array
+    {
+        $column = $lang === 'en' ? 'slug_en' : 'slug_fr';
+        $stmt = $this->pdo->prepare("SELECT * FROM sections WHERE $column = ? AND " . ($parent === null ? 'parent_id IS NULL' : 'parent_id = ' . $parent));
+        $stmt->execute([$slug]);
+
+        return $stmt->fetch() ?: null;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function children(int $id, string $lang): array
+    {
+        return $this->pdo->query("SELECT * FROM sections WHERE parent_id = $id AND visible = 1 ORDER BY menu_order, id")->fetchAll();
+    }
+}

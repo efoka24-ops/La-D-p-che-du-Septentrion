@@ -1,0 +1,56 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+
+{% block title %}{{ section.name }}{% if page > 1 %} · {{ en ? 'page' : 'page' }} {{ page }}{% endif %} · La Dépêche du Septentrion{% endblock %}
+
+{% block meta %}
+  <meta name="description" content="{{ (section.description ?: section.name)|striptags|slice(0, 160) }}">
+  {% if page > 1 %}<meta name="robots" content="noindex, follow">{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="listing">
+  <header class="listing__head">
+    {% if parent %}<p class="kicker"><a href="{{ parent.url }}">{{ parent.name }}</a></p>{% endif %}
+    <h1 class="headline">{{ section.name }}</h1>
+    {% if section.description %}<p class="lede">{{ section.description }}</p>{% endif %}
+    {% if children %}
+    <nav class="subsections" aria-label="{{ en ? 'Subsections' : 'Sous-rubriques' }}">
+      <ul>
+        {% if parent %}<li><a href="{{ parent.url }}">{{ en ? 'All' : 'Tout' }}</a></li>{% endif %}
+        {% for c in children %}<li><a href="{{ c.url }}" {% if c.current %}aria-current="page"{% endif %}>{{ c.name }}</a></li>{% endfor %}
+      </ul>
+    </nav>
+    {% endif %}
+  </header>
+
+  {% if dossiers %}
+  <aside class="dossiers">
+    <h2 class="section-title">{{ en ? 'In depth' : 'Dossiers' }}</h2>
+    <ul>{% for d in dossiers %}<li><a href="{{ d.url }}">{{ d.title }}</a></li>{% endfor %}</ul>
+  </aside>
+  {% endif %}
+
+  {% if items %}
+  <ol class="cards">
+    {% for a in items %}
+    <li class="card-article">
+      <p class="kicker">{{ a.kicker ?: a.section_name }}</p>
+      <h2 class="card-article__title"><a href="{{ a.url }}">{{ a.title }}</a></h2>
+      {% if a.lede %}<p>{{ a.lede }}</p>{% endif %}
+      <p class="meta"><time datetime="{{ a.published_at }}">{{ a.published_local }}</time></p>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">{{ en ? 'No article yet.' : 'Aucun article pour le moment.' }}</p>
+  {% endif %}
+
+  {% if previous_page or next_page %}
+  <nav class="pager" aria-label="{{ en ? 'Pages' : 'Pages' }}">
+    {% if previous_page %}<a href="{{ previous_page }}" rel="prev">← {{ en ? 'Newer' : 'Plus récents' }}</a>{% endif %}
+    {% if next_page %}<a href="{{ next_page }}" rel="next">{{ en ? 'Older' : 'Plus anciens' }} →</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

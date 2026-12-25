@@ -21,18 +21,18 @@ final class Listings
      * @param list<mixed> $params
      * @return list<array<string, mixed>>
      */
-    public function cards(string $lang, string $join = '', string $where = '1 = 1', array $params = [], string $order = 'a.published_at DESC', int $limit = 20): array
+    public function cards(string $lang, string $join = '', string $where = '1 = 1', array $params = [], string $order = 'a.first_published_at DESC, a.id DESC', int $limit = 20, int $offset = 0): array
     {
         $lang = $lang === 'en' ? 'en' : 'fr';
         $stmt = $this->pdo->prepare(
-            "SELECT a.id, a.published_at, a.paid, a.hero_media_id, t.kicker, t.title, t.lede, t.slug,
+            "SELECT a.id, a.first_published_at AS published_at, a.paid, a.hero_media_id, t.kicker, t.title, t.lede, t.slug,
                     COALESCE(p.slug_$lang, s.slug_$lang) AS top_slug, s.name_$lang AS section_name
              FROM articles a
              JOIN article_translations t ON t.article_id = a.id AND t.lang = ?
              JOIN sections s ON s.id = a.section_id LEFT JOIN sections p ON p.id = s.parent_id
              $join
              WHERE a.status = 'publie' AND t.slug IS NOT NULL AND t.title <> '' AND ($where)
-             ORDER BY $order LIMIT " . max(1, $limit)
+             ORDER BY $order LIMIT " . max(1, $limit) . ' OFFSET ' . max(0, $offset)
         );
         $stmt->execute([$lang, ...$params]);
 
@@ -57,7 +57,7 @@ final class Listings
     /** @return list<array<string, mixed>> dans l'ordre choisi pour le dossier */
     public function byDossier(int $dossierId, string $lang): array
     {
-        return $this->cards($lang, 'JOIN dossier_articles da ON da.article_id = a.id', 'da.dossier_id = ?', [$dossierId], 'da.position, a.published_at DESC', 100);
+        return $this->cards($lang, 'JOIN dossier_articles da ON da.article_id = a.id', 'da.dossier_id = ?', [$dossierId], 'da.position, a.first_published_at DESC', 100);
     }
 
     /** @return list<array{name: string, slug: string}> menu des rubriques visibles de premier niveau */

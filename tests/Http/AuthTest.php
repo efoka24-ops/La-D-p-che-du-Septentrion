@@ -154,17 +154,17 @@ final class AuthTest extends AppTestCase
 
     public function testAdminAndCommercialCannotReachEditorialPages(): void
     {
-        $this->app()->get('/redaction/sonde-articles', fn ($rq, $rs) => $rs)
+        $this->app()->get('/redaction/_sonde', fn ($rq, $rs) => $rs)
             ->add(new RequirePermission('editorial.write'))
             ->add($this->service(\App\Common\Auth\RequireLogin::class));
 
         foreach (['administrateur', 'commercial'] as $role) {
             $this->loginAs($this->makeUser([$role]));
-            self::assertSame(403, $this->get('/redaction/sonde-articles')->getStatusCode(), $role);
+            self::assertSame(403, $this->get('/redaction/_sonde')->getStatusCode(), $role);
             self::assertSame(403, $this->get('/redaction/tableau-de-bord')->getStatusCode(), $role);
         }
         $this->loginAs($this->makeUser(['journaliste']));
-        self::assertSame(200, $this->get('/redaction/sonde-articles')->getStatusCode());
+        self::assertSame(200, $this->get('/redaction/_sonde')->getStatusCode());
     }
 
     public function testDirectorReadsEverythingButCannotWriteOrPublish(): void
