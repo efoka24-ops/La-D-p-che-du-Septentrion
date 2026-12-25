@@ -90,6 +90,23 @@ final class SocleTest extends AppTestCase
         rmdir($dir);
     }
 
+    public function testBackupOnDemandNeedsTheDeployToken(): void
+    {
+        $dir = sys_get_temp_dir() . '/dds-sauvegardes-' . bin2hex(random_bytes(4));
+        $this->configure(['DEPLOY_TOKEN' => 'jeton-de-deploiement', 'BACKUP_DIR' => $dir]);
+
+        self::assertSame(403, $this->request('POST', '/_deploy/backup', [], ['X-Deploy-Token' => 'mauvais'])->getStatusCode());
+        $ok = $this->request('POST', '/_deploy/backup', [], ['X-Deploy-Token' => 'jeton-de-deploiement']);
+        self::assertSame(200, $ok->getStatusCode(), $this->body($ok));
+        $data = json_decode($this->body($ok), true);
+        self::assertFileExists($dir . '/' . $data['backup']);
+
+        foreach (glob($dir . '/*') ?: [] as $f) {
+            unlink($f);
+        }
+        rmdir($dir);
+    }
+
     public function testHealthCheck(): void
     {
         self::assertSame('ok', $this->body($this->request('GET', '/sante')));

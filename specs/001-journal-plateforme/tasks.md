@@ -77,7 +77,7 @@
 - [X] T053 [US1] Cache HTML servi par Apache et invalidation ciblée dans `app/Common/Cache/`
 - [X] T054 **[TDD]** [US1] Mesure sans cookie (lecture, lecture complète) : balise vers un fichier horaire sans base de données (ou journal d'accès d'Apache selon T006), import toutes les 5 min vers `page_views_hourly`, agrégat nocturne vers `page_views_daily`, bloc « Les plus lus » sur 24 h glissantes recalculé toutes les 15 min (FR-015) ; test : aucun cookie ni identifiant posé
 - [X] T055 [US1] Images adaptées à l'écran, chargement différé, polices locales (SC-001)
-- [ ] T056 [US1] Test de charge : 500 lectures simultanées sur la préproduction, balise de mesure comprise (SC-005) dans `tests/load/`
+- [ ] T056 [US1] Test de charge : 500 lectures simultanées sur la préproduction, balise de mesure comprise (SC-005) dans `tests/load/` — script `tests/load/charge.php` prêt ; 20 et 50 lecteurs simultanés sans erreur le 2026-12-25 (temps limités par le réseau du poste) ; 500 à lancer depuis une machine bien connectée, voir `docs/securite.md`
 
 ## Phase 10 : US7 Recherche et historique (P1)
 - [X] T057 [US7] Index FULLTEXT et page de recherche dans tous les articles publiés, dans la langue de la page (index par langue), filtre de période, mention « payant » sur les articles payants (FR-007)
@@ -101,7 +101,7 @@
 - [X] T069 [US18] Écran Reprise : lancement d'un import, crédit par défaut du lot, suivi par lot (importés, à vérifier, vérifiés, renvoyés, en ligne, erreurs), vérification article par article, renvoi motivé, mise en ligne du lot par le rédacteur en chef, erreurs d'import, point bloquant qui grise « Marquer vérifié » (écran BO-Reprise)
 
 ## Phase 14 : Validation du MVP
-- [ ] T070 Guide de la rédaction dans `docs/guide-redaction.md` et formation (SC-004)
+- [ ] T070 Guide de la rédaction dans `docs/guide-redaction.md` et formation (SC-004) — guide écrit (`docs/guide-redaction.md`) ; reste la formation
 - [ ] T071 Reprise réelle des contenus selon T004, lot par lot, avec l'outil de la phase US18
 - [ ] T072 Deux semaines d'usage réel par la rédaction en préproduction, puis décision d'ouverture
 
@@ -149,7 +149,7 @@
 - [X] T101 [US15] Tableau de bord des statistiques (écran BO-Dashboard) à partir des agrégats de T054 : lectures, lectures complètes, sources, part mobile, conversion du paywall (FR-015) — conversion du paywall par l’interface ConversionSource, à brancher par US12 ; lectures par langue non mesurées (la balise ne porte pas la langue)
 
 ## Phase finale
-- [ ] T102 Revue de sécurité (OWASP ASVS niveau 2) et sauvegardes automatiques testées par restauration
+- [ ] T102 Revue de sécurité (OWASP ASVS niveau 2) et sauvegardes automatiques testées par restauration — revue faite (`docs/securite.md`), sauvegarde nocturne + avant migration + à la demande, restauration testée sur SQLite ; restent HTTPS, cron, restauration sur MySQL
 
 ## Dépendances
 Phase 0 → 1 → US6 → US2 → US3 → US5 → US4 → US16 → US17 (données, tests, éditeur) → US1 (puis l'interface anglaise) → US7 → US8 (puis plans de site et RSS par langue) → US13 → US18 → validation (T072). L'outil de reprise (US18) attend l'inventaire (T004). Puis les comptes lecteurs, puis US9 à US12 dans l'ordre voulu, puis US14 et US15. La table `sections` est créée dès le socle, car les droits par rubrique et les articles en dépendent. La mesure d'audience (T054) fait partie du MVP ; US15 n'ajoute que l'écran. Les réglages de jalon masquent la V2 et la V3 tant qu'elles ne sont pas livrées.

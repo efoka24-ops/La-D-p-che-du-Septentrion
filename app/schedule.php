@@ -25,6 +25,8 @@ return static function (Container $c): array {
         ['name' => 'pub_stats', 'every' => 300, 'run' => fn () => $c->get(\App\Ads\AdStats::class)->import()],
         // US9 : rappel la veille de l'échéance d'un droit de réponse
         ['name' => 'droits_de_reponse_rappel', 'every' => 3600, 'run' => fn () => $c->get(\App\Newsroom\Corrections\RightOfReply::class)->remindDue()],
+        // T102 : sauvegarde de la base chaque nuit (fichiers gardés 14 jours, hors web)
+        ['name' => 'sauvegarde', 'at' => '01:30', 'run' => fn () => $c->get(\App\Common\Backup\Backup::class)->dump()],
         ['name' => 'audience_nuit', 'at' => '03:00', 'run' => fn () => $c->get(\App\Public\Metrics\Audience::class)->nightly()],
         // US11 : lettre du matin programmée (partie à 7 h, heure du Cameroun) et lettres de rubrique de 7 h ; rien avant la V2
         ['name' => 'lettres', 'every' => 50, 'run' => fn () => $c->get(\App\Common\Features::class)->enabled('v2') ? $c->get(\App\Readers\Newsletters\Editions::class)->startDue() : 0],

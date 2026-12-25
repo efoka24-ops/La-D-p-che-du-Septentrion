@@ -24,6 +24,17 @@ final class Migrator
     {
     }
 
+    /** @return list<string> migrations pas encore appliquées */
+    public function pending(): array
+    {
+        $this->pdo->exec('CREATE TABLE IF NOT EXISTS migrations (name VARCHAR(190) PRIMARY KEY, applied_at VARCHAR(19) NOT NULL)');
+        $done = $this->pdo->query('SELECT name FROM migrations')->fetchAll(PDO::FETCH_COLUMN);
+        $files = glob(rtrim($this->directory, '/\\') . '/*.sql') ?: [];
+        sort($files, SORT_STRING);
+
+        return array_values(array_diff(array_map(fn ($f) => basename($f, '.sql'), $files), $done));
+    }
+
     /** @return list<string> migrations appliquées pendant cet appel */
     public function migrate(): array
     {

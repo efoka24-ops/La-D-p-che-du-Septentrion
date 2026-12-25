@@ -16,8 +16,11 @@ use Slim\Exception\HttpNotFoundException;
  */
 final class DeployController
 {
-    /** @param list<string> $cacheDirs dossiers vidés après les migrations (gabarits compilés, pages en cache) */
-    public function __construct(private Config $config, private Migrator $migrator, private array $cacheDirs = [])
+    /**
+     * @param list<string> $cacheDirs dossiers vidés après les migrations (gabarits compilés, pages en cache)
+     * @param (\Closure(): \App\Common\Backup\Backup)|null $backup sauvegarde de la base avant toute migration (T102)
+     */
+    public function __construct(private Config $config, private Migrator $migrator, private array $cacheDirs = [], private ?\Closure $backup = null)
     {
     }
 
@@ -32,6 +35,10 @@ final class DeployController
         }
 
         try {
+            $saved = null;
+            if ($this->backup !== null && $this->migrator->pending() !== []) {
+                $saved = basename(($this->backup)()->dump());
+            }
             $applied = $this->migrator->migrate();
         } catch (\RuntimeException $e) {
             return $this->json($response->withStatus(500), ['error' => $e->getMessage()]);
@@ -41,7 +48,7 @@ final class DeployController
             self::clear($dir);
         }
 
-        return $this->json($response, ['applied' => $applied]);
+        return $this->json($response, ['applied' => $applied] + ($saved ? ['backup' => $saved] : []));
     }
 
     /**
@@ -73,6 +80,27 @@ final class DeployController
         }
 
         return $this->json($response, ['step' => $step] + $result);
+    }
+
+    /** Sauvegarde à la demande (POST /_deploy/backup) : même jeton ; le fichier reste sur le serveur, hors web. */
+    public function backup(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
+    {
+        $expected = $this->config->get('DEPLOY_TOKEN');
+        if ($expected === '' || $this->backup === null) {
+            throw new HttpNotFoundException($request);
+        }
+        if (!hash_equals($expected, $request->getHeaderLine('X-Deploy-Token'))) {
+            return $this->json($response->withStatus(403), ['error' => 'jeton refusé']);
+        }
+        @set_time_limit(300);
+        try {
+            $backup = ($this->backup)();
+            $file = $backup->dump();
+        } catch (\Throwable $e) {
+            return $this->json($response->withStatus(500), ['error' => $e->getMessage()]);
+        }
+
+        return $this->json($response, ['backup' => basename($file), 'bytes' => filesize($file), 'kept' => array_map('basename', $backup->files())]);
     }
 
     /** Vide un dossier sans le supprimer (garde .gitkeep). */

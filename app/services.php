@@ -265,4 +265,6 @@ return static function (Container $c, Config $config): void {
     $c->factory(Tags::class, fn (Container $c) => new Tags($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class)));
     // US12 : abonnement, paiements, édition du jour
     (require __DIR__ . '/services_abonnement.php')($c, $config);
+    // T102 : sauvegarde de la base hors web, 14 jours gardés
+    $c->factory(\App\Common\Backup\Backup::class, fn () => new \App\Common\Backup\Backup($c->get(PDO::class), (string) ($config->get('BACKUP_DIR') ?: \App\Kernel::ROOT . '/storage/sauvegardes'), (int) ($config->get('BACKUP_KEEP') ?: 14)));
 };
