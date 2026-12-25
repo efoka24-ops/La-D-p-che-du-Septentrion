@@ -14,12 +14,15 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 final class MonetisationController
 {
-    public function __construct(private BackOfficeView $view)
+    /** @param (\Closure(\App\Common\Auth\CurrentUser): array<string, mixed>)|null $subscriptions données US12 */
+    public function __construct(private BackOfficeView $view, private ?\Closure $subscriptions = null)
     {
     }
 
     public function index(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
-        return $this->view->render($request, $response, 'redaction/monetisation.twig');
+        return $this->view->render($request, $response, 'redaction/monetisation.twig', [
+            'abonnements' => $this->subscriptions ? ($this->subscriptions)($request->getAttribute('user')) : null,
+        ]);
     }
 }

@@ -1,0 +1,21 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% block title %}{{ en ? 'Payment' : 'Paiement' }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% if refresh %}<meta http-equiv="refresh" content="10">{% endif %}{% endblock %}
+
+{% block content %}
+<section class="subscribe">
+  <h1 class="headline">{{ en ? 'Your payment' : 'Votre paiement' }}</h1>
+  {% include 'public/compte/_messages.twig' %}
+  <p>{{ en ? payment.name_en : payment.name_fr }} · {{ payment.amount_label }}</p>
+  {% if status == 'confirme' %}
+    <p class="notice notice--success">{{ en ? 'Payment received: your subscription is open. A receipt has been sent by e-mail and text message.' : 'Paiement reçu : votre abonnement est ouvert. Un reçu est parti par e-mail et par SMS.' }}</p>
+    <p><a class="btn" href="{{ urls.account }}">{{ en ? 'My subscription' : 'Mon abonnement' }}</a></p>
+  {% elseif status == 'en_attente' %}
+    <p class="notice">{{ en ? 'Approve the payment on your phone (Mobile Money confirmation). This page refreshes by itself.' : 'Validez le paiement sur votre téléphone (confirmation Mobile Money). Cette page se met à jour toute seule.' }}</p>
+  {% else %}
+    <p class="notice notice--error">{{ en ? 'The payment did not go through: nothing has been charged.' : 'Le paiement n’a pas abouti : rien n’a été prélevé.' }}</p>
+    <p><a class="btn" href="{{ urls.offer }}">{{ en ? 'Try again' : 'Réessayer' }}</a></p>
+  {% endif %}
+</section>
+{% endblock %}

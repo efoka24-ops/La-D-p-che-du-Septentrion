@@ -61,6 +61,10 @@ final class Seo
             'publisher' => ['@type' => 'NewsMediaOrganization', 'name' => self::PUBLISHER, 'url' => $this->appUrl . '/', 'logo' => ['@type' => 'ImageObject', 'url' => $this->appUrl . self::DEFAULT_IMAGE]],
             'isAccessibleForFree' => !$page['paid'],
         ];
+        if (!empty($page['paywall'])) {
+            // US12, scénario 12 : la partie réservée aux abonnés est signalée aux moteurs (pas de « cloaking »)
+            $data['hasPart'] = ['@type' => 'WebPageElement', 'isAccessibleForFree' => false, 'cssSelector' => '.paywall__rest'];
+        }
 
         return ['og' => $og, 'jsonld' => json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_THROW_ON_ERROR)];
     }

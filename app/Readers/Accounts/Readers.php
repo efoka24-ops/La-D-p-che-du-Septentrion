@@ -313,6 +313,11 @@ final class Readers
             // Commentaires gardés sans auteur (US10) ; signalements effacés
             $this->pdo->prepare('UPDATE comments SET reader_id = NULL WHERE reader_id = ?')->execute([$id]);
             $this->pdo->prepare('DELETE FROM comment_reports WHERE reader_id = ?')->execute([$id]);
+            // Abonnements (US12) : rattachements retirés, paiements gardés sans numéro ni titulaire ;
+            // l'essai reste consommé (seule l'empreinte du numéro est gardée dans trial_phones)
+            $this->pdo->prepare('DELETE FROM subscription_members WHERE reader_id = ?')->execute([$id]);
+            $this->pdo->prepare('UPDATE payments SET phone = NULL WHERE subscription_id IN (SELECT id FROM subscriptions WHERE reader_id = ?)')->execute([$id]);
+            $this->pdo->prepare("UPDATE subscriptions SET reader_id = NULL, status = CASE WHEN status IN ('essai', 'active', 'en_grace', 'en_attente') THEN 'resiliee' ELSE status END WHERE reader_id = ?")->execute([$id]);
             $this->pdo->prepare('DELETE FROM readers WHERE id = ?')->execute([$id]);
             $this->pdo->commit();
         } catch (\Throwable $e) {

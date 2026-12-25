@@ -41,7 +41,7 @@ return static function (App $app, Container $c): void {
     $to = fn (Closure $make, string $method) => fn ($rq, $rs, array $args = []) => $make()->$method($rq, $rs, $args);
 
     $home = fn () => new HomeController($c->get(Twig::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\FrontPage::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(\App\Public\Metrics\Audience::class));
-    $sectionPages = fn () => new \App\Public\SectionController($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Public\ArticlePage::class), $c->get(\App\Public\ArticleUrls::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class), $c->get(\App\Public\Seo::class), $c->get(\App\Newsroom\Corrections\Corrections::class), $c->get(\App\Newsroom\Corrections\RightOfReply::class));
+    $sectionPages = fn () => new \App\Public\SectionController($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Public\ArticlePage::class), $c->get(\App\Public\ArticleUrls::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class), $c->get(\App\Public\Seo::class), $c->get(\App\Newsroom\Corrections\Corrections::class), $c->get(\App\Newsroom\Corrections\RightOfReply::class), $c->get(\App\Readers\Subscriptions\Paywall::class));
     $briefs = fn () => new \App\Newsroom\Http\BriefsController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(\App\Common\Features::class), $c->get(Session::class));
     $pages = fn () => new \App\Public\TaxonomyPages($c->get(Twig::class), $c->get(PDO::class), $c->get(\App\Public\Listings::class), $c->get(\App\Newsroom\Taxonomy\Authors::class), $c->get(\App\Newsroom\Taxonomy\Dossiers::class));
     $login = fn () => new LoginController(
@@ -55,7 +55,7 @@ return static function (App $app, Container $c): void {
     $corrections = fn () => new \App\Newsroom\Http\CorrectionsController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Corrections\Corrections::class), $c->get(PDO::class), $c->get(Session::class));
     $replies = fn () => new \App\Newsroom\Http\RepliesController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Corrections\RightOfReply::class), $c->get(Session::class));
     $reprise = fn () => new \App\Import\Http\RepriseController($c->get(BackOfficeView::class), $c->get(\App\Import\Reprise::class), $c->get(PDO::class), $c->get(Session::class));
-    $monetisation = fn () => new MonetisationController($c->get(BackOfficeView::class));
+    $monetisation = fn () => new MonetisationController($c->get(BackOfficeView::class), fn ($user) => $c->get(\App\Readers\Subscriptions\Http\BackOfficeController::class)->board($user)); // US12 : formules, prix, virements
     $ads = fn () => new \App\Ads\Http\CampaignsController($c->get(BackOfficeView::class), $c->get(\App\Ads\Campaigns::class), $c->get(\App\Ads\AdStats::class), $c->get(Session::class));
     $users = fn () => new UsersController($c->get(BackOfficeView::class), $c->get(Users::class), $c->get(RoleAssignment::class), $c->get(Session::class), $c->get(PDO::class));
     $audit = fn () => new AuditController($c->get(BackOfficeView::class), $c->get(AuditLog::class));
@@ -169,6 +169,9 @@ return static function (App $app, Container $c): void {
             $bo->post('/{id:[0-9]+}', $to($editions, 'update'))->add($can('newsletters.compose'));
         })->add(fn ($rq, $handler) => $c->get(RequireLogin::class)->process($rq, $handler));
     }
+
+    // Abonnement (US12) : pages lecteur (V2), notification de la passerelle, back-office des prix et virements
+    (require __DIR__ . '/routes_abonnement.php')($app, $c, $to, $can);
 
     // Plans de site, flux RSS et robots.txt (US8)
     $feeds = fn () => $c->get(\App\Public\FeedsController::class);

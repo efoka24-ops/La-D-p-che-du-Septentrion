@@ -1,0 +1,20 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% block title %}{{ en ? 'Receipt' : 'Reçu' }} {{ payment.id }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="account receipt">
+  <h1 class="headline">{{ en ? 'Receipt no.' : 'Reçu n°' }} {{ payment.id }}</h1>
+  <dl class="account__status">
+    <dt>{{ en ? 'Date' : 'Date' }}</dt><dd>{{ payment.confirmed_at|local('d/m/Y H:i') }}</dd>
+    <dt>{{ en ? 'Plan' : 'Formule' }}</dt><dd>{{ en ? payment.name_en : payment.name_fr }}</dd>
+    <dt>{{ en ? 'Amount' : 'Montant' }}</dt><dd>{{ payment.amount_label }}</dd>
+    <dt>{{ en ? 'Period' : 'Période' }}</dt><dd>{{ payment.period_start|local('d/m/Y') }} – {{ payment.period_end|local('d/m/Y') }}</dd>
+    <dt>{{ en ? 'Payment' : 'Paiement' }}</dt><dd>{{ payment.method == 'virement' ? (en ? 'Bank transfer' : 'Virement') : 'Mobile Money' }}</dd>
+    <dt>{{ en ? 'Reference' : 'Référence' }}</dt><dd>{{ payment.reference }}</dd>
+  </dl>
+  <p class="hint">TRU GROUP SARL, Maroua · La Dépêche du Septentrion</p>
+  <p><button type="button" class="btn btn--ghost" onclick="window.print()">{{ en ? 'Print' : 'Imprimer' }}</button> <a href="{{ urls.account }}">{{ en ? 'My subscription' : 'Mon abonnement' }}</a></p>
+</section>
+{% endblock %}

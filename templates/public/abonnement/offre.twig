@@ -1,0 +1,59 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+{% block title %}{{ en ? 'Subscribe' : 'S’abonner' }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="subscribe">
+  <h1 class="headline">{{ en ? 'Subscribe to La Dépêche du Septentrion' : 'Abonnez-vous à La Dépêche du Septentrion' }}</h1>
+  {% include 'public/compte/_messages.twig' %}
+  {% if access %}
+    <p class="notice notice--success">{{ en ? 'You are a subscriber' : 'Vous êtes abonné' }} ({{ access.plan|capitalize }}{{ access.trial ? (en ? ', trial' : ', essai') : '' }}) {{ en ? 'until' : 'jusqu’au' }} {{ access.endsAt|local('d/m/Y') }}. <a href="{{ urls.account }}">{{ en ? 'My subscription' : 'Mon abonnement' }}</a></p>
+  {% endif %}
+  <div class="plans">
+  {% for p in plans %}
+    {% set name = en ? p.name_en : p.name_fr %}
+    <article class="plan plan--{{ p.code }}">
+      <h2 class="plan__name">{{ name }}</h2>
+      {% if p.payment == 'virement' %}
+        <p class="plan__price">{{ en ? 'Price by contract' : 'Prix au contrat' }}</p>
+      {% elseif p.monthly %}
+        <p class="plan__price">{{ p.monthly_label }} <span>/ {{ en ? 'month' : 'mois' }}</span></p>
+        <p class="plan__year">{{ en ? 'or' : 'ou' }} {{ p.yearly_label }} / {{ en ? 'year (2 months free)' : 'an (2 mois offerts)' }}</p>
+      {% else %}
+        <p class="plan__price">{{ en ? 'Price coming soon' : 'Prix bientôt annoncé' }}</p>
+      {% endif %}
+      <ul class="plan__features">
+        <li>{{ en ? 'All paid articles' : 'Tous les articles payants' }}</li>
+        {% if p.max_accounts %}<li>{{ p.max_accounts }} {{ p.max_accounts > 1 ? (en ? 'accounts' : 'comptes') : (en ? 'account' : 'compte') }}</li>{% else %}<li>{{ en ? 'Accounts set by contract' : 'Comptes fixés au contrat' }}</li>{% endif %}
+        {% if p.daily_pdf %}<li>{{ en ? 'Daily PDF edition' : 'Édition PDF du jour' }}</li>{% endif %}
+        {% if p.archives %}<li>{{ en ? 'Archives over 12 months' : 'Archives de plus de 12 mois' }}</li>{% endif %}
+        {% if p.ad_free %}<li>{{ en ? 'No advertising' : 'Sans publicité' }}</li>{% endif %}
+      </ul>
+      {% if p.payment == 'virement' %}
+        <p class="hint">{{ en ? 'By bank transfer, for companies and institutions: contact our sales team.' : 'Par virement, pour les entreprises et institutions : contactez notre service commercial.' }}</p>
+      {% elseif p.monthly and not (access and not access.trial) %}
+        <form method="post" action="{{ urls.subscribe }}" class="plan__form">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="plan" value="{{ p.code }}">
+          <fieldset><legend>{{ en ? 'Period' : 'Durée' }}</legend>
+            <label><input type="radio" name="period" value="mois" checked> {{ en ? 'Monthly' : 'Au mois' }}</label>
+            <label><input type="radio" name="period" value="an"> {{ en ? 'Yearly' : 'À l’année' }}</label>
+          </fieldset>
+          <label>{{ en ? 'Operator' : 'Opérateur' }}
+            <select name="operator"><option value="MTN_MOMO_CMR">MTN Mobile Money</option><option value="ORANGE_CMR">Orange Money</option></select></label>
+          <button type="submit" class="btn">{{ signed_in ? (en ? 'Pay with Mobile Money' : 'Payer par Mobile Money') : (en ? 'Sign in to subscribe' : 'Se connecter pour s’abonner') }}</button>
+        </form>
+        {% if p.trial_days and trial_available %}
+        <form method="post" action="{{ urls.trial }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn--ghost">{{ en ? 'Try free for ' ~ p.trial_days ~ ' days' : 'Essai gratuit de ' ~ p.trial_days ~ ' jours' }}</button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </article>
+  {% endfor %}
+  </div>
+  <p class="hint">{{ en ? 'Nothing is ever taken without your approval: each payment, including renewals, is approved on your phone. Cancel anytime: you keep access until the end of the paid period.' : 'Rien n’est jamais prélevé sans votre accord : chaque paiement, renouvellement compris, se valide sur votre téléphone. Résiliable à tout moment : l’accès reste ouvert jusqu’à la fin de la période payée.' }}</p>
+</section>
+{% endblock %}

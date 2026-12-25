@@ -1,0 +1,11 @@
+{# US12 : suite de l'article payant demandée après le chargement ; la page en cache est la même pour tous. #}
+<div class="paywall" data-paywall="{{ page.paywall.id }}" data-paywall-url="{{ page.paywall.rest }}">
+  <div class="paywall__rest" aria-live="polite">
+    <div class="paywall__offer">
+      <p class="paywall__title">{{ en ? 'The rest of this article is for subscribers.' : 'La suite de cet article est réservée aux abonnés.' }}</p>
+      <p><a class="btn" href="{{ page.paywall.offer }}">{{ en ? 'Subscribe' : 'Je m’abonne' }}</a>
+         <a href="{{ en ? '/en/account/sign-in' : '/compte/connexion' }}" rel="nofollow">{{ en ? 'Already a subscriber? Sign in' : 'Déjà abonné ? Connectez-vous' }}</a></p>
+    </div>
+  </div>
+</div>
+<script src="/assets/js/abonnement.js" defer></script>

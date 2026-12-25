@@ -61,6 +61,16 @@ final class ArticlePage
         ];
     }
 
+    /**
+     * Corps HTML d'une partie des blocs (US12 : premiers paragraphes gratuits, puis la suite).
+     *
+     * @param list<array<string, mixed>> $blocks
+     */
+    public function render(array $blocks, string $lang): string
+    {
+        return $this->renderer->render($blocks, new PageContext($this->pdo, $lang, $this->media));
+    }
+
     /** @return array{name: string, url: string, top_slug: string}|null */
     private function section(int $id, string $lang): ?array
     {

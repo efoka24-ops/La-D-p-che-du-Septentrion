@@ -337,3 +337,22 @@ legend { font-weight: 700; padding: 0 4px; }
 .wire__notice { font-style: italic; color: var(--muted, #6b7280); }
 .wire__correction { margin: .25rem 0 0; font-size: .875rem; }
 .pot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ===== US12 : abonnement (paywall, formules, édition du jour) — début ===== */
+.paywall { position: relative; margin: 1.5rem 0; }
+.paywall:not(.paywall--open)::before { content: ""; position: absolute; left: 0; right: 0; top: -4rem; height: 4rem; background: linear-gradient(rgba(255,255,255,0), var(--bg, #fff)); pointer-events: none; }
+.paywall__offer { border: 1px solid var(--line, #e5e7eb); border-top: 3px solid var(--accent, #b91c1c); padding: 1.25rem; background: var(--surface, #faf7f2); }
+.paywall__title { font-weight: 700; font-size: 1.125rem; margin: 0 0 .5rem; }
+.paywall__offer .btn { margin-right: .75rem; }
+.plans { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 1.5rem 0; }
+.plan { border: 1px solid var(--line, #e5e7eb); padding: 1.25rem; display: flex; flex-direction: column; gap: .5rem; }
+.plan--integral { border-color: var(--accent, #b91c1c); border-width: 2px; }
+.plan__name { margin: 0; }
+.plan__price { font-size: 1.5rem; font-weight: 700; margin: 0; }
+.plan__price span, .plan__year { font-size: .9rem; font-weight: 400; color: var(--muted, #6b7280); margin: 0; }
+.plan__features { padding-left: 1.1rem; margin: .25rem 0; }
+.plan__form fieldset { border: 0; padding: 0; margin: 0 0 .5rem; display: flex; gap: 1rem; }
+.plan__form select { display: block; width: 100%; margin: .25rem 0 .75rem; }
+.inline-form { display: inline-flex; gap: .25rem; align-items: center; margin: 0 .25rem; }
+@media print { .masthead, .sections, .footer, .receipt .btn { display: none; } }
+/* ===== US12 : abonnement — fin ===== */
