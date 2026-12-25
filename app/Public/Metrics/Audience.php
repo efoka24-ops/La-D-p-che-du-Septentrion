@@ -48,7 +48,7 @@ final class Audience
         $since = $this->clock->now()->modify('-24 hours')->format('Y-m-d H:00:00');
         $stmt = $this->pdo->prepare(
             "SELECT h.article_id, SUM(h.views) AS views FROM page_views_hourly h JOIN articles a ON a.id = h.article_id
-             WHERE h.hour >= ? AND a.status = 'publie' GROUP BY h.article_id HAVING SUM(h.views) > 0
+             WHERE h.hour >= ? AND a.status = 'publie' AND a.origin = 'natif' GROUP BY h.article_id HAVING SUM(h.views) > 0
              ORDER BY views DESC, h.article_id LIMIT " . self::MOST_READ
         );
         $stmt->execute([$since]);

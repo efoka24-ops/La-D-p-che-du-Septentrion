@@ -15,7 +15,7 @@ use Slim\Views\Twig;
  */
 final class BackOfficeView
 {
-    /** Entrées du menu : [droit requis, lien, libellé]. Complété au fil des modules. */
+    /** Entrées du menu : [droit requis (« a|b » : l'un ou l'autre), lien, libellé]. Complété au fil des modules. */
     private const MENU = [
         ['editorial.read', '/redaction/tableau-de-bord', 'Tableau de bord'],
         ['editorial.read', '/redaction/articles', 'Articles'],
@@ -26,6 +26,7 @@ final class BackOfficeView
         ['editorial.review', '/redaction/dossiers', 'Dossiers'],
         ['editorial.review', '/redaction/auteurs', 'Auteurs'],
         ['sections.manage', '/redaction/rubriques', 'Rubriques'],
+        ['reprise.follow|reprise.verify', '/redaction/reprise', 'Reprise'],
         ['monetisation.read', '/redaction/monetisation', 'Abonnements & publicité'],
         ['users.manage', '/redaction/utilisateurs', 'Utilisateurs & rôles'],
         ['audit.read', '/redaction/audit', 'Journal d’audit'],
@@ -43,7 +44,7 @@ final class BackOfficeView
         $menu = [];
         if ($user instanceof CurrentUser) {
             foreach (self::MENU as [$permission, $href, $label]) {
-                if ($user->can($permission)) {
+                if (array_filter(explode('|', $permission), fn (string $p) => $user->can($p)) !== []) {
                     $menu[] = ['href' => $href, 'label' => $label, 'current' => str_starts_with($path, $href)];
                 }
             }

@@ -1,0 +1,74 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Lot de reprise n° {{ batch.id }}{% endblock %}
+
+{% block content %}
+<p><a href="/redaction/reprise">← Reprise des contenus</a></p>
+<h1>Lot n° {{ batch.id }} · {{ batch.file_name }}</h1>
+<p class="hint">Source « {{ batch.source }} » · {{ batch.format_label }} · lancé le {{ batch.created_local }} par {{ batch.launched_by_name }}{% if batch.published_at %} · dernière mise en ligne le {{ batch.published_local }}{% endif %}</p>
+
+<section class="card" aria-label="Compteurs du lot">
+  <ul class="stats">
+    {% for label, value in {'Importés': batch.imported, 'À vérifier': batch.to_verify, 'Vérifiés': batch.verified, 'Renvoyés': batch.returned, 'En ligne': batch.online, 'Erreurs d’import': batch.errors} %}<li><strong>{{ value }}</strong> {{ label }}</li>{% endfor %}
+  </ul>
+</section>
+
+{% if can_manage %}
+<section class="card">
+  <h2>Crédit par défaut et mise en ligne</h2>
+  <form method="post" action="/redaction/reprise/lots/{{ batch.id }}/credit" class="inline">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="field"><span>Crédit des images sans crédit</span><input name="default_credit" value="{{ batch.default_credit }}" maxlength="200" required placeholder="Archives La Dépêche du Septentrion"></label>
+    <button class="btn btn--ghost" type="submit">Appliquer le crédit</button>
+  </form>
+  <form method="post" action="/redaction/reprise/lots/{{ batch.id }}/mettre-en-ligne">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn" type="submit" {% if batch.verified == 0 %}disabled{% endif %}>Mettre en ligne les {{ batch.verified }} article(s) vérifié(s)</button>
+    <small class="hint">Seuls les articles vérifiés paraissent, à leur date d’origine, hors des nouveautés, des plus lus et du fil.</small>
+  </form>
+</section>
+{% endif %}
+
+<nav class="tabs" aria-label="États">
+  {% for k, label in labels %}<a href="/redaction/reprise/lots/{{ batch.id }}?statut={{ k }}" {% if status == k %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+
+{% for a in articles %}
+<article class="card">
+  <p class="kicker"><span class="badge badge--{{ a.status }}">{{ labels[a.status] ?? a.status }}</span> · {{ a.section_name }} · paru le {{ a.original_local ?: 'date inconnue' }}{% if a.paid %} · payant{% endif %}</p>
+  <h2 class="card__title"><a href="/redaction/articles/{{ a.id }}">{{ a.title }}</a></h2>
+  {% if a.old_url %}<p class="hint">Ancienne adresse : {{ a.old_url }}</p>{% endif %}
+  {% if a.return_reason and a.status == 'renvoye' %}<p class="notice notice--warning">Renvoyé : {{ a.return_reason }}</p>{% endif %}
+  {% for w in a.warnings %}<p class="hint">⚠ {{ w }}</p>{% endfor %}
+  {% if a.status == 'a_verifier' and can_verify %}
+    {% if a.problems %}
+      <div class="notice notice--warning"><strong>Points bloquants :</strong><ul>{% for p in a.problems %}<li>{{ p }}</li>{% endfor %}</ul></div>
+    {% endif %}
+    <div class="brief__actions">
+      <form method="post" action="/redaction/reprise/articles/{{ a.id }}/verifier">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn btn--small" type="submit" {% if a.problems %}disabled title="Corrigez d’abord les points bloquants"{% endif %}>Marquer vérifié</button>
+      </form>
+      <form method="post" action="/redaction/reprise/articles/{{ a.id }}/renvoyer" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input name="reason" placeholder="Motif du renvoi" minlength="5" required>
+        <button class="btn btn--ghost btn--small" type="submit">Renvoyer</button>
+      </form>
+    </div>
+  {% endif %}
+</article>
+{% else %}
+<p class="muted">Aucun article dans cet état.</p>
+{% endfor %}
+
+{% if errors %}
+<section class="card">
+  <h2>Erreurs d’import ({{ errors|length }})</h2>
+  <p class="hint">Corrigez la source puis relancez le lot : les articles déjà importés ne sont pas recréés.</p>
+  <table class="table">
+    <thead><tr><th>Identifiant d’origine</th><th>Erreur</th></tr></thead>
+    <tbody>{% for e in errors %}<tr><td>{{ e.source_id }}{% if e.old_url %}<br><small class="muted">{{ e.old_url }}</small>{% endif %}</td><td>{{ e.error }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}
+{% endblock %}

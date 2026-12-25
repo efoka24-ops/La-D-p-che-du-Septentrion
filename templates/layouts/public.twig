@@ -4,8 +4,10 @@
 {% set alt = alternates|default({fr: '/', en: '/en/'}) %}
 
 {% block alternates %}
-  <link rel="alternate" hreflang="fr" href="{{ app_url }}{{ alt.fr }}">
-  <link rel="alternate" hreflang="en" href="{{ app_url }}{{ alt.en }}">
+  {# Un article repris non traduit ne déclare que le français (US18, scénario 5) #}
+  {% for l in alt.hreflang|default(['fr', 'en']) %}
+  <link rel="alternate" hreflang="{{ l }}" href="{{ app_url }}{{ alt[l] }}">
+  {% endfor %}
   <link rel="alternate" hreflang="x-default" href="{{ app_url }}{{ alt.fr }}">
   <link rel="canonical" href="{{ app_url }}{{ en ? alt.en : alt.fr }}">
 {% endblock %}

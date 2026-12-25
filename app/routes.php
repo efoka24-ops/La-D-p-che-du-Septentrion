@@ -50,7 +50,8 @@ return static function (App $app, Container $c): void {
     );
     $invitation = fn () => new InvitationController($c->get(BackOfficeView::class), $c->get(RoleAssignment::class), $c->get(Session::class));
     $installation = fn () => new InstallationController($c->get(BackOfficeView::class), $c->get(Installation::class));
-    $dashboard = fn () => new DashboardController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Articles\Articles::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(PDO::class), $c->get(\App\Common\Clock::class));
+    $dashboard = fn () => new DashboardController($c->get(BackOfficeView::class), $c->get(\App\Newsroom\Articles\Articles::class), $c->get(\App\Newsroom\Briefs\Briefs::class), $c->get(PDO::class), $c->get(\App\Common\Clock::class), $c->get(\App\Import\Reprise::class));
+    $reprise = fn () => new \App\Import\Http\RepriseController($c->get(BackOfficeView::class), $c->get(\App\Import\Reprise::class), $c->get(PDO::class), $c->get(Session::class));
     $monetisation = fn () => new MonetisationController($c->get(BackOfficeView::class));
     $users = fn () => new UsersController($c->get(BackOfficeView::class), $c->get(Users::class), $c->get(RoleAssignment::class), $c->get(Session::class), $c->get(PDO::class));
     $audit = fn () => new AuditController($c->get(BackOfficeView::class), $c->get(AuditLog::class));
@@ -118,7 +119,7 @@ return static function (App $app, Container $c): void {
     $app->post('/redaction/invitation/{jeton}', $to($invitation, 'accept'));
 
     // Back-office : compte connecté, droits vérifiés route par route
-    $app->group('/redaction', function (Group $bo) use ($to, $can, $login, $dashboard, $monetisation, $users, $audit, $articles, $editor, $workflow, $media, $sections, $curation, $briefs) {
+    $app->group('/redaction', function (Group $bo) use ($to, $can, $login, $dashboard, $monetisation, $users, $audit, $articles, $editor, $workflow, $media, $sections, $curation, $briefs, $reprise) {
         $bo->get('', $to($login, 'home'));
         $bo->get('/tableau-de-bord', $to($dashboard, 'index'))->add($can('editorial.read'));
         $bo->get('/monetisation', $to($monetisation, 'index'))->add($can('monetisation.read'));
@@ -166,6 +167,15 @@ return static function (App $app, Container $c): void {
         $bo->post('/fil-info', $to($briefs, 'store'))->add($can('editorial.write'));
         $bo->post('/fil-info/{id:[0-9]+}', $to($briefs, 'update'))->add($can('editorial.write'));
         $bo->post('/fil-info/{id:[0-9]+}/{action:proposer|publier|retirer|supprimer}', $to($briefs, 'act'))->add($can('editorial.write'));
+
+        // Reprise des contenus (US18) : suivi (DP, RC), vérification (SR, RC), lancement et mise en ligne (RC)
+        $bo->get('/reprise', $to($reprise, 'index'))->add($can('editorial.read'));
+        $bo->get('/reprise/lots/{id:[0-9]+}', $to($reprise, 'show'))->add($can('editorial.read'));
+        $bo->post('/reprise/lots', $to($reprise, 'launch'))->add($can('reprise.manage'));
+        $bo->post('/reprise/lots/{id:[0-9]+}/credit', $to($reprise, 'credit'))->add($can('reprise.manage'));
+        $bo->post('/reprise/lots/{id:[0-9]+}/mettre-en-ligne', $to($reprise, 'publish'))->add($can('reprise.manage'));
+        $bo->post('/reprise/articles/{id:[0-9]+}/verifier', $to($reprise, 'verify'))->add($can('reprise.verify'));
+        $bo->post('/reprise/articles/{id:[0-9]+}/renvoyer', $to($reprise, 'sendBack'))->add($can('reprise.verify'));
 
         // Une, dossiers, auteurs (US4)
         $bo->get('/une', $to($curation, 'front'))->add($can('editorial.frontpage'));

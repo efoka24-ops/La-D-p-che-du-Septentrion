@@ -1,0 +1,59 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Reprise des contenus{% endblock %}
+
+{% block content %}
+<h1>Reprise des contenus</h1>
+<p class="hint">Les articles repris sont importés « à vérifier » et restent invisibles du public. Chacun est vérifié un par un, puis le rédacteur en chef met en ligne les vérifiés d’un lot, à leur date d’origine.</p>
+
+<section class="card" aria-label="Avancement">
+  <ul class="stats">
+    {% for label, value in {'Lots': progress.batches, 'Importés': progress.imported, 'À vérifier': progress.to_verify, 'Vérifiés': progress.verified, 'Renvoyés': progress.returned, 'En ligne': progress.online, 'Erreurs d’import': progress.errors} %}<li><strong>{{ value }}</strong> {{ label }}</li>{% endfor %}
+  </ul>
+</section>
+
+{% if can_manage %}
+<section class="card">
+  <h2>Lancer l’import d’un lot</h2>
+  <form method="post" action="/redaction/reprise/lots" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="grid">
+      <label class="field"><span>Fichier du lot</span><input type="file" name="fichier" accept=".jsonl,.ndjson,.json,.xml" required>
+        <small class="hint">{% for k, f in formats %}{{ f }}{% if not loop.last %} ou {% endif %}{% endfor %}. Un gros export se découpe en plusieurs lots.</small></label>
+      <label class="field"><span>Source</span><input name="source" value="ancien-site" maxlength="60" required>
+        <small class="hint">Même nom de source à chaque lot : un article déjà importé n’est pas recréé.</small></label>
+      <label class="field"><span>Rubrique par défaut</span>
+        <select name="section_id" required>
+          {% for s in sections %}<option value="{{ s.id }}">{{ s.parent_id ? '— ' }}{{ s.name_fr }}</option>{% endfor %}
+        </select>
+        <small class="hint">Pour les articles dont la rubrique d’origine n’existe plus.</small></label>
+      <label class="field"><span>Crédit par défaut des images</span><input name="default_credit" maxlength="200" placeholder="Archives La Dépêche du Septentrion"></label>
+      <label class="field"><span>Adresse de l’ancien site</span><input name="base_url" type="url" placeholder="https://ancien-site.cm">
+        <small class="hint">Pour retrouver les images en adresse relative.</small></label>
+    </div>
+    <button class="btn" type="submit">Lancer l’import</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Lots</h2>
+  {% if batches %}
+  <table class="table">
+    <thead><tr><th>Lot</th><th>Fichier</th><th>État</th><th>Importés</th><th>À vérifier</th><th>Vérifiés</th><th>Renvoyés</th><th>En ligne</th><th>Erreurs</th></tr></thead>
+    <tbody>
+    {% for b in batches %}
+      <tr>
+        <td><a href="/redaction/reprise/lots/{{ b.id }}">n° {{ b.id }}</a><br><small class="muted">{{ b.created_local }} · {{ b.launched_by_name }}</small></td>
+        <td>{{ b.file_name }}<br><small class="muted">{{ b.format_label }} · source « {{ b.source }} »</small></td>
+        <td>{{ {'en_attente': 'En attente du cron', 'en_cours': 'Import en cours (' ~ b.cursor_position ~ ' lus)', 'termine': 'Import terminé'}[b.status] ?? b.status }}{% if b.skipped %}<br><small class="muted">{{ b.skipped }} déjà importé(s)</small>{% endif %}</td>
+        <td>{{ b.imported }}</td><td>{{ b.to_verify }}</td><td>{{ b.verified }}</td><td>{{ b.returned }}</td><td>{{ b.online }}</td><td>{{ b.errors }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aucun lot importé pour l’instant.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -197,5 +197,26 @@ return static function (Container $c, Config $config): void {
     $c->factory(\App\Public\Seo::class, fn () => new \App\Public\Seo((string) $config->get('APP_URL')));
     $c->factory(\App\Public\FeedsController::class, fn (Container $c) => new \App\Public\FeedsController($c->get(PDO::class), $c->get(Clock::class), $c->get(\App\Public\Listings::class), $c->get(\App\Public\ArticleUrls::class), (string) $config->get('APP_URL')));
     $c->factory(\App\Public\Search::class, fn (Container $c) => new \App\Public\Search($c->get(PDO::class), $c->get(\App\Public\Listings::class)));
+    // US18 : reprise des contenus (T068)
+    $c->factory(\App\Import\ImageFetcher::class, fn () => new \App\Import\CurlImageFetcher());
+    $c->factory(\App\Import\Reprise::class, fn (Container $c) => new \App\Import\Reprise(
+        $c->get(PDO::class),
+        $c->get(Clock::class),
+        $c->get(AuditLog::class),
+        $c->get(\App\Common\Jobs\Queue::class),
+        $c->get(Users::class),
+        $c->get(Articles::class),
+        $c->get(Workflow::class),
+        $c->get(MediaLibrary::class),
+        $c->get(Tags::class),
+        $c->get(\App\Newsroom\Taxonomy\Authors::class),
+        $c->get(BlockCleaner::class),
+        $c->get(BlockRenderer::class),
+        $c->get(HtmlCleaner::class),
+        $c->get(\App\Import\ImageFetcher::class),
+        $c->get(ArticleUrls::class),
+        $c->get(Redirects::class),
+        (string) $config->get('IMPORT_DIR', Kernel::ROOT . '/storage/imports'),
+    ));
     $c->factory(Tags::class, fn (Container $c) => new Tags($c->get(PDO::class), $c->get(Clock::class), $c->get(AuditLog::class), $c->get(Redirects::class)));
 };

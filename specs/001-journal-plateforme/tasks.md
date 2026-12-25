@@ -95,10 +95,10 @@
 - [ ] T065 [US13] Statistiques d'affichage et de clic par jour pour le commercial
 
 ## Phase 13 : US18 Reprise des contenus (P1)
-- [ ] T066 [P] [US18] Migrations `import_batches`, `import_items` ; statuts « à vérifier » et « vérifié » des articles
-- [ ] T067 **[TDD]** [US18] Tests : aucun article repris visible avant « vérifié », import relancé sans doublon, mise en ligne par lot des seuls vérifiés, date d'origine gardée, absent des nouveautés, des plus lus et du plan de site d'actualité, ancienne adresse redirigée, page anglaise « disponible en français seulement » en noindex et sans hreflang, contenu importé nettoyé (scripts et balises non autorisées retirés), crédit par défaut du lot appliqué et journalisé (FR-025, SC-012) dans `tests/Unit/ImportTest.php`
-- [ ] T068 [US18] Import en tâche de fond dans la file de jobs, lancé depuis l'écran Reprise (ou `reprise:importer` si SSH existe), par paquets de 200, nettoyage HTML Purifier, reprise après arrêt, images téléchargées, lecteur de source choisi selon T004 dans `app/Import/`
-- [ ] T069 [US18] Écran Reprise : lancement d'un import, crédit par défaut du lot, suivi par lot (importés, à vérifier, vérifiés, renvoyés, en ligne, erreurs), vérification article par article, renvoi motivé, mise en ligne du lot par le rédacteur en chef, erreurs d'import, point bloquant qui grise « Marquer vérifié » (écran BO-Reprise)
+- [X] T066 [P] [US18] Migrations `import_batches`, `import_items` ; statuts « à vérifier » et « vérifié » des articles
+- [X] T067 **[TDD]** [US18] Tests : aucun article repris visible avant « vérifié », import relancé sans doublon, mise en ligne par lot des seuls vérifiés, date d'origine gardée, absent des nouveautés, des plus lus et du plan de site d'actualité, ancienne adresse redirigée, page anglaise « disponible en français seulement » en noindex et sans hreflang, contenu importé nettoyé (scripts et balises non autorisées retirés), crédit par défaut du lot appliqué et journalisé (FR-025, SC-012) dans `tests/Unit/ImportTest.php`
+- [X] T068 [US18] Import en tâche de fond dans la file de jobs, lancé depuis l'écran Reprise (ou `reprise:importer` si SSH existe), par paquets de 200, nettoyage HTML Purifier, reprise après arrêt, images téléchargées, lecteur de source choisi selon T004 dans `app/Import/` — lecteurs fournis : JSON Lines (`docs/reprise-format.md`) et export WordPress ; le lecteur définitif sera choisi selon T004 (T071 reste ouverte)
+- [X] T069 [US18] Écran Reprise : lancement d'un import, crédit par défaut du lot, suivi par lot (importés, à vérifier, vérifiés, renvoyés, en ligne, erreurs), vérification article par article, renvoi motivé, mise en ligne du lot par le rédacteur en chef, erreurs d'import, point bloquant qui grise « Marquer vérifié » (écran BO-Reprise)
 
 ## Phase 14 : Validation du MVP
 - [ ] T070 Guide de la rédaction dans `docs/guide-redaction.md` et formation (SC-004)
