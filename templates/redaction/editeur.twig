@@ -16,6 +16,7 @@
     <span class="editor__saved hint" data-saved aria-live="polite"></span>
     <span class="editor__actions">
       <a class="btn btn--ghost" href="/redaction/articles/{{ article.id }}/historique">Historique</a>
+      {% if article.status == 'publie' %}<a class="btn btn--ghost" href="/redaction/articles/{{ article.id }}/corrections">Corrections</a>{% endif %}
       <a class="btn btn--ghost" data-preview href="/redaction/articles/{{ article.id }}/apercu/fr" target="_blank" rel="noopener">Aperçu</a>
       {% if editable %}<button type="button" class="btn" data-save>Enregistrer</button>{% endif %}
     </span>

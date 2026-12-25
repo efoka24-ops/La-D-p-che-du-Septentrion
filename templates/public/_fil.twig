@@ -1,9 +1,16 @@
-{# Brèves publiées, toujours gratuites (US16, scénario 4). Variables : briefs, lang. #}
+{# Brèves publiées, toujours gratuites (US16, scénario 4). Une brève retirée laisse un avis daté (US9, constitution II). Variables : briefs, lang. #}
 <ol class="wire__list">
   {% for b in briefs %}
-  <li class="wire__item">
+  <li class="wire__item{{ b.withdrawn|default(false) ? ' wire__item--withdrawn' }}">
     <time datetime="{{ b.published_at }}" title="{{ b.date }}">{{ b.time }}</time>
+    {% if b.withdrawn|default(false) %}
+    <p class="wire__notice">{{ lang == 'en' ? 'News item withdrawn by the newsroom on ' ~ b.withdrawn_date ~ ' at ' ~ b.withdrawn_time ~ '.' : 'Brève retirée par la rédaction le ' ~ b.withdrawn_date ~ ' à ' ~ b.withdrawn_time ~ '.' }}</p>
+    {% else %}
     <p>{{ b.text }} <span class="wire__source">{{ lang == 'en' ? 'Source:' : 'Source :' }} {{ b.source }}</span>{% if b.corrected %} <span class="wire__corrected">{{ lang == 'en' ? 'Updated' : 'Mise à jour' }}</span>{% endif %}</p>
+    {% for c in b.corrections|default([]) %}
+    <p class="wire__correction"><strong>{{ c.label }}</strong> ({{ c.date }}) : {{ c.text }}</p>
+    {% endfor %}
+    {% endif %}
   </li>
   {% else %}
   <li class="muted">{{ lang == 'en' ? 'No news yet.' : 'Aucune brève pour le moment.' }}</li>

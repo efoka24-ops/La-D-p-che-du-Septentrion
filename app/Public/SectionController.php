@@ -28,6 +28,8 @@ final class SectionController
         private ArticleUrls $urls,
         private Dossiers $dossiers,
         private ?Seo $seo = null,
+        private ?\App\Newsroom\Corrections\Corrections $corrections = null,
+        private ?\App\Newsroom\Corrections\RightOfReply $replies = null,
     ) {
     }
 
@@ -111,6 +113,8 @@ final class SectionController
             'sections' => $this->listings->menu($lang),
             'page' => $built = $this->page->build($article, $translation, $lang),
             'seo' => $this->seo?->article($built),
+            'corrections' => $this->corrections?->forSubject('article', (int) $article['id'], $lang) ?? [],
+            'replies' => $this->replies?->forArticle((int) $article['id']) ?? [],
             'alternates' => $this->alternates($article, $urls),
         ]);
     }

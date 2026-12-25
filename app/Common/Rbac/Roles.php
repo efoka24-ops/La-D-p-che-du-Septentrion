@@ -51,10 +51,11 @@ final class Roles
      * editorial.unpublish : dépublier un article (rédacteur en chef, directeur de la publication)
      * briefs.publish    : publier ou dépublier une brève (secrétariat, rédacteur en chef, FR-017)
      * media.manage      : médiathèque (permission « photo » des journalistes)
+     * replies.manage    : registre des droits de réponse (rédacteur en chef, directeur de la publication, US9)
      */
     private const PERMISSIONS = [
-        self::DP => ['editorial.read', 'editorial.unpublish', 'comments.read', 'prices.validate', 'reprise.follow', 'users.manage', 'audit.read', 'monetisation.read'],
-        self::RC => ['editorial.read', 'editorial.write', 'editorial.review', 'editorial.publish', 'editorial.unpublish', 'briefs.publish', 'editorial.frontpage', 'sections.manage', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.follow', 'reprise.verify', 'reprise.manage', 'users.manage', 'audit.read'],
+        self::DP => ['editorial.read', 'editorial.unpublish', 'comments.read', 'prices.validate', 'reprise.follow', 'users.manage', 'audit.read', 'monetisation.read', 'replies.manage'],
+        self::RC => ['editorial.read', 'editorial.write', 'editorial.review', 'editorial.publish', 'editorial.unpublish', 'briefs.publish', 'editorial.frontpage', 'sections.manage', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.follow', 'reprise.verify', 'reprise.manage', 'users.manage', 'audit.read', 'replies.manage'],
         self::SR => ['editorial.read', 'editorial.write', 'editorial.review', 'briefs.publish', 'media.manage', 'comments.moderate', 'comments.read', 'reprise.verify'],
         self::JOURNALISTE => ['editorial.read', 'editorial.write', 'media.manage'],
         self::CONTRIBUTEUR => ['editorial.read', 'editorial.write'],

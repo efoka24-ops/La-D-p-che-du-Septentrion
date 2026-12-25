@@ -32,6 +32,7 @@ final class BackOfficeView
         ['monetisation.read', '/redaction/monetisation', 'Abonnements & publicité'],
         ['monetisation.read', '/redaction/publicite', 'Campagnes publicitaires'],
         ['users.manage', '/redaction/utilisateurs', 'Utilisateurs & rôles'],
+        ['replies.manage', '/redaction/droits-de-reponse', 'Droits de réponse'],
         ['audit.read', '/redaction/audit', 'Journal d’audit'],
     ];
 

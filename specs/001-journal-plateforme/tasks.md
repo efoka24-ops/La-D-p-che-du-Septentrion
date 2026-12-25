@@ -110,9 +110,9 @@
 - [X] T074 Comptes lecteurs et espace lecteur dans `app/Readers/Accounts/` ; prérequis de US10, US11 (préférences) et US12 (FR-022)
 
 ## Phase 16 : US9 Corrections et droit de réponse (P2)
-- [ ] T075 **[TDD]** [US9] Tests : mention datée visible, dépublication jamais silencieuse, y compris pour les brèves ; texte du droit de réponse en texte brut, 5 000 caractères au plus (FR-009, FR-022)
-- [ ] T076 [US9] Corrections et errata affichés sous l'article
-- [ ] T077 [US9] Registre des droits de réponse avec échéance et rappel
+- [X] T075 **[TDD]** [US9] Tests : mention datée visible, dépublication jamais silencieuse, y compris pour les brèves ; texte du droit de réponse en texte brut, 5 000 caractères au plus (FR-009, FR-022)
+- [X] T076 [US9] Corrections et errata affichés sous l'article
+- [X] T077 [US9] Registre des droits de réponse avec échéance et rappel — délai REPLY_DELAY_DAYS (3 jours par défaut) à confirmer avec le juriste (T005) ; formulaire public masqué avant la V2, registre et mentions actifs dès le MVP (constitution II)
 
 ## Phase 17 : US10 Commentaires (P2)
 - [X] T078 **[TDD]** [US10] Tests : nettoyage du commentaire (balises et scripts neutralisés, liens non cliquables, 2 000 caractères au plus), modération avant ou après, masquage au seuil de signalements, fermeture (FR-010, FR-022)

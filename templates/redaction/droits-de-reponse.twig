@@ -1,0 +1,38 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Droits de réponse{% endblock %}
+
+{% block content %}
+<h1>Droits de réponse</h1>
+<p class="hint">Registre tenu par le rédacteur en chef et le directeur de la publication. Un rappel part par e-mail la veille de l’échéance.</p>
+
+<table class="table">
+  <thead><tr><th>Reçu le</th><th>Demandeur</th><th>Article</th><th>Canal</th><th>État</th><th>Échéance</th></tr></thead>
+  <tbody>
+  {% for r in replies %}
+    <tr{% if r.late %} class="is-late"{% elseif r.soon %} class="is-soon"{% endif %}>
+      <td>{{ r.received_local }}</td>
+      <td><a href="/redaction/droits-de-reponse/{{ r.id }}">{{ r.requester_name }}</a></td>
+      <td>{{ r.article_title ?: (r.article_url ?: '—') }}</td>
+      <td>{{ r.channel_label }}</td>
+      <td><span class="badge badge--{{ r.status }}">{{ r.status_label }}</span></td>
+      <td>{{ r.open ? r.due_local : '—' }}{% if r.late %} <strong>dépassée</strong>{% elseif r.soon %} <strong>demain</strong>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">Aucune demande.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<form method="post" action="/redaction/droits-de-reponse" class="card">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <h2>Enregistrer une demande reçue par courrier ou e-mail</h2>
+  <label class="field"><span>Demandeur</span><input name="name" maxlength="120" required></label>
+  <label class="field"><span>E-mail (facultatif)</span><input type="email" name="email" maxlength="190"></label>
+  <label class="field"><span>Téléphone (facultatif)</span><input name="phone" maxlength="32"></label>
+  <label class="field"><span>Numéro de l’article visé (facultatif)</span><input name="article_id" inputmode="numeric" pattern="[0-9]*"></label>
+  <label class="field"><span>Canal</span><select name="channel">{% for k, label in channels %}{% if k != 'formulaire' %}<option value="{{ k }}">{{ label }}</option>{% endif %}{% endfor %}</select></label>
+  <label class="field"><span>Texte reçu (texte brut, 5 000 caractères au plus)</span><textarea name="body" rows="8" maxlength="{{ max }}" required></textarea></label>
+  <button class="btn" type="submit">Enregistrer</button>
+</form>
+{% endblock %}

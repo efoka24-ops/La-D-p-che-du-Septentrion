@@ -1,0 +1,23 @@
+{# Mentions sous l'article (US9, constitution II) : corrections datées, puis droits de réponse publiés.
+   Variables : corrections, replies, lang. Les textes sont échappés par Twig : aucun lien n'est cliquable. #}
+{% set en = lang == 'en' %}
+{% if corrections|default([]) %}
+<section class="corrections" aria-labelledby="corrections-title">
+  <h2 id="corrections-title" class="section-title">{{ en ? 'Corrections' : 'Corrections et mises à jour' }}</h2>
+  <ol class="corrections__list">
+    {% for c in corrections %}
+    <li class="corrections__item corrections__item--{{ c.kind }}">
+      <p><strong>{{ c.label }}</strong> · <time datetime="{{ c.created_at|local('c') }}">{{ c.date }}</time></p>
+      <p>{{ c.text }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{% for r in replies|default([]) %}
+<section class="reply" aria-label="{{ en ? 'Right of reply' : 'Droit de réponse' }}">
+  <h2 class="section-title">{{ en ? 'Right of reply' : 'Droit de réponse' }}</h2>
+  <p class="reply__meta">{{ en ? 'From' : 'De' }} {{ r.name }} · {{ en ? 'received on' : 'reçu le' }} {{ r.received }} · {{ en ? 'published on' : 'publié le' }} {{ r.published }}</p>
+  <div class="reply__body">{{ r.body|nl2br }}</div>
+</section>
+{% endfor %}

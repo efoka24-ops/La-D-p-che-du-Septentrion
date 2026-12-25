@@ -1,0 +1,36 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Droit de réponse · {{ reply.requester_name }}{% endblock %}
+
+{% block content %}
+<p><a href="/redaction/droits-de-reponse">← Registre</a></p>
+<h1>Droit de réponse de {{ reply.requester_name }}</h1>
+<dl class="meta-list">
+  <dt>État</dt><dd><span class="badge badge--{{ reply.status }}">{{ reply.status_label }}</span>{% if reply.decision_reason %} — {{ reply.decision_reason }}{% endif %}</dd>
+  <dt>Reçu le</dt><dd>{{ reply.received_local }} ({{ reply.channel_label }})</dd>
+  <dt>Échéance</dt><dd>{{ reply.due_local }}{% if reply.late %} <strong>dépassée</strong>{% endif %}</dd>
+  <dt>Contact</dt><dd>{{ reply.requester_email ?: '—' }}{% if reply.requester_phone %} · {{ reply.requester_phone }}{% endif %}</dd>
+  <dt>Article</dt><dd>{% if reply.article_id %}<a href="/redaction/articles/{{ reply.article_id }}">n° {{ reply.article_id }}</a>{% else %}non rattaché{% endif %}{% if reply.article_url %} · adresse donnée : {{ reply.article_url }}{% endif %}</dd>
+</dl>
+<h2>Texte reçu</h2>
+<div class="card reply__body">{{ reply.body|nl2br }}</div>
+
+{% if reply.open %}
+<div class="brief__actions">
+  {% if reply.status == 'recu' %}
+  <form method="post" action="/redaction/droits-de-reponse/{{ reply.id }}/examiner"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn btn--ghost">Mettre en examen</button></form>
+  {% endif %}
+  <form method="post" action="/redaction/droits-de-reponse/{{ reply.id }}/rattacher" class="inline">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input name="article_id" inputmode="numeric" pattern="[0-9]*" placeholder="N° d’article" value="{{ reply.article_id }}" required>
+    <button class="btn btn--ghost">Rattacher</button>
+  </form>
+  <form method="post" action="/redaction/droits-de-reponse/{{ reply.id }}/publier"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn" {% if not reply.article_id %}disabled title="Rattachez d’abord l’article"{% endif %}>Publier sous l’article</button></form>
+  <form method="post" action="/redaction/droits-de-reponse/{{ reply.id }}/refuser" class="inline">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input name="reason" placeholder="Motif du refus" minlength="5" required>
+    <button class="btn btn--ghost">Refuser</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}
