@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Common\Http;
+
+use App\Common\Auth\CurrentUser;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Slim\Views\Twig;
+
+/**
+ * Rendu des pages du back-office : ajoute le compte connecté et un menu limité à ses droits.
+ * Le contexte des gabarits ne contient jamais que ce que le rôle peut voir (constitution III).
+ */
+final class BackOfficeView
+{
+    /** Entrées du menu : [droit requis, lien, libellé]. Complété au fil des modules. */
+    private const MENU = [
+        ['editorial.read', '/redaction/tableau-de-bord', 'Tableau de bord'],
+        ['monetisation.read', '/redaction/monetisation', 'Abonnements & publicité'],
+        ['users.manage', '/redaction/utilisateurs', 'Utilisateurs & rôles'],
+        ['audit.read', '/redaction/audit', 'Journal d’audit'],
+    ];
+
+    public function __construct(private Twig $twig)
+    {
+    }
+
+    /** @param array<string, mixed> $data */
+    public function render(ServerRequestInterface $request, ResponseInterface $response, string $template, array $data = []): ResponseInterface
+    {
+        $user = $request->getAttribute('user');
+        $path = $request->getUri()->getPath();
+        $menu = [];
+        if ($user instanceof CurrentUser) {
+            foreach (self::MENU as [$permission, $href, $label]) {
+                if ($user->can($permission)) {
+                    $menu[] = ['href' => $href, 'label' => $label, 'current' => str_starts_with($path, $href)];
+                }
+            }
+        }
+
+        return $this->twig->render($response, $template, $data + ['lang' => 'fr', 'current_user' => $user, 'menu' => $menu]);
+    }
+
+    /** Page sans compte connecté (connexion, invitation, installation). @param array<string, mixed> $data */
+    public function guest(ResponseInterface $response, string $template, array $data = [], int $status = 200): ResponseInterface
+    {
+        return $this->twig->render($response->withStatus($status)->withHeader('Cache-Control', 'no-store'), $template, $data + ['lang' => 'fr']);
+    }
+}

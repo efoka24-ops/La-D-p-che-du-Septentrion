@@ -1,0 +1,12 @@
+{% extends 'layouts/public.twig' %}
+
+{% block title %}{{ lang == 'en' ? 'Page not found' : 'Page introuvable' }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+  <section class="opening">
+    <p class="kicker">404</p>
+    <h1 class="headline">{{ lang == 'en' ? 'This page does not exist or has been moved.' : "Cette page n'existe pas ou a été déplacée." }}</h1>
+    <p><a href="{{ lang == 'en' ? '/en/' : '/' }}">{{ lang == 'en' ? 'Back to the front page' : "Retour à l'accueil" }}</a></p>
+  </section>
+{% endblock %}

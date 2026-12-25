@@ -1,0 +1,21 @@
+{% extends 'layouts/base.twig' %}
+
+{% block title %}{% block page_title %}Connexion{% endblock %} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block body_class %}bo{% endblock %}
+
+{% block body %}
+<main id="contenu" class="auth">
+  <div class="auth__card card">
+    <p class="brand brand--small">La Dépêche <span>du Septentrion</span></p>
+    <p class="auth__sub">Back-office de la rédaction</p>
+    {% for f in flashes() %}
+      <p class="notice notice--{{ f.kind }}" role="status">{{ f.message }}</p>
+    {% endfor %}
+    {% if error|default(null) %}
+      <p class="notice notice--error" role="alert">{{ error }}</p>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+{% endblock %}

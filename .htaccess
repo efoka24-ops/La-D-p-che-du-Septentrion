@@ -1,0 +1,8 @@
+# Si Camoo impose de déposer tout le projet dans la racine web, ce fichier renvoie vers public/
+# et interdit l'accès au code, à .env et à storage/.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(app|bin|database|infra|specs|storage|templates|tests|vendor|\.git)(/|$) - [F,L]
+    RewriteRule ^(\.env.*|composer\.(json|lock)|phpunit\.xml)$ - [F,L]
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>

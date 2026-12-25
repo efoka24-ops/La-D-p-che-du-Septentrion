@@ -1,0 +1,34 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Journal d’audit{% endblock %}
+
+{% block content %}
+<h1>Journal d’audit</h1>
+{% if domains|length > 1 %}
+  <nav class="tabs" aria-label="Domaines">
+    <a href="/redaction/audit" {% if domain is null %}aria-current="page"{% endif %}>Tout</a>
+    {% for code, label in domains %}
+      <a href="/redaction/audit?domaine={{ code }}" {% if domain == code %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+{% endif %}
+<p class="hint">Le journal garde les noms des champs modifiés, jamais leur contenu.</p>
+<table class="table">
+  <thead><tr><th>Date (UTC)</th><th>Domaine</th><th>Compte</th><th>Action</th><th>Objet</th><th>Champs</th><th>IP</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.created_at }}</td>
+        <td>{{ r.domain_label }}</td>
+        <td>{{ r.user_name|default('—') }}</td>
+        <td>{{ r.action }}</td>
+        <td>{{ r.entity_type ? r.entity_type ~ ' #' ~ r.entity_id : '—' }}</td>
+        <td>{{ r.fields }}</td>
+        <td>{{ r.ip|default('') }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7">Aucune entrée.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

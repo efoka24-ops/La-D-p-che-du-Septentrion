@@ -1,0 +1,11 @@
+{% extends 'layouts/public.twig' %}
+
+{% block title %}{{ lang == 'en' ? 'Temporary error' : 'Erreur passagère' }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+  <section class="opening">
+    <p class="kicker">{{ lang == 'en' ? 'Error' : 'Erreur' }}</p>
+    <h1 class="headline">{{ lang == 'en' ? 'Something went wrong. Please try again in a moment.' : 'Un incident est survenu. Réessayez dans un instant.' }}</h1>
+  </section>
+{% endblock %}

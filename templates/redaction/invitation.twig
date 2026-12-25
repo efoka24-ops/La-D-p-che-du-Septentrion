@@ -1,0 +1,25 @@
+{% extends 'layouts/auth.twig' %}
+
+{% block page_title %}Activer votre compte{% endblock %}
+
+{% block content %}
+<h1 class="auth__title">Bienvenue, {{ name }}</h1>
+<p>Vous rejoignez le back-office comme <strong>{{ role }}</strong> ({{ email }}). Choisissez votre mot de passe.</p>
+<form method="post" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label class="field"><span>Mot de passe</span>
+    <input type="password" name="password" autocomplete="new-password" minlength="12" required>
+    <span class="hint">Au moins 12 caractères.</span>
+  </label>
+  <label class="field"><span>Confirmer le mot de passe</span>
+    <input type="password" name="password_confirm" autocomplete="new-password" minlength="12" required>
+  </label>
+  {% if needs_phone %}
+    <label class="field"><span>Téléphone</span>
+      <input type="tel" name="phone" autocomplete="tel" placeholder="6XX XX XX XX" required>
+      <span class="hint">Votre rôle exige un code reçu par SMS à chaque connexion.</span>
+    </label>
+  {% endif %}
+  <button type="submit" class="btn">Activer mon compte</button>
+</form>
+{% endblock %}

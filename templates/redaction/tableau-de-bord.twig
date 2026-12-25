@@ -1,0 +1,25 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block content %}
+<h1>Tableau de bord</h1>
+<div class="grid">
+  <section class="card">
+    <h2>Articles</h2>
+    <p class="hint">Les compteurs (brouillons, à relire, programmés) arrivent avec la gestion des articles.</p>
+  </section>
+  {% if show_prices %}
+    <section class="card">
+      <h2>Prix à valider</h2>
+      <p class="hint">Aucune proposition de prix en attente.</p>
+    </section>
+  {% endif %}
+  {% if show_reprise %}
+    <section class="card">
+      <h2>Reprise des contenus</h2>
+      <p class="hint">Aucun lot importé pour l’instant.</p>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

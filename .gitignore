@@ -1,0 +1,34 @@
+# Dépendances (installées au déploiement, envoyées par FTP)
+/vendor/
+
+# Secrets et réglages locaux
+.env
+.env.*
+!.env.example
+*.env
+
+# Données produites par l'application
+/storage/**
+!/storage/*/
+!/storage/*/.gitkeep
+/public/cache/
+/public/media/
+
+# Outils et tests
+/.phpunit.cache/
+/coverage/
+/node_modules/
+/test-results/
+/playwright-report/
+*.log
+*.cache
+*.tmp
+
+# Postes de travail
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+/.lighthouseci/
+/.claude/settings.local.json

@@ -1,0 +1,14 @@
+{% extends 'layouts/public.twig' %}
+
+{% block meta %}
+  <meta name="description" content="{{ lang == 'en' ? 'News from Northern Cameroon: Far North, North and Adamawa.' : "L'actualité du Grand Nord du Cameroun : Extrême-Nord, Nord et Adamaoua." }}">
+  <link rel="alternate" hreflang="fr" href="{{ app_url }}/">
+  <link rel="alternate" hreflang="en" href="{{ app_url }}/en/">
+{% endblock %}
+
+{% block content %}
+  <section class="opening">
+    <p class="kicker">{{ lang == 'en' ? 'Coming soon' : 'Bientôt en ligne' }}</p>
+    <h1 class="headline">{{ lang == 'en' ? 'The newsroom is getting ready.' : 'La rédaction prépare sa première édition.' }}</h1>
+  </section>
+{% endblock %}

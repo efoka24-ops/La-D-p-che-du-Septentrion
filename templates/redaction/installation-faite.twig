@@ -1,0 +1,13 @@
+{% extends 'layouts/auth.twig' %}
+
+{% block page_title %}Installation terminée{% endblock %}
+
+{% block content %}
+<h1 class="auth__title">Installation terminée</h1>
+<p>Le compte du directeur de la publication est créé.</p>
+{% if chief_editor %}
+  <p>Une invitation valable 72 heures a été envoyée au premier rédacteur en chef ({{ chief_editor }}).</p>
+{% endif %}
+{% include 'redaction/_codes.twig' %}
+<p><a class="btn" href="/redaction/connexion">Me connecter</a></p>
+{% endblock %}

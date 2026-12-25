@@ -1,0 +1,21 @@
+{% extends 'layouts/auth.twig' %}
+
+{% block page_title %}Code de connexion{% endblock %}
+
+{% block content %}
+<h1 class="auth__title">Code de connexion</h1>
+{% if sms_sent %}
+  <p>Un code à 6 chiffres vient d’être envoyé par SMS sur votre téléphone. Il est valable 5 minutes.</p>
+{% else %}
+  <p class="notice notice--warning">Le SMS n’a pas pu être envoyé. Saisissez un de vos codes de secours.</p>
+{% endif %}
+<form method="post" action="/redaction/connexion/code" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label class="field"><span>Code reçu par SMS ou code de secours</span>
+    <input type="text" name="code" inputmode="text" autocomplete="one-time-code" maxlength="12" required autofocus>
+    <span class="hint">Sans réseau SMS, utilisez un code de secours (format abcd-2345) : chacun ne sert qu’une fois.</span>
+  </label>
+  <button type="submit" class="btn">Valider</button>
+</form>
+<p class="hint"><a href="/redaction/connexion">Recommencer la connexion</a></p>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'layouts/base.twig' %}
+{% set en = lang == 'en' %}
+{% set home = en ? '/en/' : '/' %}
+
+{% block body_class %}site{% endblock %}
+
+{% block body %}
+<header class="masthead">
+  <div class="masthead__bar wrap">
+    <span class="masthead__date">{{ 'now'|date(en ? 'l, F j, Y' : 'd/m/Y', 'Africa/Douala') }}</span>
+    <nav class="masthead__lang" aria-label="{{ en ? 'Language' : 'Langue' }}">
+      <a href="/" {% if not en %}aria-current="true"{% endif %} hreflang="fr" lang="fr">FR</a>
+      <a href="/en/" {% if en %}aria-current="true"{% endif %} hreflang="en" lang="en">EN</a>
+    </nav>
+  </div>
+  <div class="masthead__title wrap">
+    <a href="{{ home }}" class="brand">La Dépêche <span>du Septentrion</span></a>
+    <p class="brand__tagline">{{ en ? 'The daily news of Northern Cameroon' : "Le quotidien de l'actualité du Grand Nord" }}</p>
+  </div>
+  <nav class="sections wrap" aria-label="{{ en ? 'Sections' : 'Rubriques' }}">
+    <ul>
+      {% for s in sections|default([]) %}
+        <li><a href="{{ home }}{{ s.slug }}/">{{ s.name }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+</header>
+
+<main id="contenu" class="wrap">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="brand brand--small">La Dépêche <span>du Septentrion</span></p>
+    <p>© {{ 'now'|date('Y') }} TRU GROUP SARL, Maroua</p>
+  </div>
+</footer>
+{% endblock %}

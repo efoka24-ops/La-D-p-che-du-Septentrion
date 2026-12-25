@@ -1,0 +1,9 @@
+{% extends 'layouts/auth.twig' %}
+
+{% block page_title %}Codes de secours{% endblock %}
+
+{% block content %}
+<h1 class="auth__title">Compte activé</h1>
+{% include 'redaction/_codes.twig' %}
+<p><a class="btn" href="/redaction/connexion">J’ai noté mes codes, me connecter</a></p>
+{% endblock %}

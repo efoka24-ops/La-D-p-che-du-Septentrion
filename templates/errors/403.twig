@@ -1,0 +1,11 @@
+{% extends 'layouts/public.twig' %}
+
+{% block title %}{{ lang == 'en' ? 'Access denied' : 'Accès refusé' }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block content %}
+  <section class="opening">
+    <p class="kicker">403</p>
+    <h1 class="headline">{{ lang == 'en' ? 'You do not have access to this page.' : "Vous n'avez pas accès à cette page." }}</h1>
+  </section>
+{% endblock %}

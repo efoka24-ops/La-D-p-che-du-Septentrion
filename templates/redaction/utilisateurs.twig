@@ -1,0 +1,75 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Utilisateurs & rôles{% endblock %}
+
+{% block content %}
+<h1>Utilisateurs &amp; rôles</h1>
+<p class="notice notice--warning">Un rôle de la rédaction ne se cumule pas avec Administrateur ou Commercial.</p>
+
+{% if grantable %}
+<section class="card">
+  <h2>Inviter un compte</h2>
+  <form method="post" action="/redaction/utilisateurs/invitations" class="form-row">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label class="field"><span>Nom</span><input name="name" required></label>
+    <label class="field"><span>Adresse e-mail</span><input type="email" name="email" required></label>
+    <label class="field"><span>Téléphone</span><input type="tel" name="phone"></label>
+    <label class="field"><span>Rôle</span>
+      <select name="role">{% for code, label in grantable %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select>
+    </label>
+    {% if can_set_sections and sections %}
+      <fieldset class="field"><legend>Rubriques (journaliste, contributeur)</legend>
+        {% for id, name in sections %}<label><input type="checkbox" name="sections[]" value="{{ id }}"> {{ name }}</label> {% endfor %}
+      </fieldset>
+    {% endif %}
+    <button type="submit" class="btn">Envoyer l’invitation (72 h)</button>
+  </form>
+</section>
+{% endif %}
+
+<table class="table">
+  <thead><tr><th>Compte</th><th>Rôles</th><th>Rubriques</th><th>Statut</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for a in accounts %}
+    <tr>
+      <td><strong>{{ a.name }}</strong><br><span class="hint">{{ a.email }}</span></td>
+      <td>{{ a.role_labels|join(', ')|default('—') }}</td>
+      <td>{{ a.newsroom ? (a.section_names|join(', ')|default('Toutes ou aucune selon le rôle')) : '—' }}</td>
+      <td>{{ a.status == 'active' ? 'Actif' : (a.status == 'suspended' ? 'Suspendu' : 'Invité') }}</td>
+      <td>
+        {% if not a.is_self and not a.is_director and grantable %}
+          <details>
+            <summary>Modifier</summary>
+            <form method="post" action="/redaction/utilisateurs/{{ a.id }}/roles">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              {% for code, label in grantable %}
+                <label><input type="checkbox" name="roles[]" value="{{ code }}" {% if code in a.roles %}checked{% endif %}> {{ label }}</label><br>
+              {% endfor %}
+              {% if can_set_sections and a.newsroom and sections %}
+                <input type="hidden" name="sections_sent" value="1">
+                <p class="hint">Rubriques autorisées</p>
+                {% for id, name in sections %}
+                  <label><input type="checkbox" name="sections[]" value="{{ id }}" {% if id in a.sections %}checked{% endif %}> {{ name }}</label>
+                {% endfor %}
+              {% endif %}
+              <button type="submit" class="btn btn--ghost">Enregistrer</button>
+            </form>
+          </details>
+          <form method="post" action="/redaction/utilisateurs/{{ a.id }}/{{ a.status == 'suspended' ? 'reactiver' : 'suspendre' }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn--ghost">{{ a.status == 'suspended' ? 'Réactiver' : 'Suspendre' }}</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<section class="card">
+  <h2>Qui attribue quoi</h2>
+  <table class="table">
+    {% for row in matrix %}<tr><th scope="row">{{ row[0] }}</th><td>{{ row[1] }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

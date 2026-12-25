@@ -1,0 +1,6 @@
+<div class="codes">
+  <p class="notice notice--warning"><strong>Notez ces 10 codes de secours maintenant</strong> : ils ne seront plus jamais affichés. Chacun permet une connexion sans SMS, une seule fois.</p>
+  <ol class="codes__list">
+    {% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}
+  </ol>
+</div>

@@ -1,0 +1,16 @@
+{% extends 'layouts/auth.twig' %}
+
+{% block content %}
+<h1 class="auth__title">Connexion</h1>
+<form method="post" action="/redaction/connexion" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label class="field"><span>Adresse e-mail</span>
+    <input type="email" name="email" value="{{ email }}" autocomplete="username" required autofocus>
+  </label>
+  <label class="field"><span>Mot de passe</span>
+    <input type="password" name="password" autocomplete="current-password" required>
+  </label>
+  <button type="submit" class="btn">Se connecter</button>
+</form>
+<p class="hint">Mot de passe oublié ? Demandez une nouvelle invitation à votre rédacteur en chef ou à l’administrateur.</p>
+{% endblock %}

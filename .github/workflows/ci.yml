@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Syntaxe et tests (PHP 8.1, SQLite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: pdo_sqlite, pdo_mysql, mbstring, intl, gd, sodium
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: php bin/lint.php
+      - run: php vendor/bin/phpunit
+
+  mysql:
+    name: Migrations sur MySQL 8 (comme Camoo)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: journal
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_DRIVER: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_NAME: journal
+      DB_USER: root
+      DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: pdo_mysql, mbstring
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist --no-dev
+      - name: Appliquer toutes les migrations
+        run: php bin/migrate.php
+      - name: Rejouer sans effet
+        run: php bin/migrate.php | grep -q "Aucune migration"
+
+  lighthouse:
+    name: Lighthouse (pages publiques)
+    runs-on: ubuntu-latest
+    needs: tests
+    env:
+      APP_ENV: production
+      APP_URL: http://127.0.0.1:8080
+      DB_DRIVER: sqlite
+      DB_NAME: /tmp/ci.sqlite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: pdo_sqlite, mbstring
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist --no-dev
+      - run: php bin/migrate.php
+      - run: php -S 127.0.0.1:8080 -t public public/index.php > /tmp/php.log 2>&1 &
+      - run: npx --yes @lhci/cli@0.13.2 autorun --config=infra/lighthouserc.json

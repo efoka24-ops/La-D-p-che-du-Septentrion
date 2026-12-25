@@ -1,0 +1,31 @@
+{% extends 'layouts/auth.twig' %}
+
+{% block page_title %}Installation{% endblock %}
+
+{% block content %}
+<h1 class="auth__title">Installation</h1>
+{% if replaces_director %}
+  <p class="notice notice--warning">Un directeur de la publication est déjà en place : le compte créé ici le remplace, l’ancien compte sera suspendu.</p>
+{% endif %}
+<form method="post" novalidate>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <fieldset>
+    <legend>Directeur de la publication</legend>
+    <label class="field"><span>Nom</span><input name="dp_name" value="{{ values.dp_name|default('') }}" required></label>
+    <label class="field"><span>Adresse e-mail</span><input type="email" name="dp_email" value="{{ values.dp_email|default('') }}" required></label>
+    <label class="field"><span>Téléphone (code SMS)</span><input type="tel" name="dp_phone" value="{{ values.dp_phone|default('') }}" required></label>
+    <label class="field"><span>Mot de passe</span><input type="password" name="dp_password" autocomplete="new-password" minlength="12" required></label>
+    <label class="field"><span>Confirmer le mot de passe</span><input type="password" name="dp_password_confirm" autocomplete="new-password" minlength="12" required></label>
+  </fieldset>
+  {% if needs_chief_editor %}
+    <fieldset>
+      <legend>Premier rédacteur en chef (reçoit une invitation par e-mail)</legend>
+      <label class="field"><span>Nom</span><input name="rc_name" value="{{ values.rc_name|default('') }}" required></label>
+      <label class="field"><span>Adresse e-mail</span><input type="email" name="rc_email" value="{{ values.rc_email|default('') }}" required></label>
+      <label class="field"><span>Téléphone (facultatif)</span><input type="tel" name="rc_phone" value="{{ values.rc_phone|default('') }}"></label>
+    </fieldset>
+  {% endif %}
+  <button type="submit" class="btn">Installer</button>
+</form>
+<p class="hint">Ce lien ne sert qu’une fois.</p>
+{% endblock %}

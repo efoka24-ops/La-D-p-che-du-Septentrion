@@ -1,0 +1,31 @@
+{% extends 'layouts/base.twig' %}
+
+{% block title %}{% block page_title %}Back-office{% endblock %} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block body_class %}bo{% endblock %}
+
+{% block body %}
+<div class="bo-shell">
+  <aside class="bo-nav" aria-label="Back-office">
+    <p class="brand brand--small">La Dépêche <span>du Septentrion</span></p>
+    <ul>
+      {% for item in menu|default([]) %}
+        <li><a href="{{ item.href }}" {% if item.current|default(false) %}aria-current="page"{% endif %}>{{ item.label }}</a></li>
+      {% endfor %}
+    </ul>
+    {% if current_user|default(null) %}
+      <form method="post" action="/redaction/deconnexion" class="bo-nav__logout">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <span>{{ current_user.name }}</span>
+        <button type="submit" class="btn btn--ghost">Se déconnecter</button>
+      </form>
+    {% endif %}
+  </aside>
+  <main id="contenu" class="bo-main">
+    {% for f in flashes() %}
+      <p class="notice notice--{{ f.kind }}" role="status">{{ f.message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
