@@ -310,6 +310,9 @@ final class Readers
         try {
             $this->pdo->prepare('DELETE FROM reader_tokens WHERE reader_id = ?')->execute([$id]);
             $this->pdo->prepare('DELETE FROM reader_phone_codes WHERE reader_id = ?')->execute([$id]);
+            // Commentaires gardés sans auteur (US10) ; signalements effacés
+            $this->pdo->prepare('UPDATE comments SET reader_id = NULL WHERE reader_id = ?')->execute([$id]);
+            $this->pdo->prepare('DELETE FROM comment_reports WHERE reader_id = ?')->execute([$id]);
             $this->pdo->prepare('DELETE FROM readers WHERE id = ?')->execute([$id]);
             $this->pdo->commit();
         } catch (\Throwable $e) {

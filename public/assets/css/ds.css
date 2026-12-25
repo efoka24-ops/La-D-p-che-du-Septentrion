@@ -313,3 +313,17 @@ legend { font-weight: 700; padding: 0 4px; }
 .pub--pied { max-width: 320px; }
 .cards__pub { list-style: none; }
 .kicker .sponsored { display: inline-block; padding: 0 .35em; border: 1px solid currentColor; border-radius: 3px; font-size: .75em; }
+
+/* Commentaires (US10) : texte brut des lecteurs */
+.comments { max-width: 720px; margin: 2rem auto; }
+.comments__list { list-style: none; padding: 0; margin: 0 0 1.5rem; }
+.comment { padding: .75rem 0; border-bottom: 1px solid var(--line, #ddd); }
+.comment__meta { margin: 0 0 .25rem; font-size: .85rem; color: var(--muted, #6b7280); }
+.comment__body { margin: 0; overflow-wrap: anywhere; }
+.comment__report { margin: .25rem 0 0; }
+.link-button { background: none; border: 0; padding: 0; color: var(--muted, #6b7280); font: inherit; font-size: .8rem; text-decoration: underline; cursor: pointer; }
+.comments__form { display: grid; gap: .5rem; }
+.comments__form textarea { width: 100%; padding: .6rem; border: 1px solid var(--line, #ccc); font: inherit; }
+.comments__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.comments__closed { font-style: italic; color: var(--muted, #6b7280); }
+.comment-mod__body { margin: .5rem 0; padding-left: .75rem; border-left: 3px solid var(--line, #ddd); overflow-wrap: anywhere; }

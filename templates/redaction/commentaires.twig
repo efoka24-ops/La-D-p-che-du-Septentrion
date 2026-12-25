@@ -1,0 +1,57 @@
+{% extends 'layouts/redaction.twig' %}
+
+{% block page_title %}Commentaires{% endblock %}
+
+{% block content %}
+<h1>Commentaires</h1>
+<p class="hint">Texte brut des lecteurs : aucune balise n’est interprétée et les liens ne sont pas cliquables. Un commentaire signalé {{ threshold }} fois est masqué jusqu’à votre décision.</p>
+
+{% if can_configure %}
+<form method="post" action="/redaction/commentaires/reglage" class="card inline">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label class="field"><span>Modération</span>
+    <select name="mode">
+      <option value="avant" {% if mode == 'avant' %}selected{% endif %}>Avant publication : le commentaire attend un modérateur</option>
+      <option value="apres" {% if mode == 'apres' %}selected{% endif %}>Après publication : le commentaire paraît tout de suite</option>
+    </select>
+  </label>
+  <button class="btn btn--ghost btn--small" type="submit">Enregistrer</button>
+</form>
+{% else %}
+<p class="hint">Réglage actuel : modération {{ mode == 'apres' ? 'après publication' : 'avant publication' }}.</p>
+{% endif %}
+
+<nav class="tabs" aria-label="États">
+  {% for k, label in labels %}<a href="/redaction/commentaires?statut={{ k }}" {% if status == k %}aria-current="page"{% endif %}>{{ label }} ({{ counts[k] }})</a>{% endfor %}
+</nav>
+
+{% for c in comments %}
+<article class="card comment-mod">
+  <p class="kicker"><span class="badge badge--{{ c.status }}">{{ labels[c.status] }}</span> · {{ c.created_local }} · {{ c.reader_name ?: 'Compte supprimé' }} · {{ c.lang|upper }}{% if c.reports %} · {{ c.reports }} signalement{{ c.reports > 1 ? 's' }}{% endif %}</p>
+  <p class="comment-mod__article">Sur « {{ c.article_title }} »{% if not c.comments_open %} <span class="muted">(commentaires fermés)</span>{% endif %}</p>
+  <blockquote class="comment-mod__body">{{ c.body|nl2br }}</blockquote>
+  {% if c.reason %}<p class="hint">Motif du refus : {{ c.reason }}</p>{% endif %}
+  <div class="brief__actions">
+    {% if can_moderate and c.status != 'publie' %}
+      <form method="post" action="/redaction/commentaires/{{ c.id }}/publier"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="statut" value="{{ status }}"><button class="btn btn--small">Publier</button></form>
+    {% endif %}
+    {% if can_moderate and c.status != 'refuse' %}
+      <form method="post" action="/redaction/commentaires/{{ c.id }}/refuser" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="statut" value="{{ status }}">
+        <input name="reason" placeholder="Motif (facultatif)" maxlength="255">
+        <button class="btn btn--ghost btn--small">Refuser</button>
+      </form>
+    {% endif %}
+    {% if can_configure %}
+      <form method="post" action="/redaction/commentaires/article/{{ c.article_id }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="statut" value="{{ status }}">
+        <input type="hidden" name="open" value="{{ c.comments_open ? '0' : '1' }}">
+        <button class="btn btn--ghost btn--small">{{ c.comments_open ? 'Fermer les commentaires de l’article' : 'Rouvrir les commentaires' }}</button>
+      </form>
+    {% endif %}
+  </div>
+</article>
+{% else %}
+<p class="muted">Aucun commentaire dans cet état.</p>
+{% endfor %}
+{% endblock %}
