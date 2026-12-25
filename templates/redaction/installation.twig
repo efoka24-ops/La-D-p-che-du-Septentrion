@@ -25,6 +25,15 @@
       <label class="field"><span>Téléphone (facultatif)</span><input type="tel" name="rc_phone" value="{{ values.rc_phone|default('') }}"></label>
     </fieldset>
   {% endif %}
+  {% if needs_admin %}
+    <fieldset>
+      <legend>Administrateur (facultatif, reçoit une invitation par e-mail)</legend>
+      <p class="hint">Gère les comptes, les rôles Administrateur et Commercial et les réglages ; aucun accès aux articles. Adresse distincte de celles de la rédaction.</p>
+      <label class="field"><span>Nom</span><input name="admin_name" value="{{ values.admin_name|default('') }}"></label>
+      <label class="field"><span>Adresse e-mail</span><input type="email" name="admin_email" value="{{ values.admin_email|default('') }}"></label>
+      <label class="field"><span>Téléphone (facultatif)</span><input type="tel" name="admin_phone" value="{{ values.admin_phone|default('') }}"></label>
+    </fieldset>
+  {% endif %}
   <button type="submit" class="btn">Installer</button>
 </form>
 <p class="hint">Ce lien ne sert qu’une fois.</p>

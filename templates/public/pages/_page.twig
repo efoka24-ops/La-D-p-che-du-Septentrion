@@ -1,0 +1,17 @@
+{% extends 'layouts/public.twig' %}
+{% set en = lang == 'en' %}
+
+{% block title %}{{ block('heading') }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="description" content="{{ block('heading') }} · La Dépêche du Septentrion">{% endblock %}
+
+{% block content %}
+<article class="static-page">
+  <header class="static-page__head">
+    <h1 class="headline">{{ block('heading') }}</h1>
+    {% if provisional|default(false) %}
+      <p class="static-page__note">{{ en ? 'Provisional version, being reviewed by a lawyer.' : 'Version provisoire, en cours de relecture par un juriste.' }}</p>
+    {% endif %}
+  </header>
+  <div class="static-page__body">{% block text %}{% endblock %}</div>
+</article>
+{% endblock %}

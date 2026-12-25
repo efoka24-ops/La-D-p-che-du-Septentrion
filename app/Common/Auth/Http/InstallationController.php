@@ -42,6 +42,7 @@ final class InstallationController
         return $this->view->guest($response, 'redaction/installation-faite.twig', [
             'codes' => $result['backup_codes'],
             'chief_editor' => $result['chief_editor_invited'],
+            'admin' => $result['admin_invited'],
         ]);
     }
 
@@ -59,6 +60,7 @@ final class InstallationController
             'values' => $values,
             'error' => $error,
             'needs_chief_editor' => $this->installation->needsChiefEditor(),
+            'needs_admin' => $this->installation->needsAdministrator(),
             'replaces_director' => $this->installation->replacesDirector(),
         ]);
     }

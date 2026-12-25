@@ -1,0 +1,25 @@
+{% extends 'public/pages/_page.twig' %}
+{% block heading %}{{ lang == 'en' ? 'About us' : 'À propos' }}{% endblock %}
+{% block text %}
+{% if lang == 'en' %}
+<p><strong>La Dépêche du Septentrion</strong> is a daily news site covering the Far North, North and Adamawa regions of Cameroon, and the news that matters to them from Cameroon, Africa and the world.</p>
+<p>It is published in French and English by TRU GROUP SARL, based in Maroua. Each article is checked by the editorial desk before it goes online, and every correction is shown at the end of the article.</p>
+<h2>Our commitments</h2>
+<ul>
+  <li>Facts checked and sources named whenever possible.</li>
+  <li>A clear line between news, opinion and sponsored content.</li>
+  <li>Visible corrections, and a right of reply for anyone named in an article.</li>
+  <li>No reader tracking: audience is measured without cookies.</li>
+</ul>
+{% else %}
+<p><strong>La Dépêche du Septentrion</strong> est un quotidien en ligne consacré aux régions de l’Extrême-Nord, du Nord et de l’Adamaoua, et à l’actualité du Cameroun, de l’Afrique et du monde qui les concerne.</p>
+<p>Il est édité en français et en anglais par TRU GROUP SARL, à Maroua. Chaque article est relu par la rédaction avant sa mise en ligne, et toute correction est signalée en fin d’article.</p>
+<h2>Nos engagements</h2>
+<ul>
+  <li>Des faits vérifiés et des sources citées chaque fois que c’est possible.</li>
+  <li>Une séparation nette entre information, opinion et contenu sponsorisé.</li>
+  <li>Des corrections visibles et un droit de réponse pour toute personne mise en cause.</li>
+  <li>Aucun pistage des lecteurs : l’audience est mesurée sans cookie.</li>
+</ul>
+{% endif %}
+{% endblock %}

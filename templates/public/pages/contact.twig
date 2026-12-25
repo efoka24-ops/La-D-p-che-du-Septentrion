@@ -1,0 +1,23 @@
+{% extends 'public/pages/_page.twig' %}
+{% block heading %}Contact{% endblock %}
+{% block text %}
+{% if lang == 'en' %}
+<h2>Editorial desk</h2>
+<p>La Dépêche du Septentrion, TRU GROUP SARL, Maroua, Cameroon.</p>
+<h2>Report an error</h2>
+<p>Tell us the article and the error: the correction will be shown at the end of the article.</p>
+<h2>Right of reply</h2>
+<p>{% if v2 %}Anyone named in an article can use the <a href="/en/right-of-reply">right of reply form</a>.{% else %}Anyone named in an article can ask for a right of reply by writing to the desk.{% endif %}</p>
+<h2>Advertising and partnerships</h2>
+<p>For advertising, sponsored content or company subscriptions, contact TRU GROUP’s sales team.</p>
+{% else %}
+<h2>Rédaction</h2>
+<p>La Dépêche du Septentrion, TRU GROUP SARL, Maroua, Cameroun.</p>
+<h2>Signaler une erreur</h2>
+<p>Indiquez-nous l’article et l’erreur : la correction sera signalée en fin d’article.</p>
+<h2>Droit de réponse</h2>
+<p>{% if v2 %}Toute personne mise en cause dans un article peut utiliser le <a href="/droit-de-reponse">formulaire de droit de réponse</a>.{% else %}Toute personne mise en cause dans un article peut demander un droit de réponse en écrivant à la rédaction.{% endif %}</p>
+<h2>Publicité et partenariats</h2>
+<p>Pour la publicité, les contenus sponsorisés ou les abonnements Entreprise, contactez le service commercial de TRU GROUP.</p>
+{% endif %}
+{% endblock %}

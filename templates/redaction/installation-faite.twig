@@ -8,6 +8,9 @@
 {% if chief_editor %}
   <p>Une invitation valable 72 heures a été envoyée au premier rédacteur en chef ({{ chief_editor }}).</p>
 {% endif %}
+{% if admin|default(null) %}
+  <p>Une invitation valable 72 heures a été envoyée à l’administrateur ({{ admin }}).</p>
+{% endif %}
 {% include 'redaction/_codes.twig' %}
 <p><a class="btn" href="/redaction/connexion">Me connecter</a></p>
 {% endblock %}

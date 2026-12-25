@@ -319,6 +319,41 @@ final class AuthTest extends AppTestCase
         self::assertSame(404, $this->get('/installation/jeton-remis-par-tru-group')->getStatusCode(), 'jeton à usage unique');
     }
 
+    public function testInstallationCanInviteTheFirstAdministrator(): void
+    {
+        $this->configure(['INSTALL_TOKEN' => 'jeton-remis-par-tru-group']);
+        self::assertStringContainsString('admin_email', $this->body($this->get('/installation/jeton-remis-par-tru-group')));
+
+        $refused = $this->submit('/installation/jeton-remis-par-tru-group', [
+            'dp_name' => 'Directrice Publication', 'dp_email' => 'dp@exemple.test', 'dp_phone' => '+237699000000',
+            'dp_password' => self::PASSWORD, 'dp_password_confirm' => self::PASSWORD,
+            'rc_name' => 'Rédacteur Chef', 'rc_email' => 'rc@exemple.test',
+            'admin_name' => 'Admin', 'admin_email' => 'rc@exemple.test',
+        ]);
+        self::assertStringContainsString('comptes distincts', $this->body($refused), 'un compte de la rédaction ne peut pas être administrateur');
+        self::assertSame(0, (int) $this->pdo->query('SELECT COUNT(*) FROM users')->fetchColumn());
+
+        $done = $this->submit('/installation/jeton-remis-par-tru-group', [
+            'dp_name' => 'Directrice Publication', 'dp_email' => 'dp@exemple.test', 'dp_phone' => '+237699000000',
+            'dp_password' => self::PASSWORD, 'dp_password_confirm' => self::PASSWORD,
+            'rc_name' => 'Rédacteur Chef', 'rc_email' => 'rc@exemple.test',
+            'admin_name' => 'Admin Technique', 'admin_email' => 'admin@exemple.test', 'admin_phone' => '+237699000003',
+        ]);
+        self::assertSame(200, $done->getStatusCode());
+        self::assertStringContainsString('admin@exemple.test', $this->body($done));
+        $sent = $this->mailer->recipients();
+        sort($sent);
+        self::assertSame(['admin@exemple.test', 'rc@exemple.test'], $sent);
+        self::assertSame(['redacteur_en_chef', 'administrateur'], $this->pdo->query('SELECT role_code FROM invitations ORDER BY id')->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    public function testDirectorStillCannotInviteAnAdministratorOutsideInstallation(): void
+    {
+        $dp = $this->makeUser(['directeur_publication'], 'dp@exemple.test');
+        $this->expectException(\App\Common\Rbac\RoleChangeRefused::class);
+        $this->service(\App\Common\Rbac\RoleAssignment::class)->invite($dp, 'admin@exemple.test', 'Admin', null, 'administrateur', []);
+    }
+
     public function testInstallationIsAbsentWithoutToken(): void
     {
         self::assertSame(404, $this->get('/installation/')->getStatusCode());

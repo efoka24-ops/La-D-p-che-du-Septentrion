@@ -168,7 +168,7 @@ final class RoleAssignment
      * @param list<int> $sectionIds
      * @return string jeton en clair (le lien), dont seule l'empreinte est gardée
      */
-    public function invite(int|CurrentUser $actor, string $email, string $name, ?string $phone, string $role, array $sectionIds, ?string $ip = null): string
+    public function invite(int|CurrentUser $actor, string $email, string $name, ?string $phone, string $role, array $sectionIds, ?string $ip = null, bool $installation = false): string
     {
         $actor = $this->actor($actor);
         $email = Users::normaliseEmail($email);
@@ -181,7 +181,9 @@ final class RoleAssignment
         if (!in_array($role, Roles::ALL, true) || $role === Roles::DP) {
             throw new RoleChangeRefused('Rôle impossible à attribuer par invitation.');
         }
-        if (!$this->mayChange($actor, $role)) {
+        // Seule exception : l'installation invite le premier administrateur, tant qu'il n'y en a aucun
+        $firstAdmin = $installation && $role === Roles::ADMIN && $this->users->activeWithRole(Roles::ADMIN) === [];
+        if (!$firstAdmin && !$this->mayChange($actor, $role)) {
             throw new RoleChangeRefused('Vous ne pouvez pas inviter un compte avec ce rôle.');
         }
         if ($this->users->rowByEmail($email) !== null) {

@@ -60,6 +60,13 @@
       {% if features.enabled('v2') %}<a href="{{ en ? '/en/newsletters' : '/lettres' }}">{{ en ? 'Our newsletters' : 'Nos lettres d’information' }}</a>{% endif %}
     </nav>
     {% if features.enabled('v2') and alerts_key|default('') and ads %}<p class="footer__letters"><button type="button" class="btn btn--ghost btn--small" data-alertes="{{ alerts_key }}" hidden></button></p>{% endif %}
+    <nav class="footer__pages" aria-label="{{ en ? 'About the newspaper' : 'Le journal' }}">
+      <a href="{{ en ? '/en/about' : '/a-propos' }}">{{ en ? 'About us' : 'À propos' }}</a>
+      <a href="{{ en ? '/en/contact' : '/contact' }}">Contact</a>
+      <a href="{{ en ? '/en/legal-notice' : '/mentions-legales' }}">{{ en ? 'Legal notice' : 'Mentions légales' }}</a>
+      <a href="{{ en ? '/en/privacy' : '/confidentialite' }}">{{ en ? 'Personal data' : 'Données personnelles' }}</a>
+      <a href="{{ en ? '/en/terms' : '/conditions' }}">{{ en ? 'Terms of use' : 'Conditions d’utilisation' }}</a>
+    </nav>
     <p class="footer__legal">© {{ 'now'|date('Y') }} La Dépêche du Septentrion · TRU GROUP SARL, Maroua</p>
   </div>
 </footer>

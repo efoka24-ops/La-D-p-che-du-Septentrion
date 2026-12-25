@@ -91,6 +91,14 @@ return static function (App $app, Container $c): void {
         }
     })->add($cache);
 
+    // Pages fixes (T051) : hors cache, les mentions légales nomment le directeur de la publication en place
+    $staticPages = fn () => new \App\Public\StaticPagesController($c->get(Twig::class), $c->get(\App\Public\Listings::class), $c->get(\App\Common\Auth\Users::class), $c->get(\App\Common\Features::class));
+    foreach (\App\Public\StaticPagesController::PAGES as $key) {
+        foreach (['fr', 'en'] as $lang) {
+            $app->get(\App\Public\Urls::page($lang, $key), fn ($rq, $rs) => $staticPages()->show($rq, $rs, $key, $lang));
+        }
+    }
+
     // Espace lecteur (phase 15, FR-022) : seulement à partir de la V2 ; avant, ces adresses répondent 404.
     // Déclaré avant les rubriques et articles (FastRoute) ; pages personnelles en no-store, hors cache.
     if ($c->get(\App\Common\Features::class)->enabled(\App\Common\Features::V2)) {

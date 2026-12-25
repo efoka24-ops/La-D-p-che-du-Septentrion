@@ -1,0 +1,32 @@
+{% extends 'public/pages/_page.twig' %}
+{% set provisional = true %}
+{% block heading %}{{ lang == 'en' ? 'Terms of use' : 'Conditions d’utilisation' }}{% endblock %}
+{% block text %}
+{% if lang == 'en' %}
+<h2>Using the site</h2>
+<p>The site is free to read. Some articles may be reserved for subscribers once subscriptions open.</p>
+<h2>Subscriptions</h2>
+<ul>
+  <li><strong>No automatic debit.</strong> Before each due date, you receive a Mobile Money payment request to approve on your phone, then a reminder on the due date.</li>
+  <li><strong>Grace period.</strong> If a due date is not paid, access stays open for 3 more days. A payment received during the grace period extends the subscription from the due date; after it, a new period starts on the payment date.</li>
+  <li><strong>Free trial.</strong> 7 days, once per phone number. It ends without any payment.</li>
+  <li><strong>Cancellation.</strong> You can cancel at any time; access stays open until the end of the paid period.</li>
+  <li><strong>Prices.</strong> Any price change is announced in advance and applies from the next due date.</li>
+</ul>
+<h2>Comments</h2>
+<p>Comments are read by the desk before they appear. Insults, threats, hate speech and advertising are not published.</p>
+{% else %}
+<h2>Utilisation du site</h2>
+<p>La lecture du site est gratuite. Certains articles pourront être réservés aux abonnés à l’ouverture des abonnements.</p>
+<h2>Abonnements</h2>
+<ul>
+  <li><strong>Aucun prélèvement automatique.</strong> Avant chaque échéance, vous recevez une demande de paiement Mobile Money à valider sur votre téléphone, puis un rappel le jour de l’échéance.</li>
+  <li><strong>Délai de grâce.</strong> Si une échéance n’est pas payée, l’accès reste ouvert 3 jours de plus. Un paiement reçu pendant ce délai prolonge l’abonnement à compter de l’échéance ; après, une nouvelle période commence à la date du paiement.</li>
+  <li><strong>Essai gratuit.</strong> 7 jours, une seule fois par numéro de téléphone. Il se termine sans aucun paiement.</li>
+  <li><strong>Résiliation.</strong> Possible à tout moment ; l’accès reste ouvert jusqu’à la fin de la période payée.</li>
+  <li><strong>Prix.</strong> Tout changement de prix est annoncé à l’avance et s’applique à partir de l’échéance suivante.</li>
+</ul>
+<h2>Commentaires</h2>
+<p>Les commentaires sont lus par la rédaction avant leur publication. Injures, menaces, propos haineux et publicité ne sont pas publiés.</p>
+{% endif %}
+{% endblock %}

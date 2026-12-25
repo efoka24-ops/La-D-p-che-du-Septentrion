@@ -47,6 +47,11 @@ final class Installation
         return $this->users->activeWithRole(Roles::RC) === [];
     }
 
+    public function needsAdministrator(): bool
+    {
+        return $this->users->activeWithRole(Roles::ADMIN) === [];
+    }
+
     public function replacesDirector(): bool
     {
         return $this->users->activeWithRole(Roles::DP) !== [];
@@ -54,7 +59,7 @@ final class Installation
 
     /**
      * @param array<string, string> $form
-     * @return array{backup_codes:list<string>, chief_editor_invited:?string}
+     * @return array{backup_codes:list<string>, chief_editor_invited:?string, admin_invited:?string}
      */
     public function run(string $token, array $form, ?string $ip): array
     {
@@ -85,6 +90,17 @@ final class Installation
             throw new RoleChangeRefused('Le rédacteur en chef et le directeur de la publication ont des comptes distincts.');
         }
 
+        $inviteAdmin = $f('admin_email') !== '' && $this->users->activeWithRole(Roles::ADMIN) === [];
+        if ($inviteAdmin) {
+            $adminEmail = Users::normaliseEmail($f('admin_email'));
+            if ($f('admin_name') === '' || !filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
+                throw new RoleChangeRefused('Indiquez le nom et l’adresse e-mail de l’administrateur, ou laissez ces deux champs vides.');
+            }
+            if (in_array($adminEmail, [$email, Users::normaliseEmail($f('rc_email'))], true)) {
+                throw new RoleChangeRefused('L’administrateur et les comptes de la rédaction ont des comptes distincts.');
+            }
+        }
+
         // Le jeton est consommé avant toute création : un double envoi du formulaire échoue ici
         try {
             $this->pdo->prepare('INSERT INTO install_token_uses (token_hash, action, used_at) VALUES (?, ?, ?)')
@@ -103,6 +119,12 @@ final class Installation
             $invited = Users::normaliseEmail($f('rc_email'));
         }
 
-        return ['backup_codes' => $dp['backup_codes'], 'chief_editor_invited' => $invited];
+        $admin = null;
+        if ($inviteAdmin) {
+            $this->roles->invite($dp['user_id'], $f('admin_email'), $f('admin_name'), $f('admin_phone') ?: null, Roles::ADMIN, [], $ip, installation: true);
+            $admin = Users::normaliseEmail($f('admin_email'));
+        }
+
+        return ['backup_codes' => $dp['backup_codes'], 'chief_editor_invited' => $invited, 'admin_invited' => $admin];
     }
 }

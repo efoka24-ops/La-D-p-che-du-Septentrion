@@ -1,0 +1,26 @@
+{% extends 'public/pages/_page.twig' %}
+{% set provisional = true %}
+{% block heading %}{{ lang == 'en' ? 'Personal data' : 'Données personnelles' }}{% endblock %}
+{% block text %}
+{% if lang == 'en' %}
+<p>This policy applies Cameroon’s law no. 2024/017 on the protection of personal data. The data controller is TRU GROUP SARL, Maroua.</p>
+<h2>Reading the site</h2>
+<p>Reading articles requires no account and sets no tracking cookie. Audience is counted anonymously (pages read, without any identifier) and kept as hourly and daily totals.</p>
+<h2>Reader accounts, subscriptions and newsletters</h2>
+<p>When you create an account, we keep your name, e-mail address, phone number and language, to sign you in, send you the e-mails and SMS you asked for and manage your subscription. Mobile Money payments are processed by our payment provider; we never see your PIN.</p>
+<h2>Comments and right of reply</h2>
+<p>Texts you send are kept as plain text, with the name you give.</p>
+<h2>Your rights</h2>
+<p>You can access, correct or delete your data at any time from your account, or by writing to us (see <a href="/en/contact">Contact</a>). Deleting an account removes your personal data; accounting records of payments are kept for the legal period without your phone number.</p>
+{% else %}
+<p>Cette politique applique la loi n° 2024/017 relative à la protection des données à caractère personnel au Cameroun. Le responsable du traitement est TRU GROUP SARL, Maroua.</p>
+<h2>Lecture du site</h2>
+<p>Lire les articles ne demande aucun compte et ne dépose aucun cookie de suivi. L’audience est comptée de façon anonyme (pages lues, sans identifiant) et conservée en totaux par heure et par jour.</p>
+<h2>Comptes lecteurs, abonnements et lettres d’information</h2>
+<p>Quand vous créez un compte, nous conservons votre nom, votre adresse e-mail, votre numéro de téléphone et votre langue, pour vous connecter, vous envoyer les e-mails et SMS demandés et gérer votre abonnement. Les paiements Mobile Money passent par notre prestataire de paiement ; nous ne voyons jamais votre code secret.</p>
+<h2>Commentaires et droit de réponse</h2>
+<p>Les textes que vous envoyez sont conservés en texte brut, avec le nom que vous indiquez.</p>
+<h2>Vos droits</h2>
+<p>Vous pouvez consulter, corriger ou supprimer vos données à tout moment depuis votre compte, ou en nous écrivant (voir <a href="/contact">Contact</a>). La suppression d’un compte efface vos données personnelles ; les traces comptables des paiements sont gardées pendant la durée légale, sans votre numéro.</p>
+{% endif %}
+{% endblock %}

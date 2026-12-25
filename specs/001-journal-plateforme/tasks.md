@@ -72,7 +72,7 @@
 
 ## Phase 9 : US1 Site public (P1)
 - [X] T050 [US1] Accueil, rubrique, article, page auteur et mot-clé (FR-001), d'après les écrans Main, Rubrique, Article, Mobile-Accueil, Mobile-Article, dans `app/Public/` et `templates/public/`
-- [ ] T051 [US17] Traductions de l'interface publique (symfony/translation), routes `/en/`, sélecteur de langue vers la page équivalente, rubriques et pages fixes en anglais
+- [X] T051 [US17] Traductions de l'interface publique (symfony/translation), routes `/en/`, sélecteur de langue vers la page équivalente, rubriques et pages fixes en anglais — fait sans symfony/translation : libellés FR/EN dans les gabarits ; pages fixes (à propos, mentions légales, données personnelles, conditions, contact) dans les deux langues, textes provisoires en attendant T005
 - [X] T052 **[TDD]** [US1] Tests : non publié, programmé et dépublié invisibles ; invalidation du cache à chaque changement
 - [X] T053 [US1] Cache HTML servi par Apache et invalidation ciblée dans `app/Common/Cache/`
 - [X] T054 **[TDD]** [US1] Mesure sans cookie (lecture, lecture complète) : balise vers un fichier horaire sans base de données (ou journal d'accès d'Apache selon T006), import toutes les 5 min vers `page_views_hourly`, agrégat nocturne vers `page_views_daily`, bloc « Les plus lus » sur 24 h glissantes recalculé toutes les 15 min (FR-015) ; test : aucun cookie ni identifiant posé
@@ -87,7 +87,7 @@
 - [X] T059 **[TDD]** [US8] Tests : balises de partage, données structurées NewsArticle, redirections (FR-008)
 - [X] T060 [US8] Balises de partage et données structurées
 - [X] T061 [US8] Plan de site d'actualité, plan de site général, RSS, mis à jour à la publication (SC-008)
-- [ ] T062 [US17] Plans de site et RSS par langue ; e-mails et SMS aux lecteurs dans leur langue — plans de site et RSS par langue faits ; e-mails et SMS aux lecteurs à reprendre avec les abonnements
+- [X] T062 [US17] Plans de site et RSS par langue ; e-mails et SMS aux lecteurs dans leur langue — plans de site et RSS par langue ; e-mails et SMS aux lecteurs dans la langue du compte (readers.lang), y compris ceux des abonnements (US12)
 
 ## Phase 12 : US13 Publicité (P1, MVP)
 - [X] T063 **[TDD]** [US13] Tests : chargement après le texte, publicité pour tous au MVP puis aucune pour Intégral et Entreprise dès US12, mention « sponsorisé » (FR-013)

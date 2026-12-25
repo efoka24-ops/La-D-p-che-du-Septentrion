@@ -40,6 +40,11 @@ final class Urls
             'auteur' => ['fr' => '/auteur', 'en' => '/en/author'],
             'tag' => ['fr' => '/tag', 'en' => '/en/tag'],
             'dossier' => ['fr' => '/dossier', 'en' => '/en/file'],
+            'a-propos' => ['fr' => '/a-propos', 'en' => '/en/about'],
+            'mentions-legales' => ['fr' => '/mentions-legales', 'en' => '/en/legal-notice'],
+            'confidentialite' => ['fr' => '/confidentialite', 'en' => '/en/privacy'],
+            'conditions' => ['fr' => '/conditions', 'en' => '/en/terms'],
+            'contact' => ['fr' => '/contact', 'en' => '/en/contact'],
         ];
 
         return $pages[$name][$lang] ?? $pages[$name]['fr'];
