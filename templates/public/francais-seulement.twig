@@ -1,0 +1,15 @@
+{% extends 'layouts/public.twig' %}
+
+{# US18, scénario 5 : article repris sans traduction. Page non indexée, absente du hreflang. #}
+{% block title %}{{ title }} · La Dépêche du Septentrion{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, follow">{% endblock %}
+{% block alternates %}{% endblock %}
+
+{% block content %}
+<section class="notice-page">
+  <p class="kicker">Archives</p>
+  <h1 class="headline" lang="fr">{{ title }}</h1>
+  <p class="lede">Article available in French only. An English translation may be published later.</p>
+  <p><a href="{{ fr_url }}" hreflang="fr" lang="fr">Lire l’article en français</a> · <a href="/en/">Back to the front page</a></p>
+</section>
+{% endblock %}

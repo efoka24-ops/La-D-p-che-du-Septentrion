@@ -36,7 +36,14 @@
   {% if show_reprise %}
     <section class="card">
       <h2>Reprise des contenus</h2>
+      {% if reprise and reprise.batches %}
+      <ul class="stats">
+        {% for label, value in {'Importés': reprise.imported, 'À vérifier': reprise.to_verify, 'Vérifiés': reprise.verified, 'Renvoyés': reprise.returned, 'En ligne': reprise.online, 'Erreurs': reprise.errors} %}<li><strong>{{ value }}</strong> {{ label }}</li>{% endfor %}
+      </ul>
+      {% else %}
       <p class="hint">Aucun lot importé pour l’instant.</p>
+      {% endif %}
+      <p><a href="/redaction/reprise">Ouvrir l’écran Reprise</a></p>
     </section>
   {% endif %}
 </div>

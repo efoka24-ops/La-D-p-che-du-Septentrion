@@ -87,7 +87,11 @@ final class SectionController
     {
         $stmt = $this->pdo->prepare('SELECT a.*, t.id AS translation_id FROM article_translations t JOIN articles a ON a.id = t.article_id WHERE t.lang = ? AND t.slug = ?');
         $stmt->execute([$lang, $slug]);
-        $article = $stmt->fetch() ?: throw new HttpNotFoundException($request);
+        $article = $stmt->fetch();
+        if (!$article && $lang === 'en') {
+            return $this->frenchOnly($request, $response, $slug);
+        }
+        $article = $article ?: throw new HttpNotFoundException($request);
         $urls = $this->urls->forArticle((int) $article['id']);
         $own = $urls["article:{$article['id']}:$lang"] ?? null;
 
@@ -130,13 +134,58 @@ final class SectionController
     }
 
     /**
+     * Page anglaise d'un article repris disponible en français seulement (US18, scénario 5) :
+     * avis non indexé, absent du hreflang, avec le lien vers l'article français.
+     */
+    private function frenchOnly(ServerRequestInterface $request, ResponseInterface $response, string $slug): ResponseInterface
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT a.id, t.title FROM article_translations t JOIN articles a ON a.id = t.article_id
+             JOIN article_translations en ON en.article_id = a.id AND en.lang = 'en'
+             WHERE t.lang = 'fr' AND t.slug = ? AND a.origin = 'repris' AND a.status = 'publie' AND en.slug IS NULL"
+        );
+        $stmt->execute([$slug]);
+        $article = $stmt->fetch() ?: throw new HttpNotFoundException($request);
+        $id = (int) $article['id'];
+        $fr = $this->urls->forArticle($id)["article:$id:fr"] ?? throw new HttpNotFoundException($request);
+        $path = $this->frenchOnlyPath($id, $slug);
+        if ($path !== $request->getUri()->getPath()) {
+            return $response->withStatus(301)->withHeader('Location', $path);
+        }
+
+        return $this->view->render($response->withHeader('X-Robots-Tag', 'noindex'), 'public/francais-seulement.twig', [
+            'lang' => 'en',
+            'sections' => $this->listings->menu('en'),
+            'title' => (string) $article['title'],
+            'fr_url' => $fr,
+            'alternates' => ['fr' => $fr, 'en' => $path, 'hreflang' => ['fr']],
+        ]);
+    }
+
+    /** Adresse anglaise d'un article repris non traduit : rubrique anglaise, adresse française. */
+    private function frenchOnlyPath(int $id, string $frSlug): string
+    {
+        $top = $this->pdo->query("SELECT COALESCE(p.slug_en, s.slug_en) FROM articles a JOIN sections s ON s.id = a.section_id LEFT JOIN sections p ON p.id = s.parent_id WHERE a.id = $id")->fetchColumn();
+
+        return Urls::article('en', (string) $top, $frSlug);
+    }
+
+    /**
      * @param array<string, mixed> $article
      * @param array<string, string> $urls
-     * @return array{fr: string, en: string}
+     * @return array{fr: string, en: string, hreflang?: list<string>}
      */
     private function alternates(array $article, array $urls): array
     {
-        return ['fr' => $urls["article:{$article['id']}:fr"] ?? '/', 'en' => $urls["article:{$article['id']}:en"] ?? '/en/'];
+        $id = (int) $article['id'];
+        $fr = $urls["article:$id:fr"] ?? null;
+        $en = $urls["article:$id:en"] ?? null;
+        if ($en === null && $fr !== null && $article['origin'] === 'repris') {
+            // Repris non traduit : la bascule mène à l'avis anglais, seul le français est déclaré
+            return ['fr' => $fr, 'en' => $this->frenchOnlyPath($id, basename($fr)), 'hreflang' => ['fr']];
+        }
+
+        return ['fr' => $fr ?? '/', 'en' => $en ?? '/en/'];
     }
 
     /** @return array<string, mixed>|null */

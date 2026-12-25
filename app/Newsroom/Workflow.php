@@ -234,6 +234,44 @@ final class Workflow
         return count($ids);
     }
 
+    // ---------- Reprise (US18, contracts/workflow.md « Articles repris ») ----------
+
+    /** Vérifié, un article à la fois, par le secrétariat ou le rédacteur en chef ; tout point bloquant l'empêche. */
+    public function verifyImported(CurrentUser $user, int $id): void
+    {
+        $article = $this->load($id);
+        $this->allow($user, $article, 'verification', $user->can('reprise.verify') && $article['origin'] === 'repris');
+        if ($article['status'] === Status::A_VERIFIER) {
+            $this->ready($user, $article);
+        }
+        $this->move($user, $article, [Status::A_VERIFIER], Status::VERIFIE, 'verification', ['return_reason' => null]);
+    }
+
+    /** Renvoyé avec un motif ; il revient « à vérifier » dès qu'il est corrigé (contentChanged). */
+    public function returnImported(CurrentUser $user, int $id, string $reason): void
+    {
+        $article = $this->load($id);
+        $this->allow($user, $article, 'renvoi_reprise', $user->can('reprise.verify') && $article['origin'] === 'repris');
+        $reason = $this->reason($user, $article, $reason, 'Le renvoi exige un motif.');
+        $this->move($user, $article, [Status::A_VERIFIER], Status::RENVOYE, 'renvoi_reprise', ['return_reason' => $reason], $reason);
+    }
+
+    /**
+     * Mise en ligne d'un article vérifié, à sa date d'origine (exception nommée de FR-003 : appelée
+     * pour chaque article vérifié du lot par Reprise::publishBatch, rédacteur en chef seulement).
+     */
+    public function publishImported(CurrentUser $user, int $id): void
+    {
+        $article = $this->load($id);
+        $this->allow($user, $article, 'publication_reprise', $user->can('reprise.manage') && $user->can('editorial.publish') && $article['origin'] === 'repris');
+        $at = $article['original_published_at'] ?: $this->clock->stamp();
+        $this->move($user, $article, [Status::VERIFIE], Status::PUBLIE, 'publication_reprise', [
+            'published_at' => $at,
+            'first_published_at' => $article['first_published_at'] ?? $at,
+        ]);
+        $this->emit('published', $this->load($id));
+    }
+
     // ---------- Système (cron) ----------
 
     /** Publie les articles programmés dont l'heure est passée, même si un passage du cron a été manqué. */

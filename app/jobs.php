@@ -12,5 +12,8 @@ use App\Common\Jobs\JobHandler;
  * @return array<string, callable():JobHandler>
  */
 return static function (Container $c): array {
-    return [];
+    return [
+        // US18 : import de reprise par paquets de 200 (T068)
+        \App\Import\Reprise::JOB => fn () => new \App\Import\ImportJob($c->get(\App\Import\Reprise::class), $c->get(\App\Common\Jobs\Queue::class)),
+    ];
 };

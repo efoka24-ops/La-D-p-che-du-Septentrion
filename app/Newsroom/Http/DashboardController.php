@@ -7,6 +7,7 @@ namespace App\Newsroom\Http;
 use App\Common\Auth\CurrentUser;
 use App\Common\Clock;
 use App\Common\Http\BackOfficeView;
+use App\Import\Reprise;
 use App\Newsroom\Articles\Articles;
 use App\Newsroom\Articles\Status;
 use App\Newsroom\Briefs\Briefs;
@@ -20,7 +21,7 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 final class DashboardController
 {
-    public function __construct(private BackOfficeView $view, private Articles $articles, private Briefs $briefs, private PDO $pdo, private Clock $clock)
+    public function __construct(private BackOfficeView $view, private Articles $articles, private Briefs $briefs, private PDO $pdo, private Clock $clock, private ?Reprise $reprise = null)
     {
     }
 
@@ -43,6 +44,7 @@ final class DashboardController
             'brief_delay' => $brief === null ? null : (int) round($brief),
             'show_prices' => $user->can('prices.validate'),
             'show_reprise' => $user->can('reprise.follow'),
+            'reprise' => $user->can('reprise.follow') && $this->reprise !== null ? $this->reprise->progress() : null,
         ]);
     }
 
