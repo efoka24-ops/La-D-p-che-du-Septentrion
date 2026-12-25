@@ -19,6 +19,7 @@ final class BackOfficeView
     /** Entrées du menu : [droit requis (« a|b » : l'un ou l'autre), lien, libellé, jalon facultatif]. Complété au fil des modules. */
     private const MENU = [
         ['editorial.read', '/redaction/tableau-de-bord', 'Tableau de bord'],
+        ['audience.read', '/redaction/audience', 'Audience', Features::V3],
         ['editorial.read', '/redaction/articles', 'Articles'],
         ['editorial.write', '/redaction/fil-info', 'Fil info'],
         ['editorial.write', '/redaction/medias', 'Médiathèque'],
