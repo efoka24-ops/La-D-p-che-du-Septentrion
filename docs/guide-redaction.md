@@ -12,7 +12,7 @@ Adresse du back-office : **http://ladepeche.trugroup.cm/redaction**
 2. Choisissez votre mot de passe : **12 caractères au moins**.
 3. Ensuite, connectez-vous sur `/redaction/connexion` avec votre e-mail et votre mot de passe.
 
-**Code par SMS.** Le directeur de la publication, le rédacteur en chef, le secrétariat de rédaction, l'administrateur et le commercial reçoivent en plus un code par SMS à chaque connexion. Vous avez aussi **10 codes de secours**, affichés une seule fois quand le compte est créé : notez-les et gardez-les en lieu sûr. Chaque code de secours ne sert qu'une fois. Les journalistes, contributeurs et modérateurs n'ont pas de code SMS.
+Pas de code SMS : l'e-mail et le mot de passe suffisent. Gardez votre mot de passe pour vous seul.
 
 Mot de passe oublié : demandez une nouvelle invitation à votre rédacteur en chef (ou à l'administrateur).
 

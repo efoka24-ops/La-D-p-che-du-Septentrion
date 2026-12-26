@@ -79,10 +79,16 @@ final class Roles
         return array_values(array_unique($permissions));
     }
 
+    /**
+     * Code SMS à la connexion (FR-006). Décision du porteur du 2026-12-26 : connexion par e-mail et mot de
+     * passe seulement ; le code SMS revient avec LOGIN_SMS_CODE=1 (réglé au démarrage par le Kernel).
+     */
+    public static bool $smsLogin = true;
+
     /** @param list<string> $roles */
     public static function needsSmsCode(array $roles): bool
     {
-        return array_intersect($roles, self::SMS_CODE) !== [];
+        return self::$smsLogin && array_intersect($roles, self::SMS_CODE) !== [];
     }
 
     /** @param list<string> $roles */

@@ -35,6 +35,7 @@ final class Kernel
     public static function create(Config $config, array $overrides = []): App
     {
         $container = self::container($config);
+        \App\Common\Rbac\Roles::$smsLogin = $config->get('LOGIN_SMS_CODE') === '1';
         foreach ($overrides as $id => $service) {
             $service instanceof Closure ? $container->factory($id, $service) : $container->set($id, $service);
         }

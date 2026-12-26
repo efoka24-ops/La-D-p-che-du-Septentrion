@@ -49,6 +49,31 @@ final class AuthTest extends AppTestCase
         self::assertCount(1, $this->audit('connexion.reussie'));
     }
 
+    /** Décision du porteur (2026-12-26) : connexion par e-mail et mot de passe seulement, sauf si LOGIN_SMS_CODE=1. */
+    #[DataProvider('smsRoles')]
+    public function testWithoutSmsSettingEveryRoleUsesEmailAndPasswordOnly(string $role): void
+    {
+        $this->configure(['LOGIN_SMS_CODE' => '0']);
+        $this->makeUser([$role], 'sensible@exemple.test', '+237690112233');
+
+        self::assertRedirect('/redaction', $this->submit('/redaction/connexion', ['email' => 'sensible@exemple.test', 'password' => self::PASSWORD]));
+        self::assertSame([], $this->otp->sent, 'aucun SMS envoyé');
+        self::assertNotSame('/redaction/connexion', $this->get('/redaction')->getHeaderLine('Location'));
+    }
+
+    public function testWithoutSmsSettingInvitationAsksNoPhoneAndShowsNoBackupCodes(): void
+    {
+        $this->configure(['LOGIN_SMS_CODE' => '0']);
+        $rc = $this->makeUser(['redacteur_en_chef'], 'rc@exemple.test');
+        $token = $this->service(\App\Common\Rbac\RoleAssignment::class)->invite($rc, 'sec@exemple.test', 'Secrétaire', null, 'secretaire_redaction', []);
+
+        self::assertStringNotContainsString('name="phone"', $this->body($this->get("/redaction/invitation/$token")));
+        $ok = $this->submit("/redaction/invitation/$token", ['password' => self::PASSWORD, 'password_confirm' => self::PASSWORD]);
+        self::assertContains($ok->getStatusCode(), [200, 302, 303]);
+        self::assertSame(0, preg_match_all('/\b[a-z2-9]{4}-[a-z2-9]{4}\b/', $this->body($ok)), 'pas de codes de secours sans code SMS');
+        self::assertNotFalse($this->pdo->query("SELECT id FROM users WHERE email = 'sec@exemple.test' AND status = 'active'")->fetchColumn());
+    }
+
     #[DataProvider('passwordOnlyRoles')]
     public function testOtherNewsroomRolesUseThePasswordOnly(string $role): void
     {

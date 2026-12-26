@@ -6,7 +6,7 @@ Cochez chaque ligne quand le résultat attendu est bien obtenu. Si quelque chose
 
 **Avant de commencer**
 - Utilisez les articles « [Démo] » pour vos essais : ils seront tous retirés avant l'ouverture.
-- Tant que la clé SMS (teeeotp) n'est pas en place, le directeur de la publication, le rédacteur en chef, le secrétariat, l'administrateur et le commercial se connectent avec un **code de secours**, et chaque connexion en consomme un.
+- Connexion par **e-mail et mot de passe seulement** pour tous les comptes (pas de code SMS).
 - Tant que le **cron** n'est pas programmé chez Camoo, trois choses ne marchent pas encore : la **publication programmée**, le classement **« Les plus lus »** et la **sauvegarde de nuit**. Les lignes concernées sont marquées ⏳.
 - Comptes à prévoir :
   - **DP** : directeur de la publication, déjà créé ;
@@ -21,13 +21,13 @@ Cochez chaque ligne quand le résultat attendu est bien obtenu. Si quelque chose
 
 | # | Qui | Faire | Résultat attendu | OK |
 |---|---|---|---|---|
-| A1 | DP | Se connecter avec e-mail, mot de passe et un code de secours | Arrivée sur le tableau de bord éditorial | ☐ |
+| A1 | DP | Se connecter avec e-mail et mot de passe | Arrivée sur le tableau de bord éditorial | ☐ |
 | A2 | DP | Se connecter avec un mot de passe faux | « E-mail ou mot de passe incorrect », sans dire si l'adresse existe | ☐ |
-| A3 | DP | Réutiliser un code de secours déjà utilisé | Code refusé | ☐ |
-| A4 | RC | Ouvrir l'e-mail d'invitation et choisir un mot de passe (12 caractères au moins) | Compte activé, 10 codes de secours affichés une seule fois | ☐ |
+| A3 | DP | Se tromper 5 fois de mot de passe | Compte bloqué un moment, puis de nouveau utilisable | ☐ |
+| A4 | RC | Ouvrir l'e-mail d'invitation et choisir un mot de passe (12 caractères au moins) | Compte activé, retour à la page de connexion | ☐ |
 | A5 | RC | Menu « Utilisateurs & rôles » → inviter **J** (journaliste) en lui attribuant des rubriques | Invitation envoyée ; J la reçoit par e-mail | ☐ |
 | A6 | RC | Inviter **SR** (secrétaire de rédaction) | Invitation envoyée | ☐ |
-| A7 | J | Accepter l'invitation et se connecter | Connexion **sans** code SMS ; seules ses rubriques sont proposées | ☐ |
+| A7 | J | Accepter l'invitation et se connecter | Connexion par e-mail et mot de passe ; seules ses rubriques sont proposées | ☐ |
 | A8 | DP | Essayer d'inviter un administrateur | Refusé : seul un administrateur peut nommer un administrateur | ☐ |
 | A9 | ADM | Accepter l'invitation et se connecter | Arrivée sur « Utilisateurs & rôles » ; **aucun** menu Articles | ☐ |
 | A10 | ADM | Essayer d'ouvrir `/redaction/articles` en tapant l'adresse | Accès refusé | ☐ |

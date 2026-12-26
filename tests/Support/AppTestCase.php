@@ -54,6 +54,8 @@ abstract class AppTestCase extends TestCase
             'APP_URL' => 'https://www.exemple.test',
             'APP_KEY' => str_repeat('ab', 32),
             'DB_DRIVER' => 'sqlite',
+            // Les tests historiques gardent le code SMS ; la production s'en passe (décision du 2026-12-26)
+            'LOGIN_SMS_CODE' => '1',
         ]);
     }
 
