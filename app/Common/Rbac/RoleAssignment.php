@@ -264,7 +264,10 @@ final class RoleAssignment
         }
         $inviter = $this->users->current((int) $invitation['invited_by']);
         $role = (string) $invitation['role_code'];
-        if ($inviter === null || !$inviter->isActive() || !$this->mayChange($inviter, $role)) {
+        // Premier administrateur : invité par le DP lors de l'installation (seul chemin possible, voir invite()) ;
+        // valable tant qu'aucun administrateur n'est actif.
+        $firstAdmin = $inviter !== null && $role === Roles::ADMIN && $inviter->has(Roles::DP) && $this->users->activeWithRole(Roles::ADMIN) === [];
+        if ($inviter === null || !$inviter->isActive() || (!$firstAdmin && !$this->mayChange($inviter, $role))) {
             throw new RoleChangeRefused('La personne qui vous a invité ne peut plus attribuer ce rôle. Demandez une nouvelle invitation.');
         }
 

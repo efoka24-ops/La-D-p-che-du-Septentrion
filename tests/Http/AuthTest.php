@@ -345,6 +345,25 @@ final class AuthTest extends AppTestCase
         sort($sent);
         self::assertSame(['admin@exemple.test', 'rc@exemple.test'], $sent);
         self::assertSame(['redacteur_en_chef', 'administrateur'], $this->pdo->query('SELECT role_code FROM invitations ORDER BY id')->fetchAll(\PDO::FETCH_COLUMN));
+
+        // L'administrateur accepte son invitation (le DP ne pourrait pas l'inviter lui-même, mais l'installation, si)
+        $mail = array_values(array_filter($this->mailer->messages, fn ($m) => $m['to'] === 'admin@exemple.test'))[0];
+        self::assertSame(1, preg_match('#/redaction/invitation/([a-f0-9]+)#', $mail['body'], $m));
+        $accepted = $this->submit('/redaction/invitation/' . $m[1], ['password' => self::PASSWORD, 'password_confirm' => self::PASSWORD]);
+        self::assertSame(200, $accepted->getStatusCode());
+        self::assertStringNotContainsString('ne peut plus attribuer', $this->body($accepted));
+        $admin = (int) $this->pdo->query("SELECT id FROM users WHERE email = 'admin@exemple.test'")->fetchColumn();
+        self::assertSame(['administrateur'], $this->rolesOf($admin));
+    }
+
+    public function testASecondAdministratorInvitationFromTheDirectorIsRefusedOnceAnAdminExists(): void
+    {
+        $dp = $this->makeUser(['directeur_publication'], 'dp@exemple.test');
+        $token = $this->service(\App\Common\Rbac\RoleAssignment::class)->invite($dp, 'admin1@exemple.test', 'Admin 1', '+237699000004', 'administrateur', [], null, installation: true);
+        $this->makeUser(['administrateur'], 'autre-admin@exemple.test', '+237699000005');
+
+        $refused = $this->submit("/redaction/invitation/$token", ['password' => self::PASSWORD, 'password_confirm' => self::PASSWORD]);
+        self::assertStringContainsString('ne peut plus attribuer', $this->body($refused), 'seul le premier administrateur passe par l’installation');
     }
 
     public function testDirectorStillCannotInviteAnAdministratorOutsideInstallation(): void
