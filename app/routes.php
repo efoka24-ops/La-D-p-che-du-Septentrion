@@ -226,7 +226,7 @@ return static function (App $app, Container $c): void {
     });
 
     // Déploiement et installation sans SSH
-    $deploy = fn () => new DeployController($c->get(Config::class), $c->get(Migrator::class), [\App\Kernel::ROOT . '/storage/cache/twig', (string) $c->get(Config::class)->get('PAGE_CACHE_DIR')], fn () => $c->get(\App\Common\Backup\Backup::class));
+    $deploy = fn () => new DeployController($c->get(Config::class), $c->get(Migrator::class), [\App\Kernel::ROOT . '/storage/cache/twig', (string) $c->get(Config::class)->get('PAGE_CACHE_DIR')], fn () => $c->get(\App\Common\Backup\Backup::class), fn () => $c->get(\App\Ads\Campaigns::class)->publishActive());
     $app->post('/_deploy/backup', fn ($rq, $rs) => $deploy()->backup($rq, $rs));
     $app->post('/_deploy/migrate', fn ($rq, $rs) => $deploy()->migrate($rq, $rs));
     $app->post('/_deploy/demo', fn ($rq, $rs) => $deploy()->demo($rq, $rs, fn () => new \App\Common\Demo\DemoContent(

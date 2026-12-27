@@ -20,7 +20,7 @@ final class DeployController
      * @param list<string> $cacheDirs dossiers vidés après les migrations (gabarits compilés, pages en cache)
      * @param (\Closure(): \App\Common\Backup\Backup)|null $backup sauvegarde de la base avant toute migration (T102)
      */
-    public function __construct(private Config $config, private Migrator $migrator, private array $cacheDirs = [], private ?\Closure $backup = null)
+    public function __construct(private Config $config, private Migrator $migrator, private array $cacheDirs = [], private ?\Closure $backup = null, private ?\Closure $afterMigrate = null)
     {
     }
 
@@ -46,6 +46,14 @@ final class DeployController
 
         foreach ($this->cacheDirs as $dir) {
             self::clear($dir);
+        }
+        // Fichiers statiques que les pages lisent (ex. /pub/actives.json) : présents même avant le premier cron
+        if ($this->afterMigrate !== null) {
+            try {
+                ($this->afterMigrate)();
+            } catch (\Throwable) {
+                // Le cron (toutes les 5 min) réécrira le fichier ; un échec ici ne doit pas faire échouer le déploiement
+            }
         }
 
         return $this->json($response, ['applied' => $applied] + ($saved ? ['backup' => $saved] : []));

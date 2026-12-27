@@ -90,6 +90,21 @@ final class SocleTest extends AppTestCase
         rmdir($dir);
     }
 
+    public function testDeployWritesTheActiveAdsFileSoPagesNeverGetA404(): void
+    {
+        // Sans cron, /pub/actives.json n'existait pas : chaque page recevait une 404 (audit Lighthouse du 2026-12-27)
+        $dir = sys_get_temp_dir() . '/dds-pub-' . bin2hex(random_bytes(4));
+        $this->configure(['DEPLOY_TOKEN' => 'jeton-de-deploiement', 'ADS_DIR' => $dir]);
+
+        $ok = $this->request('POST', '/_deploy/migrate', [], ['X-Deploy-Token' => 'jeton-de-deploiement']);
+
+        self::assertSame(200, $ok->getStatusCode(), $this->body($ok));
+        self::assertFileExists($dir . '/actives.json');
+        self::assertSame([], json_decode((string) file_get_contents($dir . '/actives.json'), true)['campaigns']);
+        unlink($dir . '/actives.json');
+        rmdir($dir);
+    }
+
     public function testBackupOnDemandNeedsTheDeployToken(): void
     {
         $dir = sys_get_temp_dir() . '/dds-sauvegardes-' . bin2hex(random_bytes(4));
